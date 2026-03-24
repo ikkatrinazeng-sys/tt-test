@@ -1,0 +1,450 @@
+// ════════════════════════════════════════════════════════════
+//  热门游戏星图 — Top 100 + 漂浮动画
+// ════════════════════════════════════════════════════════════
+(function() {
+
+const CAT_COLORS = {
+  action:'#e5784a', rhythm:'#9d84f5', casual:'#3dba8b',
+  open:'#4fa8d4',   rpg:'#d47fa0',   strategy:'#f0c040',
+  sport:'#60c4a8',  sim:'#c084fc'
+};
+const CAT_LABELS = {
+  action:'射击·竞技', rhythm:'音乐·节奏', casual:'治愈·休闲',
+  open:'开放世界',   rpg:'角色扮演',   strategy:'策略·战棋',
+  sport:'体育竞技',  sim:'模拟经营'
+};
+
+const ALL_GAMES = [
+  // 动作 ──────────────────────────────────────────────────────
+  {id:'delta', name:'三角洲行动',  abbr:'三角', cat:'action',   score:8.5,hs:98,hot:true, tags:['FPS','战术'],   desc:'高度还原军事战术，战场沉浸感极强。'},
+  {id:'cod',   name:'使命召唤手游',abbr:'COD',  cat:'action',   score:8.1,hs:82,hot:false,tags:['FPS','竞技'],   desc:'移动端FPS标杆，快节奏战斗设计。'},
+  {id:'pubg',  name:'PUBG Mobile',abbr:'PB',   cat:'action',   score:7.9,hs:75,hot:false,tags:['大逃杀','生存'],desc:'移动端大逃杀开创者，策略枪法并重。'},
+  {id:'apex',  name:'Apex英雄移动',abbr:'Ax',  cat:'action',   score:7.6,hs:63,hot:false,tags:['英雄','竞技'],  desc:'英雄技能与大逃杀的完美融合。'},
+  {id:'ark',   name:'明日方舟',   abbr:'方舟',  cat:'action',   score:9.0,hs:85,hot:true, tags:['塔防','策略'],  desc:'深度策略养成，剧情和世界观极为出色。'},
+  {id:'cf',    name:'穿越火线手游',abbr:'CF',  cat:'action',   score:7.8,hs:68,hot:false,tags:['FPS','经典'],   desc:'国民级FPS，情怀与竞技并存。'},
+  {id:'bs',    name:'荒野乱斗',   abbr:'BS',   cat:'action',   score:8.3,hs:78,hot:true, tags:['对战','休闲'],  desc:'快节奏多人对战，随时随地开战。'},
+  {id:'cr',    name:'皇室战争',   abbr:'CR',   cat:'action',   score:8.6,hs:80,hot:false,tags:['策略','对战'],  desc:'Supercell经典之作，实时策略卡牌对战。'},
+  {id:'wf',    name:'战双帕弥什', abbr:'战双',  cat:'action',   score:8.4,hs:72,hot:true, tags:['ARPG','剧情'],  desc:'末世机甲动作游戏，剧情震撼人心。'},
+  {id:'pgr',   name:'鸣潮',       abbr:'鸣潮',  cat:'action',   score:8.7,hs:88,hot:true, tags:['开放','动作'],  desc:'库洛新作，高品质开放世界动作游戏。'},
+  {id:'zzr',   name:'崩坏3',      abbr:'崩3',  cat:'action',   score:9.1,hs:86,hot:true, tags:['动作','剧情'],  desc:'米哈游神作，动作与剧情完美结合。'},
+  {id:'mg',    name:'暗区突围',   abbr:'暗区',  cat:'action',   score:7.8,hs:65,hot:false,tags:['FPS','生存'],   desc:'硬核暗区生存，装备争夺极限体验。'},
+  {id:'spd',   name:'无畏契约手游',abbr:'VAL', cat:'action',   score:8.2,hs:76,hot:true, tags:['战术','FPS'],   desc:'Riot出品战术射击游戏，精准对抗。'},
+  {id:'ml',    name:'血战长空',   abbr:'长空',  cat:'action',   score:7.7,hs:58,hot:false,tags:['飞行','射击'],  desc:'二战空战题材，全真空中格斗。'},
+  {id:'sfs',   name:'影之刃零',   abbr:'影刃',  cat:'action',   score:8.0,hs:70,hot:false,tags:['武侠','动作'],  desc:'武侠动作游戏，影子机制玩法创新。'},
+  // 音游 ──────────────────────────────────────────────────────
+  {id:'phigros',name:'Phigros',   abbr:'Φ',   cat:'rhythm',   score:9.6,hs:92,hot:true, tags:['高难度','精品'], desc:'国产独立音游巅峰，旋转判定线独一无二。'},
+  {id:'arcaea', name:'Arcaea',    abbr:'Ar',  cat:'rhythm',   score:9.4,hs:88,hot:true, tags:['高难度','剧情'], desc:'光之国度音游，美术风格独树一帜。'},
+  {id:'cytus',  name:'Cytus II',  abbr:'Cy',  cat:'rhythm',   score:9.2,hs:80,hot:false,tags:['剧情','高品质'],desc:'音乐与故事交织，沉浸式音游代表作。'},
+  {id:'bang',   name:'BanG Dream!',abbr:'BG', cat:'rhythm',   score:8.8,hs:76,hot:false,tags:['乐队','收集'],  desc:'乐队主题音游，故事线感人。'},
+  {id:'muse',   name:'LoveLive!音游',abbr:'LL',cat:'rhythm',  score:8.6,hs:72,hot:false,tags:['偶像','收集'],  desc:'LL系列官方音游，粉丝必玩。'},
+  {id:'pjsk',   name:'世界计划',  abbr:'世界', cat:'rhythm',   score:9.0,hs:85,hot:true, tags:['偶像','高难度'],desc:'世界计划系列，偶像音游新巅峰。'},
+  {id:'rotaeno',name:'Rotaeno',   abbr:'Ro',  cat:'rhythm',   score:9.1,hs:82,hot:true, tags:['旋转','创新'],  desc:'旋转操作独创玩法，画面精美动人。'},
+  {id:'rizline',name:'Rizline',   abbr:'Rl',  cat:'rhythm',   score:8.6,hs:71,hot:false,tags:['极速','跑酷'],  desc:'超速轨道音游，肾上腺素飙升。'},
+  {id:'dym',    name:'Dynamix',   abbr:'Dy',  cat:'rhythm',   score:8.7,hs:75,hot:false,tags:['双轨','精品'],  desc:'双向判定线设计，节奏感极强。'},
+  {id:'osu',    name:'osu!stream',abbr:'osu', cat:'rhythm',   score:8.3,hs:68,hot:false,tags:['经典','圆圈'],  desc:'PC端神作移植，经典圆圈音游。'},
+  {id:'prism',  name:'Project DIVA',abbr:'PD',cat:'rhythm',   score:8.9,hs:79,hot:false,tags:['初音','经典'],  desc:'初音未来官方音游，二次元经典。'},
+  {id:'tk',     name:'太鼓达人',  abbr:'太鼓', cat:'rhythm',   score:8.5,hs:74,hot:false,tags:['鼓机','经典'],  desc:'太鼓达人正版移植，节奏鼓击欢乐游。'},
+  // 治愈 ──────────────────────────────────────────────────────
+  {id:'sky',    name:'光·遇 Sky', abbr:'Sky', cat:'casual',   score:7.8,hs:61,hot:false,tags:['治愈','社交'],  desc:'无声互动，光与影的艺术游戏。'},
+  {id:'egg',    name:'蛋仔派对',  abbr:'蛋仔', cat:'casual',   score:8.0,hs:82,hot:true, tags:['聚会','欢乐'],  desc:'全民欢乐派对游戏，和朋友一起开心。'},
+  {id:'town',   name:'动森口袋营地',abbr:'动森',cat:'casual',  score:8.8,hs:78,hot:true, tags:['治愈','经营'],  desc:'治愈系慢节奏生活模拟，减压神器。'},
+  {id:'garden', name:'我的花园',  abbr:'花园', cat:'casual',   score:8.5,hs:65,hot:false,tags:['治愈','设计'],  desc:'种花种草，布置专属花园，放松心情。'},
+  {id:'stardew',name:'星露谷物语',abbr:'星露', cat:'casual',   score:9.3,hs:85,hot:true, tags:['农场','治愈'],  desc:'独立农场游戏神作，回归乡村宁静。'},
+  {id:'merge',  name:'合合合！',  abbr:'合合', cat:'casual',   score:8.2,hs:58,hot:false,tags:['合并','轻度'],  desc:'上瘾的合并消消乐，随时随地轻松玩。'},
+  {id:'cats',   name:'猫咪后院',  abbr:'猫咪', cat:'casual',   score:8.0,hs:55,hot:false,tags:['收集','猫'],    desc:'在院子里吸引各种猫咪，治愈日常。'},
+  {id:'pomus',  name:'宝可梦睡眠',abbr:'睡眠', cat:'casual',   score:8.3,hs:72,hot:true, tags:['IP','睡眠'],    desc:'以睡眠为主题的宝可梦收集体验。'},
+  {id:'tndr',   name:'树洞旅行者',abbr:'树洞', cat:'casual',   score:8.4,hs:63,hot:false,tags:['治愈','文字'],  desc:'文字冒险与治愈系叙事，感人至深。'},
+  {id:'neko',   name:'喵星人大战',abbr:'喵星', cat:'casual',   score:7.7,hs:50,hot:false,tags:['卡牌','猫'],    desc:'以猫咪为主题的轻松卡牌对战。'},
+  {id:'cake',   name:'甜点工坊',  abbr:'甜点', cat:'casual',   score:7.9,hs:54,hot:false,tags:['烘培','治愈'],  desc:'制作精美甜点，享受烹饪治愈时光。'},
+  // 开放世界 ──────────────────────────────────────────────────
+  {id:'mc',     name:'我的世界',  abbr:'MC',   cat:'open',     score:9.1,hs:95,hot:true, tags:['沙盒','创造'],  desc:'无限可能的沙盒世界，建造探索圣地。'},
+  {id:'terra',  name:'泰拉瑞亚',  abbr:'泰拉', cat:'open',     score:8.9,hs:80,hot:false,tags:['沙盒','Boss'],  desc:'2D沙盒冒险神作，内容极其丰富。'},
+  {id:'gta',    name:'GTA侠盗猎车手',abbr:'GTA',cat:'open',   score:8.7,hs:88,hot:false,tags:['自由','犯罪'],  desc:'开放世界标杆，自由度无与伦比。'},
+  {id:'dream',  name:'梦境护卫队',abbr:'梦境', cat:'open',     score:8.3,hs:62,hot:false,tags:['梦境','探索'],  desc:'独特梦境世界观，兼具动作与探索。'},
+  {id:'nms',    name:'无人深空',  abbr:'NMS',  cat:'open',     score:8.5,hs:75,hot:false,tags:['太空','探索'],  desc:'宇宙级探索，无数星球等你发现。'},
+  {id:'subnau', name:'深海迷航',  abbr:'深海', cat:'open',     score:9.0,hs:82,hot:false,tags:['生存','探索'],  desc:'深海世界探索与生存，震撼又恐怖。'},
+  {id:'ark2',   name:'方舟生存进化',abbr:'ARK',cat:'open',    score:8.3,hs:72,hot:false,tags:['恐龙','生存'],  desc:'驯服恐龙的史前生存探索之旅。'},
+  {id:'v',      name:'英灵神殿',  abbr:'Val',  cat:'open',     score:8.8,hs:78,hot:true, tags:['北欧','生存'],  desc:'北欧神话世界生存建造，口碑绝佳。'},
+  {id:'forest', name:'迷失森林',  abbr:'林',   cat:'open',     score:8.6,hs:74,hot:false,tags:['生存','恐怖'],  desc:'坠机后的森林生存与探索，惊险刺激。'},
+  {id:'sb',     name:'星界边境',  abbr:'SB',   cat:'open',     score:8.5,hs:71,hot:false,tags:['太空','建造'],  desc:'像素风宇宙探索建造，内容无限丰富。'},
+  {id:'raft',   name:'筏上求生',  abbr:'Raft', cat:'open',     score:8.4,hs:70,hot:false,tags:['生存','建造'],  desc:'漂浮在海洋上的生存建造挑战。'},
+  {id:'sons',   name:'儿子岛',    abbr:'儿子', cat:'open',     score:8.2,hs:66,hot:false,tags:['生存','恐怖'],  desc:'儿子系列续作，森林中的极限生存。'},
+  // RPG ──────────────────────────────────────────────────────
+  {id:'hsr',    name:'崩坏:星穹铁道',abbr:'星铁',cat:'rpg',   score:8.6,hs:90,hot:true, tags:['回合制','剧情'],desc:'米哈游回合制新作，剧情口碑极佳。'},
+  {id:'zzz',    name:'绝区零',    abbr:'ZZZ',  cat:'rpg',      score:8.4,hs:86,hot:true, tags:['动作','都市'],  desc:'都市废土世界观，爽快动作战斗体验。'},
+  {id:'genshin',name:'原神',      abbr:'原',   cat:'rpg',      score:8.2,hs:88,hot:false,tags:['开放','收集'],  desc:'国产开放世界RPG标杆，持续更新5年。'},
+  {id:'fgo',    name:'Fate/GO',   abbr:'FGO',  cat:'rpg',      score:8.5,hs:70,hot:false,tags:['卡牌','剧情'],  desc:'TYPE-MOON官方手游，剧情深度卓越。'},
+  {id:'ni',     name:'尼尔:自动人形',abbr:'尼尔',cat:'rpg',   score:9.0,hs:72,hot:false,tags:['科幻','剧情'],  desc:'哲学深度与爽快战斗并存的神作。'},
+  {id:'pok',    name:'宝可梦GO',  abbr:'PGO',  cat:'rpg',      score:8.0,hs:75,hot:false,tags:['AR','位置'],    desc:'AR现实联动，随时随地抓宝可梦。'},
+  {id:'bdo',    name:'黑色沙漠移动',abbr:'BDO',cat:'rpg',     score:7.9,hs:55,hot:false,tags:['MMORPG','画质'],desc:'顶级画质移动端MMORPG，战斗酣畅。'},
+  {id:'tales',  name:'时空中的绘旅人',abbr:'绘旅',cat:'rpg',  score:8.7,hs:76,hot:true, tags:['剧情','角色'],  desc:'精致剧情RPG，角色羁绊感人至深。'},
+  {id:'ni3',    name:'女神异闻录夜幕',abbr:'P夜',cat:'rpg',   score:8.9,hs:80,hot:true, tags:['回合制','青春'],desc:'P系列最新作，青春校园与神秘战斗。'},
+  {id:'octo',   name:'歧路旅人大陆',abbr:'OT', cat:'rpg',     score:8.6,hs:73,hot:false,tags:['复古','HD-2D'], desc:'复古像素与HD-2D画风完美融合。'},
+  {id:'pascal', name:'帕斯卡契约',abbr:'帕斯', cat:'rpg',     score:8.8,hs:77,hot:false,tags:['动作RPG','剧情'],desc:'国产魂系动作RPG，媲美主机品质。'},
+  {id:'ff7',    name:'最终幻想VII重制',abbr:'FF7',cat:'rpg',  score:9.1,hs:85,hot:true, tags:['经典','重制'],  desc:'FF7超高品质重制，情怀与创新并存。'},
+  {id:'tloz',   name:'王国之泪',  abbr:'王泪', cat:'rpg',      score:9.5,hs:95,hot:true, tags:['塞尔达','神作'],desc:'开放世界天花板，年度神作无悬念。'},
+  // 策略 ──────────────────────────────────────────────────────
+  {id:'coc',    name:'部落冲突',  abbr:'CoC',  cat:'strategy', score:8.4,hs:78,hot:false,tags:['建造','对战'],  desc:'Supercell经典策略，全球顶级对战。'},
+  {id:'rise',   name:'万国觉醒',  abbr:'ROK',  cat:'strategy', score:8.0,hs:68,hot:false,tags:['SLG','多人'],   desc:'大型多人战略，文明建设争夺霸权。'},
+  {id:'loa4',   name:'剑与远征',  abbr:'剑远', cat:'strategy', score:8.3,hs:72,hot:false,tags:['放置','策略'],  desc:'放置类RPG，挂机养成无压力。'},
+  {id:'ws',     name:'白夜极光',  abbr:'白夜', cat:'strategy', score:8.6,hs:75,hot:true, tags:['消除','养成'],  desc:'消除+策略混合，独特战斗系统。'},
+  {id:'mhw',    name:'怪物猎人Now',abbr:'MHN', cat:'strategy', score:8.2,hs:70,hot:true, tags:['位置','猎人'],  desc:'基于现实位置的怪物猎人新体验。'},
+  {id:'clsh',   name:'皇室战争2', abbr:'CR2',  cat:'strategy', score:8.1,hs:65,hot:false,tags:['卡牌','对战'],  desc:'皇室战争系列新作，实时对战进化版。'},
+  {id:'ff',     name:'最终幻想战略版',abbr:'FFT',cat:'strategy',score:8.5,hs:70,hot:false,tags:['战棋','RPG'], desc:'FF战略版，战棋玩法经典之作。'},
+  {id:'evon',   name:'王国纪元',  abbr:'王国', cat:'strategy', score:7.8,hs:60,hot:false,tags:['SLG','战争'],   desc:'中世纪战争策略，组建联盟争天下。'},
+  {id:'gof',    name:'银河战场',  abbr:'银河', cat:'strategy', score:7.9,hs:62,hot:false,tags:['太空','RTS'],   desc:'太空实时战略，星际霸权争夺。'},
+  // 体育 ──────────────────────────────────────────────────────
+  {id:'fifa',   name:'FIFA足球世界',abbr:'FIFA',cat:'sport',   score:8.2,hs:75,hot:false,tags:['足球','经典'],  desc:'EA官方足球游戏，球星卡收集对战。'},
+  {id:'nba',    name:'NBA 2K Mobile',abbr:'NBA',cat:'sport',   score:8.0,hs:70,hot:false,tags:['篮球','竞技'],  desc:'NBA官方授权，篮球对战超拟真。'},
+  {id:'racing', name:'真实赛车3',  abbr:'RR3',  cat:'sport',   score:8.5,hs:78,hot:false,tags:['赛车','画质'],  desc:'顶级画质赛车游戏，多款豪车竞速。'},
+  {id:'pes',    name:'实况足球移动',abbr:'PES', cat:'sport',   score:7.9,hs:66,hot:false,tags:['足球','实况'],  desc:'科乐美出品足球游戏，真实操控感。'},
+  {id:'skyrace',name:'天空赛车',   abbr:'天空', cat:'sport',   score:7.8,hs:58,hot:false,tags:['飞行','竞速'],  desc:'天空飞行竞速，俯瞰大地的快感。'},
+  // 模拟 ──────────────────────────────────────────────────────
+  {id:'city',   name:'城市:天际线移动',abbr:'CS',cat:'sim',   score:8.4,hs:72,hot:true, tags:['城建','模拟'],  desc:'城市建设模拟游戏的移动端精品。'},
+  {id:'hotel',  name:'酒店物语',   abbr:'酒店', cat:'sim',     score:8.1,hs:64,hot:false,tags:['经营','模拟'],  desc:'经营自己的酒店帝国，管理大师体验。'},
+  {id:'twitch', name:'直播物语',   abbr:'直播', cat:'sim',     score:8.3,hs:68,hot:false,tags:['主播','经营'],  desc:'模拟成为顶级主播的经营养成游戏。'},
+  {id:'diner',  name:'餐厅物语',   abbr:'餐厅', cat:'sim',     score:8.2,hs:65,hot:false,tags:['经营','美食'],  desc:'经营梦想餐厅，美食料理的快乐游戏。'},
+  {id:'idle',   name:'放置奇兵',   abbr:'奇兵', cat:'sim',     score:7.9,hs:56,hot:false,tags:['放置','养成'],  desc:'轻松放置养成，挂机也能轻松游戏。'},
+  {id:'merge2', name:'合并星系',   abbr:'星系', cat:'sim',     score:8.0,hs:60,hot:false,tags:['合并','宇宙'],  desc:'合并元素建造宇宙，宁静益智体验。'},
+  {id:'hsp',    name:'医院物语',   abbr:'医院', cat:'sim',     score:8.0,hs:61,hot:false,tags:['经营','医疗'],  desc:'经营一家繁忙医院，治病救人的体验。'},
+];
+
+// ── 状态 ──────────────────────────────────────────────────
+let cvState = { cat:'all', sort:'hot', view:'map', selected:null };
+let cvCanvas = null, cvCtx = null;
+let cvAnimFrame = null, cvInitialized = false, cvTime = 0;
+let cvDragging = false, cvLastMX = 0, cvLastMY = 0;
+let cvHovered = null, cvNodePositions = [];
+
+// ── 漂浮参数 ──────────────────────────────────────────────
+function assignFloat(positions) {
+  positions.forEach(p => {
+    p.floatAmpX  = 1.5 + Math.random() * 2.5;
+    p.floatAmpY  = 1.5 + Math.random() * 3;
+    p.floatFreqX = 0.35 + Math.random() * 0.35;
+    p.floatFreqY = 0.28 + Math.random() * 0.45;
+    p.floatPhX   = Math.random() * Math.PI * 2;
+    p.floatPhY   = Math.random() * Math.PI * 2;
+    p.baseX = p.x; p.baseY = p.y;
+  });
+}
+
+function cvGetFiltered() {
+  let list = cvState.cat === 'all' ? ALL_GAMES : ALL_GAMES.filter(g => g.cat === cvState.cat);
+  if (cvState.sort === 'score') list = [...list].sort((a,b) => b.score - a.score);
+  else if (cvState.sort === 'new') list = [...list].sort((a,b) => a.hs - b.hs);
+  else list = [...list].sort((a,b) => b.hs - a.hs);
+  return list;
+}
+
+function cvCalcPositions(games, W, H) {
+  const groups = {};
+  games.forEach(g => { if (!groups[g.cat]) groups[g.cat]=[]; groups[g.cat].push(g); });
+  const catKeys = Object.keys(groups);
+  const cx = W/2, cy = H/2;
+  const clusterR = Math.min(W, H) * 0.30;
+  const positions = [];
+  catKeys.forEach((cat, ci) => {
+    const angle = (ci / catKeys.length) * Math.PI * 2 - Math.PI/2;
+    const ccx = cx + clusterR * Math.cos(angle);
+    const ccy = cy + clusterR * Math.sin(angle);
+    const members = groups[cat];
+    members.forEach((g, mi) => {
+      const a = (mi / members.length) * Math.PI * 2;
+      const spread = 48 + members.length * 3.5;
+      const nx = ccx + spread * Math.cos(a);
+      const ny = ccy + spread * Math.sin(a);
+      const r = 10 + (g.hs / 100) * 16;
+      positions.push({game:g, x:nx, y:ny, r, baseX:nx, baseY:ny,
+        floatAmpX:0,floatAmpY:0,floatFreqX:0,floatFreqY:0,floatPhX:0,floatPhY:0});
+    });
+  });
+  assignFloat(positions);
+  return positions;
+}
+
+// ── 视图切换 ──────────────────────────────────────────────
+window.cvSetView = function(v) {
+  cvState.view = v;
+  document.getElementById('cvBtnMap').classList.toggle('active', v==='map');
+  document.getElementById('cvBtnList').classList.toggle('active', v==='list');
+  const canv = document.getElementById('cosmos-canvas');
+  const listView = document.getElementById('cvListView');
+  if (v === 'map') { canv.style.display='block'; listView.classList.remove('active'); }
+  else { canv.style.display='none'; listView.classList.add('active'); cvRenderList(); }
+};
+
+// ── 列表渲染 ──────────────────────────────────────────────
+function cvRenderList() {
+  const games = cvGetFiltered();
+  const listEl = document.getElementById('cvListView');
+  let html = '<div class="cv-list-grid">';
+  games.forEach((g, i) => {
+    const col = CAT_COLORS[g.cat] || '#888';
+    const rank = i<3 ? ['🥇','🥈','🥉'][i] : '#'+(i+1);
+    html += '<div class="cv-list-item'+(cvState.selected===g.id?' selected':'')+
+      '" onclick="cvSelectGame(\''+g.id+'\')">'+
+      '<div class="cv-list-rank'+(i<3?' cv-list-top3':'')+'">' + rank + '</div>'+
+      '<div class="cv-list-abbr" style="background:'+col+'22;color:'+col+'">'+g.abbr+'</div>'+
+      '<div class="cv-list-name">'+g.name+'</div>'+
+      '<div class="cv-list-genre">'+g.cat+'</div>'+
+      '<div class="cv-list-footer">'+
+      '<span class="cv-list-score">'+g.score.toFixed(1)+'</span>'+
+      (g.hot?'<span class="cv-list-hot">🔥</span>':'')+
+      '</div></div>';
+  });
+  html += '</div>';
+  listEl.innerHTML = html;
+  const el = document.getElementById('cvStatusCount');
+  if (el) el.textContent = '共 '+games.length+' 款游戏';
+}
+
+window.cvSelectGame = function(id) {
+  const g = ALL_GAMES.find(x => x.id===id); if (!g) return;
+  cvState.selected = id;
+  cvShowCard(g, null, null);
+  if (cvState.view==='list') cvRenderList();
+};
+
+// ── Canvas 初始化 ─────────────────────────────────────────
+function cvInitCanvas() {
+  cvCanvas = document.getElementById('cosmos-canvas');
+  cvCtx = cvCanvas.getContext('2d');
+  cvResizeCanvas();
+  window.addEventListener('resize', cvResizeCanvas);
+  cvCanvas.addEventListener('wheel', cvOnWheel, {passive:false});
+  cvCanvas.addEventListener('mousedown', cvOnMouseDown);
+  cvCanvas.addEventListener('mousemove', cvOnMouseMove);
+  cvCanvas.addEventListener('mouseup', () => { cvDragging=false; cvCanvas.classList.remove('grabbing'); });
+  cvCanvas.addEventListener('mouseleave', () => { cvDragging=false; });
+  cvCanvas.addEventListener('click', cvOnClick);
+  cvLoop();
+}
+
+function cvResizeCanvas() {
+  if (!cvCanvas) return;
+  const W = cvCanvas.offsetWidth, H = cvCanvas.offsetHeight;
+  if (W===0||H===0) return;
+  cvCanvas.width = W * devicePixelRatio;
+  cvCanvas.height = H * devicePixelRatio;
+  cvCtx.scale(devicePixelRatio, devicePixelRatio);
+  cvRefreshPositions();
+}
+
+function cvRefreshPositions() {
+  if (!cvCanvas) return;
+  const W = cvCanvas.offsetWidth, H = cvCanvas.offsetHeight;
+  if (W===0||H===0) return;
+  cvNodePositions = cvCalcPositions(cvGetFiltered(), W, H);
+  const el = document.getElementById('cvStatusCount');
+  if (el) el.textContent = '共 '+cvGetFiltered().length+' 款游戏';
+}
+
+function cvLoop() {
+  cvTime += 0.012;
+  cvDrawCanvas();
+  cvAnimFrame = requestAnimationFrame(cvLoop);
+}
+
+// ── 绘制 ─────────────────────────────────────────────────
+function cvDrawCanvas() {
+  if (!cvCtx||!cvCanvas) return;
+  const W = cvCanvas.offsetWidth, H = cvCanvas.offsetHeight;
+  if (W===0||H===0) return;
+  cvCtx.clearRect(0,0,W,H);
+  cvCtx.fillStyle = '#0b0d10';
+  cvCtx.fillRect(0,0,W,H);
+
+  // 背景星点
+  for (let i=0; i<60; i++) {
+    const sx = (i*1337+7)%W, sy = (i*983+13)%H;
+    const tw = 0.3+0.7*Math.abs(Math.sin(cvTime*0.3+i*0.7));
+    cvCtx.globalAlpha = tw*0.25;
+    cvCtx.beginPath(); cvCtx.arc(sx,sy,0.8,0,Math.PI*2);
+    cvCtx.fillStyle='rgba(255,255,255,1)'; cvCtx.fill();
+  }
+  cvCtx.globalAlpha = 1;
+
+  // 分类聚类光晕 + 水印
+  const catCenters = {};
+  cvNodePositions.forEach(p => {
+    if (!catCenters[p.game.cat]) catCenters[p.game.cat]={xs:[],ys:[]};
+    catCenters[p.game.cat].xs.push(p.baseX);
+    catCenters[p.game.cat].ys.push(p.baseY);
+  });
+  Object.entries(catCenters).forEach(([cat,c]) => {
+    const cx2 = c.xs.reduce((a,b)=>a+b,0)/c.xs.length;
+    const cy2 = c.ys.reduce((a,b)=>a+b,0)/c.ys.length;
+    const col = CAT_COLORS[cat]||'#888';
+    const pulse = 1 + 0.015*Math.sin(cvTime*0.4);
+    const grad = cvCtx.createRadialGradient(cx2,cy2,0,cx2,cy2,105*pulse);
+    grad.addColorStop(0, col+'10'); grad.addColorStop(1,'transparent');
+    cvCtx.beginPath(); cvCtx.arc(cx2,cy2,105*pulse,0,Math.PI*2);
+    cvCtx.fillStyle=grad; cvCtx.fill();
+    // 水印标签
+    cvCtx.font = '11px -apple-system,"PingFang SC",sans-serif';
+    cvCtx.textAlign='center'; cvCtx.textBaseline='middle';
+    cvCtx.fillStyle = col+'22';
+    cvCtx.fillText(CAT_LABELS[cat]||cat, cx2, cy2);
+  });
+
+  // 同类极淡连线
+  cvNodePositions.forEach((pa,i) => {
+    cvNodePositions.forEach((pb,j) => {
+      if (j<=i||pa.game.cat!==pb.game.cat) return;
+      const dist = Math.hypot(pa.baseX-pb.baseX,pa.baseY-pb.baseY);
+      if (dist>105) return;
+      cvCtx.beginPath(); cvCtx.moveTo(pa.x,pa.y); cvCtx.lineTo(pb.x,pb.y);
+      cvCtx.strokeStyle='rgba(255,255,255,'+(( 1-dist/105)*0.04)+')';
+      cvCtx.lineWidth=0.8; cvCtx.stroke();
+    });
+  });
+
+  // 节点（漂浮动画）
+  cvNodePositions.forEach(p => {
+    // 实时漂浮坐标（基准+正弦偏移）
+    p.x = p.baseX + p.floatAmpX * Math.sin(cvTime * p.floatFreqX + p.floatPhX);
+    p.y = p.baseY + p.floatAmpY * Math.sin(cvTime * p.floatFreqY + p.floatPhY);
+
+    const g = p.game, col = CAT_COLORS[g.cat]||'#888';
+    const isHover = cvHovered && cvHovered.id===g.id;
+    const isSel = cvState.selected===g.id;
+    const r = p.r;
+    const hotPulse = g.hot ? 1+0.04*Math.sin(cvTime*2) : 1;
+
+    // 外环
+    if (isSel||isHover) {
+      cvCtx.beginPath(); cvCtx.arc(p.x,p.y,r*hotPulse+(isSel?9:5),0,Math.PI*2);
+      cvCtx.strokeStyle=col+(isSel?'55':'30'); cvCtx.lineWidth=isSel?1.5:1; cvCtx.stroke();
+    }
+    // hot光晕
+    if (g.hot) {
+      const aura = cvCtx.createRadialGradient(p.x,p.y,r*0.3,p.x,p.y,r*2.4*hotPulse);
+      aura.addColorStop(0,col+'12'); aura.addColorStop(1,'transparent');
+      cvCtx.beginPath(); cvCtx.arc(p.x,p.y,r*2.4*hotPulse,0,Math.PI*2); cvCtx.fillStyle=aura; cvCtx.fill();
+    }
+    // 节点本体
+    const grad = cvCtx.createRadialGradient(p.x-r*0.2,p.y-r*0.3,0,p.x,p.y,r);
+    grad.addColorStop(0,col+'cc'); grad.addColorStop(0.65,col+'88'); grad.addColorStop(1,col+'33');
+    cvCtx.beginPath(); cvCtx.arc(p.x,p.y,r*hotPulse,0,Math.PI*2); cvCtx.fillStyle=grad; cvCtx.fill();
+    cvCtx.beginPath(); cvCtx.arc(p.x,p.y,r*hotPulse,0,Math.PI*2);
+    cvCtx.strokeStyle='rgba(255,255,255,.12)'; cvCtx.lineWidth=0.8; cvCtx.stroke();
+
+    // 节点内缩写
+    const abbr = g.abbr.length>3 ? g.abbr.slice(0,3) : g.abbr;
+    const fontSize = Math.max(6, Math.round(r*0.46));
+    cvCtx.font = 'bold '+fontSize+'px -apple-system,"PingFang SC",sans-serif';
+    cvCtx.textAlign='center'; cvCtx.textBaseline='middle';
+    cvCtx.fillStyle='rgba(255,255,255,.92)';
+    cvCtx.fillText(abbr, p.x, p.y);
+
+    // 游戏名标签
+    if (isHover||isSel||r>20) {
+      const name = g.name.length>6 ? g.name.slice(0,6)+'…' : g.name;
+      const lblSz = Math.max(9,Math.round(r*0.40));
+      cvCtx.font = '500 '+lblSz+'px -apple-system,"PingFang SC",sans-serif';
+      cvCtx.textAlign='center'; cvCtx.textBaseline='top';
+      cvCtx.fillStyle = isSel ? 'rgba(228,230,234,.95)' : 'rgba(228,230,234,.6)';
+      cvCtx.fillText(name, p.x, p.y+r*hotPulse+5);
+    }
+  });
+}
+
+// ── 卡片 ─────────────────────────────────────────────────
+function cvShowCard(g, sx, sy) {
+  const card = document.getElementById('cvCard'); if (!card) return;
+  const col = CAT_COLORS[g.cat]||'#888';
+  document.getElementById('cvCardEmoji').textContent = g.abbr;
+  document.getElementById('cvCardEmoji').style.background = col+'18';
+  document.getElementById('cvCardEmoji').style.color = col;
+  document.getElementById('cvCardEmoji').style.fontWeight = '800';
+  document.getElementById('cvCardEmoji').style.fontSize = '11px';
+  document.getElementById('cvCardName').textContent = g.name;
+  document.getElementById('cvCardGenre').textContent = g.cat;
+  document.getElementById('cvCardScore').textContent = g.score.toFixed(1);
+  document.getElementById('cvCardScore').style.color = col;
+  document.getElementById('cvCardHot').textContent = g.hs;
+  document.getElementById('cvCardHot').style.color = col;
+  document.getElementById('cvCardTags').innerHTML = g.tags.map(t=>'<span class="cv-card-tag">'+t+'</span>').join('');
+  document.getElementById('cvCardDesc').textContent = g.desc;
+  document.getElementById('cvCardBtn').onclick = () => location.href = (g.detail||'detail.html');
+  if (sx!==null) {
+    const mr = document.getElementById('cvMain').getBoundingClientRect();
+    const cardW=240, cardH=230;
+    card.style.left = Math.min(sx+14, mr.width-cardW-8)+'px';
+    card.style.top  = Math.max(8, Math.min(sy-10, mr.height-cardH-8))+'px';
+    card.style.right='auto';
+  } else {
+    card.style.left='auto'; card.style.right='20px'; card.style.top='20px';
+  }
+  card.classList.add('show');
+}
+function cvHideCard() { const c=document.getElementById('cvCard'); if(c) c.classList.remove('show'); }
+
+// ── 事件 ─────────────────────────────────────────────────
+function cvOnWheel(e) {
+  e.preventDefault();
+  const f = e.deltaY<0 ? 1.08 : 0.92;
+  const W=cvCanvas.offsetWidth, H=cvCanvas.offsetHeight, cx2=W/2, cy2=H/2;
+  cvNodePositions.forEach(p => {
+    const nx = cx2+(p.baseX-cx2)*f, ny = cy2+(p.baseY-cy2)*f;
+    p.baseX=nx; p.baseY=ny; p.x=nx; p.y=ny;
+    p.r = Math.max(6, Math.min(32, p.r*f));
+  });
+}
+function cvOnMouseDown(e) { cvDragging=true; cvLastMX=e.clientX; cvLastMY=e.clientY; cvCanvas.classList.add('grabbing'); }
+function cvOnMouseMove(e) {
+  if (cvDragging) {
+    const dx=e.clientX-cvLastMX, dy=e.clientY-cvLastMY;
+    cvNodePositions.forEach(p => { p.baseX+=dx; p.baseY+=dy; });
+    cvLastMX=e.clientX; cvLastMY=e.clientY;
+  }
+  const rect=cvCanvas.getBoundingClientRect();
+  const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
+  let found=null;
+  for (const p of cvNodePositions) { if (Math.hypot(sx-p.x,sy-p.y)<p.r+8) { found=p.game; break; } }
+  cvHovered=found;
+  cvCanvas.style.cursor=found?'pointer':(cvDragging?'grabbing':'grab');
+  if (found) { cvShowCard(found,sx,sy); } else if (!cvState.selected) { cvHideCard(); }
+}
+function cvOnClick(e) {
+  const rect=cvCanvas.getBoundingClientRect();
+  const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
+  let found=null;
+  for (const p of cvNodePositions) { if (Math.hypot(sx-p.x,sy-p.y)<p.r+8) { found=p.game; break; } }
+  if (found) { cvState.selected=found.id; cvShowCard(found,sx,sy); }
+  else { cvState.selected=null; cvHideCard(); }
+}
+
+// ── 筛选/排序 ─────────────────────────────────────────────
+function cvBindFilters() {
+  document.querySelectorAll('#cvCatTabs .cv-cat-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#cvCatTabs .cv-cat-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); cvState.cat=btn.dataset.cat;
+      cvState.selected=null; cvHideCard(); cvRefreshPositions();
+      if (cvState.view==='list') cvRenderList();
+    });
+  });
+  document.querySelectorAll('#cvSortTabs .cv-sort-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#cvSortTabs .cv-sort-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); cvState.sort=btn.dataset.sort;
+      cvState.selected=null; cvHideCard(); cvRefreshPositions();
+      if (cvState.view==='list') cvRenderList();
+    });
+  });
+}
+
+// ── 入口 ─────────────────────────────────────────────────
+window.cosmosInit = function() {
+  if (cvInitialized) {
+    if (cvAnimFrame) cancelAnimationFrame(cvAnimFrame);
+    cvResizeCanvas(); cvLoop(); return;
+  }
+  cvInitialized = true;
+  cvBindFilters();
+  cvInitCanvas();
+};
+
+})(); // end IIFE

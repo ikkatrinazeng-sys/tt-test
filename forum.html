@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三角洲行动 - 论坛 - TapTap</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    /* ===== Forum Page ===== */
+
+    /* Forum banner */
+    .forum-banner {
+      width: 100%; border-radius: 14px; overflow: hidden;
+      position: relative; margin-bottom: 0;
+      aspect-ratio: 16/5;
+    }
+    .forum-banner-bg {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg,#0f1f2e 0%,#1a3a52 40%,#2a4a6a 70%,#1c3347 100%);
+      position: relative; overflow: hidden;
+    }
+    .forum-banner-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 60% 40%, rgba(255,180,80,0.18) 0%, transparent 65%),
+                  radial-gradient(ellipse at 30% 70%, rgba(45,204,186,0.10) 0%, transparent 55%);
+    }
+    .forum-banner-watermark {
+      position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
+      font-size: 60px; font-weight: 900; color: rgba(255,255,255,0.06);
+      letter-spacing: -2px; user-select: none;
+    }
+    .forum-banner-content {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 14px 16px; display: flex; align-items: flex-end; gap: 12px;
+      background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 100%);
+    }
+    .forum-banner-icon {
+      width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+      background: linear-gradient(135deg,#1a2a3a,#2d4a6b);
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+      border: 2.5px solid rgba(255,255,255,0.9);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .forum-banner-text { flex: 1; color: #fff; }
+    .forum-banner-name {
+      font-size: 17px; font-weight: 700;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .forum-banner-verified {
+      width: 16px; height: 16px; background: #2dccba; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 9px; color: #fff; font-weight: 700; flex-shrink: 0;
+    }
+    .forum-banner-meta { font-size: 11px; opacity: 0.85; margin-top: 3px; }
+    .btn-follow-banner {
+      background: #2dccba; color: #fff; border: none; border-radius: 20px;
+      padding: 7px 20px; font-size: 14px; font-weight: 600; cursor: pointer;
+      flex-shrink: 0; transition: background 0.15s;
+    }
+    .btn-follow-banner:hover { background: #27b8a6; }
+    .forum-back {
+      position: absolute; top: 12px; left: 12px;
+      color: #fff; font-size: 22px; cursor: pointer;
+      text-decoration: none; z-index: 2;
+      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.25); border-radius: 50%;
+    }
+
+    /* Quick entries — horizontal scroll, green rounded-square icons */
+    .forum-quick-entries {
+      display: flex; gap: 0; padding: 12px 0 10px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .forum-quick-entries::-webkit-scrollbar { display: none; }
+    .forum-quick-entry {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      cursor: pointer; flex: 0 0 72px; min-width: 72px;
+    }
+    .forum-qe-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: #2dccba;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #fff;
+      position: relative;
+    }
+    .forum-qe-icon svg { width: 26px; height: 26px; fill: #fff; }
+    .forum-qe-label { font-size: 11px; color: #555; text-align: center; white-space: nowrap; }
+
+    /* Forum tabs */
+    .forum-tabs {
+      display: flex; align-items: center; gap: 4px;
+      padding: 6px 0 0; border-bottom: 1px solid #f0f0f0;
+      position: relative;
+    }
+    .forum-tab {
+      font-size: 14px; font-weight: 500; color: #888; cursor: pointer;
+      padding: 8px 10px; position: relative; white-space: nowrap;
+      transition: color 0.18s;
+    }
+    .forum-tab.active { color: #1a1a1a; font-weight: 700; }
+    .forum-tab::after {
+      content: ''; position: absolute; bottom: -1px; left: 50%;
+      transform: translateX(-50%) scaleX(0);
+      width: 20px; height: 2px; background: #1a1a1a; border-radius: 2px;
+      transition: transform 0.22s cubic-bezier(.34,1.56,.64,1);
+    }
+    .forum-tab.active::after { transform: translateX(-50%) scaleX(1); }
+    .forum-search-btn {
+      margin-left: auto;
+      display: flex; align-items: center; gap: 6px;
+      background: #f5f5f5; border-radius: 20px; padding: 6px 12px;
+      font-size: 12px; color: #bbb; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Forum topic tags */
+    .forum-topic-tags {
+      display: flex; gap: 8px; flex-wrap: nowrap; padding: 10px 0 8px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .forum-topic-tags::-webkit-scrollbar { display: none; }
+    .forum-topic-tag {
+      font-size: 12px; color: #555; padding: 5px 12px; white-space: nowrap;
+      border: 1px solid #e8e8e8; border-radius: 16px; cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+    .forum-topic-tag:hover, .forum-topic-tag.active { border-color: #2dccba; color: #2dccba; background: #f0fafa; }
+
+    /* Pinned */
+    .pinned-label {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 11px; color: #f5a623; font-weight: 700;
+      background: #fdf6e3; padding: 2px 7px; border-radius: 4px;
+      margin-right: 6px;
+    }
+    .pinned-title {
+      font-size: 14px; color: #1a1a1a; padding: 10px 0 6px;
+      display: flex; align-items: center;
+    }
+
+    /* Sort bar */
+    .forum-sort {
+      font-size: 12px; color: #888; padding: 6px 0 8px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
+    }
+    .forum-sort:hover { color: #555; }
+
+    /* Tab panels */
+    .forum-panel { display: none; }
+    .forum-panel.active { display: block; }
+
+    /* Post item */
+    .forum-post {
+      padding: 14px 0;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .forum-post:last-of-type { border-bottom: none; }
+    .post-author-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .post-avatar {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+      font-weight: 700; color: #fff; overflow: hidden;
+    }
+    .post-author-name { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+    .post-author-sub { font-size: 11px; color: #aaa; margin-left: 2px; }
+    .post-author-badges { display: flex; gap: 3px; align-items: center; }
+    .post-badge-verified {
+      width: 16px; height: 16px; background: #2dccba; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 8px; color: #fff; font-weight: 700;
+    }
+    .post-badge-lv {
+      background: #ffd93d; color: #a06000; font-size: 9px; font-weight: 700;
+      padding: 1px 4px; border-radius: 4px;
+    }
+    .post-badge-online {
+      background: #e8faf8; color: #2dccba; font-size: 10px;
+      padding: 1px 6px; border-radius: 8px; font-weight: 500;
+    }
+    .post-time { font-size: 11px; color: #ccc; margin-left: 2px; }
+    .post-more { margin-left: auto; font-size: 20px; color: #ccc; cursor: pointer; line-height: 1; }
+    .post-title { font-size: 16px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; }
+    .post-body { font-size: 13px; color: #555; line-height: 1.65; margin-bottom: 8px; }
+    .post-reply-preview {
+      background: #f8f8f8; border-radius: 8px; padding: 8px 12px;
+      font-size: 12px; color: #888; margin-bottom: 8px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .post-reply-preview:hover { background: #f0f0f0; }
+    .post-reply-emoji { font-size: 14px; }
+    .post-footer {
+      display: flex; align-items: center; gap: 16px; padding-top: 4px;
+    }
+    .post-footer-item {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 12px; color: #aaa; cursor: pointer;
+    }
+    .post-footer-item:hover { color: #2dccba; }
+    .post-footer-label { font-size: 12px; color: #bbb; }
+
+    /* Post images */
+    .post-img-row {
+      display: flex; gap: 6px; margin-bottom: 10px;
+    }
+    .post-img {
+      border-radius: 8px; overflow: hidden; cursor: pointer;
+      background: #f0f0f0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .post-img-single {
+      width: 100%; max-width: 360px; height: 200px;
+      background: linear-gradient(135deg,#0f1f2e,#1a3a52);
+      display: flex; align-items: flex-end; justify-content: center;
+      border-radius: 10px; overflow: hidden; margin-bottom: 10px;
+      position: relative; cursor: pointer;
+    }
+    .post-img-single-label {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 32px 16px 12px;
+      background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+      color: #fff; font-size: 14px; font-weight: 700;
+    }
+    .post-img-count {
+      position: absolute; bottom: 8px; right: 8px;
+      background: rgba(0,0,0,0.5); color: #fff; font-size: 11px;
+      padding: 2px 6px; border-radius: 8px;
+    }
+
+    /* Activity card */
+    .activity-card {
+      background: #fff8f0; border: 1px solid #ffe0b2; border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 10px;
+    }
+    .activity-card-header {
+      display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+    }
+    .activity-pinned-badge {
+      background: #ff6b35; color: #fff; font-size: 10px; font-weight: 700;
+      padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
+    }
+    .activity-card-title {
+      font-size: 13px; font-weight: 600; color: #d65e00;
+    }
+    .activity-card-row {
+      font-size: 12px; color: #888; line-height: 1.8;
+    }
+    .activity-card-row span { color: #555; }
+
+    /* Official post author */
+    .official-badge {
+      background: linear-gradient(90deg,#2dccba,#20b2a0); color: #fff;
+      font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 600;
+    }
+
+    /* Bottom bar */
+    .bottom-bar {
+      position: sticky; bottom: 0; background: #fff;
+      padding: 8px 0 6px; display: flex; align-items: center; gap: 12px; z-index: 10;
+      border-top: 1px solid #f0f0f0;
+    }
+    .bottom-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; font-size: 11px; color: #aaa; min-width: 44px;
+    }
+    .bottom-tab.active { color: #2dccba; }
+    .bottom-tab svg { width: 22px; height: 22px; }
+    .btn-download-full {
+      flex: 1; background: #2dccba; color: #fff;
+      border: none; border-radius: 24px; padding: 12px 0;
+      font-size: 15px; font-weight: 600; cursor: pointer; text-align: center;
+      transition: background 0.15s;
+    }
+    .btn-download-full:hover { background: #27b8a6; }
+    .btn-qr {
+      width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #555; flex-shrink: 0;
+    }
+    .bottom-sub { text-align: center; font-size: 11px; color: #bbb; padding: 4px 0; }
+
+    /* ===== Right sidebar ===== */
+    .publish-section {
+      margin-bottom: 18px; padding-bottom: 18px;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .publish-title {
+      font-size: 15px; font-weight: 700; color: #1a1a1a; margin-bottom: 14px;
+    }
+    .publish-actions {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .publish-action {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      cursor: pointer;
+    }
+    .publish-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .publish-label { font-size: 11px; color: #666; }
+
+    /* Moderators */
+    .mod-section-title {
+      font-size: 15px; font-weight: 700; color: #1a1a1a; margin-bottom: 12px;
+    }
+    .mod-item {
+      display: flex; align-items: center; gap: 10px; padding: 7px 0;
+    }
+    .mod-avatar {
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+      color: #fff; font-weight: 600; overflow: hidden;
+    }
+    .mod-info { flex: 1; min-width: 0; }
+    .mod-name {
+      font-size: 13px; font-weight: 600; color: #1a1a1a;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .mod-fans { font-size: 11px; color: #aaa; }
+    .btn-follow-sm {
+      background: #fff; color: #1a1a1a; border: 1px solid #ddd;
+      border-radius: 16px; padding: 4px 14px; font-size: 12px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: border-color 0.15s;
+    }
+    .btn-follow-sm:hover { border-color: #2dccba; color: #2dccba; }
+    .view-all-link {
+      display: block; color: #2dccba; font-size: 13px; font-weight: 500;
+      margin-top: 10px; cursor: pointer; text-align: center;
+    }
+    .view-all-link:hover { text-decoration: underline; }
+
+    /* ===== AI 官方公告解读 ===== */
+    .ai-announce-card {
+      background: linear-gradient(135deg, #f0fafa 0%, #e8f8f6 100%);
+      border: 1px solid rgba(45,204,186,0.18);
+      border-radius: 14px; padding: 14px 16px; margin: 10px 0 14px;
+    }
+    .ai-announce-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .ai-announce-icon {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #2dccba; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .ai-announce-icon img { width: 14px; height: 14px; }
+    .ai-announce-title { font-size: 13px; font-weight: 700; color: #2dccba; }
+    .ai-announce-source { margin-left: auto; font-size: 11px; color: #aaa; }
+    .ai-announce-points { display: flex; flex-direction: column; gap: 7px; }
+    .ai-announce-point { display: flex; gap: 8px; align-items: flex-start; }
+    .ai-announce-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #2dccba;
+      flex-shrink: 0; margin-top: 6px;
+    }
+    .ai-announce-text { font-size: 13px; color: #333; line-height: 1.6; flex: 1; }
+    .ai-announce-text strong { color: #1a1a1a; }
+    .ai-announce-tag {
+      display: inline-block; padding: 1px 7px; border-radius: 8px;
+      font-size: 11px; font-weight: 600; margin-left: 4px; vertical-align: middle;
+    }
+    .ai-announce-tag.green { background: #e8faf8; color: #2dccba; }
+    .ai-announce-tag.orange { background: #fff3e0; color: #e67e22; }
+    .ai-announce-tag.red { background: #fff0f0; color: #e74c3c; }
+    .ai-announce-expand {
+      margin-top: 10px; font-size: 12px; color: #2dccba; cursor: pointer;
+      text-align: center; padding-top: 8px; border-top: 1px solid rgba(45,204,186,0.12);
+    }
+    .ai-announce-expand:hover { opacity: 0.8; }
+  </style>
+</head>
+<body>
+
+<div class="header-outer">
+<header class="header">
+  <a class="logo" href="index.html">
+    <img src="taptap_logo.svg" alt="TapTap" width="400" />
+  </a>
+  <div class="search-center">
+    <div class="search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#bbb" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="三角洲行动 宿舍打法" />
+      <div class="ai-badge"><img src="ai-icon.svg" alt="Ai" /></div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-app">下载手机 APP</button>
+    <button class="btn-pc">下载 PC 版</button>
+    <div class="header-icon-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M5.25 9a6.75 6.75 0 0 1 13.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 0 1-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 1 1-7.48 0 24.585 24.585 0 0 1-4.831-1.244.75.75 0 0 1-.298-1.205A8.217 8.217 0 0 0 5.25 9.75V9zm4.502 8.9a2.25 2.25 0 1 0 4.496 0 25.057 25.057 0 0 1-4.496 0z" clip-rule="evenodd"/></svg>
+    </div>
+    <div class="avatar-btn"></div>
+  </div>
+</header>
+</div>
+
+<div class="page-outer">
+<div class="page-layout">
+  <nav class="left-sidebar" id="leftSidebar"></nav>
+
+  <main class="main-content">
+
+    <!-- Sub Nav -->
+    <div class="sub-nav">
+      <a href="index.html" class="sub-nav-back">‹</a>
+      <a href="detail.html" class="sub-nav-tab"><span class="sub-nav-tab-text">详情</span></a>
+      <a href="review.html" class="sub-nav-tab"><span class="sub-nav-tab-text">评价</span><sup>4208</sup></a>
+      <a href="strategy.html" class="sub-nav-tab"><span class="sub-nav-tab-text">攻略</span></a>
+      <a href="forum.html" class="sub-nav-tab active"><span class="sub-nav-tab-text">论坛</span></a>
+      <span class="sub-nav-more">⋮</span>
+    </div>
+
+    <!-- Forum Banner -->
+    <div class="forum-banner">
+      <a href="index.html" class="forum-back">←</a>
+      <div class="forum-banner-bg">
+        <div class="forum-banner-watermark">三角洲行动</div>
+        <!-- Decorative circles -->
+        <div style="position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,150,50,0.25),transparent);top:-30px;right:80px;"></div>
+        <div style="position:absolute;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(45,204,186,0.2),transparent);bottom:10px;right:200px;"></div>
+      </div>
+      <div class="forum-banner-content">
+        <div class="forum-banner-icon">🎯</div>
+        <div class="forum-banner-text">
+          <div class="forum-banner-name">
+            三角洲行动
+            <span class="forum-banner-verified">✓</span>
+          </div>
+          <div class="forum-banner-meta">💚 开发者入驻 · 2787 万关注 · 13 万帖子 ›</div>
+        </div>
+        <button class="btn-follow-banner">关注</button>
+      </div>
+    </div>
+
+    <!-- Quick entries -->
+    <div class="forum-quick-entries">
+      <div class="forum-quick-entry">
+        <div class="forum-qe-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5z"/></svg>
+        </div>
+        <span class="forum-qe-label">卡战备推荐</span>
+      </div>
+      <div class="forum-quick-entry">
+        <div class="forum-qe-icon" style="background:#20b2a0;">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6zm3-1a1 1 0 0 0-1 1v1h14V6a1 1 0 0 0-1-1H6zm13 4H5v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7z"/></svg>
+        </div>
+        <span class="forum-qe-label">交易行</span>
+      </div>
+      <div class="forum-quick-entry">
+        <div class="forum-qe-icon" style="background:#27b8a6;">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5z"/></svg>
+        </div>
+        <span class="forum-qe-label">赛季任务</span>
+      </div>
+      <div class="forum-quick-entry">
+        <div class="forum-qe-icon" style="background:#22a896;">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/></svg>
+        </div>
+        <span class="forum-qe-label">改枪方案</span>
+      </div>
+      <div class="forum-quick-entry">
+        <div class="forum-qe-icon" style="background:#1fa89a;">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0z"/></svg>
+        </div>
+        <span class="forum-qe-label">军需处兑换</span>
+      </div>
+      <div class="forum-quick-entry">
+        <div class="forum-qe-icon" style="background:#1ca093;">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 7.5l-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+        </div>
+        <span class="forum-qe-label">鼠鼠开箱...</span>
+      </div>
+      <div class="forum-quick-entry">
+        <div class="forum-qe-icon" style="background:#18998d;">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
+        </div>
+        <span class="forum-qe-label">鼠攻套装</span>
+      </div>
+      <div class="forum-quick-entry">
+        <div class="forum-qe-icon" style="background:#159288;">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 0 1 21.75 8.25z"/></svg>
+        </div>
+        <span class="forum-qe-label">每日密码</span>
+      </div>
+    </div>
+
+    <!-- Forum tabs -->
+    <div class="forum-tabs" id="forumTabs">
+      <div class="forum-tab active" data-tab="all">全部</div>
+      <div class="forum-tab" data-tab="official">官方</div>
+      <div class="forum-tab" data-tab="play">一起玩</div>
+      <div class="forum-tab" data-tab="elite">精华</div>
+      <div class="forum-tab" data-tab="video">视频</div>
+      <div class="forum-search-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="#bbb" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+        论坛内搜索
+      </div>
+    </div>
+
+    <!-- Tab: 全部 -->
+    <div class="forum-panel active" id="panel-all">
+      <!-- Topic tags -->
+      <div class="forum-topic-tags">
+        <span class="forum-topic-tag active">组队招募</span>
+        <span class="forum-topic-tag">攻略</span>
+        <span class="forum-topic-tag">爆料</span>
+        <span class="forum-topic-tag">反馈</span>
+        <span class="forum-topic-tag">双端测试建议</span>
+        <span class="forum-topic-tag">公告</span>
+        <span class="forum-topic-tag">资讯</span>
+        <span class="forum-topic-tag">全部</span>
+      </div>
+
+      <!-- Pinned -->
+      <div class="pinned-title">
+        <span class="pinned-label">📌 置顶</span>
+        有奖活动 | 分享对局思路，赢京东卡奖励！
+      </div>
+
+      <div class="forum-sort">默认排序 ▾</div>
+
+      <!-- Post 1 -->
+      <div class="forum-post">
+        <div class="post-author-row">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#4a90d9,#2462ae);">魢</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="post-author-name">魢恶.俐人</span>
+              <span class="post-badge-verified">✓</span>
+              <span class="post-badge-online">在线吃瓜</span>
+            </div>
+          </div>
+          <span class="post-time">2 小时前</span>
+          <span class="post-more">⋮</span>
+        </div>
+        <div class="post-title">免费起 6 套</div>
+        <div class="post-body">
+          仓库太多了 6 套，自己怕又出不来，有没有大手子带我，给他起 6 套，必须是大手子
+        </div>
+        <div class="post-reply-preview">
+          <span class="post-reply-emoji">😔</span>
+          <span>sad：甲修子弹能不能带？</span>
+          <span style="margin-left:auto;color:#bbb;font-size:11px;">📷 图片</span>
+        </div>
+        <div class="post-footer">
+          <span class="post-footer-label">综合</span>
+          <span class="post-footer-item">💬 10</span>
+          <span class="post-footer-item">👍 点赞</span>
+        </div>
+      </div>
+
+      <!-- Post 2 -->
+      <div class="forum-post">
+        <div class="post-author-row">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#1a2a3a,#2d4a6b);">🎯</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="post-author-name">机智汉堡宝</span>
+              <span class="post-badge-lv">Lv6</span>
+              <span style="background:#2dccba;border-radius:4px;padding:1px 5px;font-size:9px;color:#fff;font-weight:700;">🔥</span>
+            </div>
+          </div>
+          <span class="post-time">3 天前</span>
+          <span class="post-more">⋮</span>
+        </div>
+        <div class="post-title">14251 元全损！三角洲被毁号玩家交出暖答卷</div>
+        <div class="post-body">
+          2026年3月，《三角洲行动》玩家"五月食瓜"账号遭恶意销毁事件持续发酵，在3月19日这天，这场备受游戏圈关注的毁号风波，终于迎来了最温暖的结局。<br>
+          该玩家因舰长资格过期，被主播恶意清空全年氪金装备与稀有道具，此事一经曝光...
+          <span style="color:#2dccba;cursor:pointer;font-size:12px;">全文</span>
+        </div>
+        <div class="post-img-single">
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0f1f2e,#1a3a52,#2a5070);display:flex;align-items:center;justify-content:center;">
+            <div style="text-align:center;">
+              <div style="font-size:36px;margin-bottom:8px;">🎖️</div>
+              <div style="color:rgba(255,255,255,0.5);font-size:12px;">三角洲行动</div>
+            </div>
+          </div>
+          <div class="post-img-single-label">温暖的结局 · 社区互助故事</div>
+          <div class="post-img-count">🖼 2</div>
+        </div>
+        <div class="activity-card">
+          <div class="activity-card-header">
+            <span class="activity-pinned-badge">📌 置顶</span>
+            <span class="activity-card-title">有奖活动 | 分享对局思路，赢京东卡奖励！</span>
+          </div>
+          <div class="activity-card-row">
+            参与方式：<span>回复活动贴</span><br>
+            结束时间：<span>2026-03-25 23:59:00 自动开奖</span>
+          </div>
+        </div>
+        <div class="post-body" style="font-size:12px;color:#777;">
+          橙子🍊：局端根据自身所在位置，利用黄金10秒钟的时间搜寻附近队伍的信息，根据实际情况决定搜索方向，选开已在密集的区域搜搜，也先看首选后注意方向信息，以角被出...
+        </div>
+        <div class="post-footer">
+          <span class="post-footer-label">综合</span>
+          <span class="post-footer-item">💬 45</span>
+          <span class="post-footer-item">👍 1.1k</span>
+        </div>
+      </div>
+
+      <!-- Post 3 -->
+      <div class="forum-post">
+        <div class="post-author-row">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2);">狙</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:5px;">
+              <span class="post-author-name">狙击手_K</span>
+            </div>
+          </div>
+          <span class="post-time">5 小时前</span>
+          <span class="post-more">⋮</span>
+        </div>
+        <div class="post-title">宿舍打法真的无解，分享一套绕后抢点技巧</div>
+        <div class="post-body">
+          宿舍地图卡点太多了，正面刚根本打不过，总结了一套绕后路线，成功率很高...
+          <span style="color:#2dccba;cursor:pointer;font-size:12px;">全文</span>
+        </div>
+        <div class="post-footer">
+          <span class="post-footer-label">综合</span>
+          <span class="post-footer-item">💬 78</span>
+          <span class="post-footer-item">👍 932</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: 官方 -->
+    <div class="forum-panel" id="panel-official">
+      <!-- Topic tags -->
+      <div class="forum-topic-tags">
+        <span class="forum-topic-tag active">全部</span>
+        <span class="forum-topic-tag">公告</span>
+        <span class="forum-topic-tag">活动</span>
+        <span class="forum-topic-tag">版本更新</span>
+      </div>
+
+      <div class="forum-sort">回复时间 ▾</div>
+
+      <!-- AI 官方公告解读 -->
+      <div class="ai-announce-card">
+        <div class="ai-announce-header">
+          <div class="ai-announce-icon">
+            <img src="ai-icon.svg" alt="AI" />
+          </div>
+          <span class="ai-announce-title">官方公告解读</span>
+          <span class="ai-announce-source">AI 提取核心变动点 · 3月23日更新</span>
+        </div>
+        <div class="ai-announce-points">
+          <div class="ai-announce-point">
+            <div class="ai-announce-dot"></div>
+            <div class="ai-announce-text">
+              <strong>预下载正式开启</strong><span class="ai-announce-tag green">新</span>
+              — 3月23日起可预下载，安装包约 3.2GB，建议提前准备存储空间
+            </div>
+          </div>
+          <div class="ai-announce-point">
+            <div class="ai-announce-dot"></div>
+            <div class="ai-announce-text">
+              <strong>预约奖励领取</strong><span class="ai-announce-tag orange">限时</span>
+              — 完成预约可获得<strong>限定武器皮肤 × 1</strong>和<strong>专属头像框 × 1</strong>，公测后自动发放邮件
+            </div>
+          </div>
+          <div class="ai-announce-point">
+            <div class="ai-announce-dot"></div>
+            <div class="ai-announce-text">
+              <strong>季中平衡性调整</strong><span class="ai-announce-tag red">改动</span>
+              — 突击步枪整体伤害下调 5%，狙击枪换弹速度提升，工程兵护盾耐久度 +20
+            </div>
+          </div>
+          <div class="ai-announce-point">
+            <div class="ai-announce-dot"></div>
+            <div class="ai-announce-text">
+              <strong>有奖活动进行中</strong><span class="ai-announce-tag green">进行中</span>
+              — 分享对局思路赢<strong>京东卡</strong>，截止时间 2026-03-25 23:59，回复活动帖参与
+            </div>
+          </div>
+          <div class="ai-announce-point">
+            <div class="ai-announce-dot"></div>
+            <div class="ai-announce-text">
+              <strong>反作弊升级</strong>
+              — 官方宣布对黄牛账号、外挂使用者实施永久封禁，已处理违规账号 <strong>4,479+</strong>
+            </div>
+          </div>
+        </div>
+        <div class="ai-announce-expand" onclick="this.textContent = this.textContent.includes('展开') ? '▲ 收起全部' : '▼ 展开查看更多变动点'">
+          ▼ 展开查看更多变动点
+        </div>
+      </div>
+
+      <!-- Official post 1 -->
+      <div class="forum-post">
+        <div class="post-author-row">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#1a2a3a,#2dccba);">🎯</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="post-author-name">三角洲行动</span>
+              <span class="post-badge-verified">✓</span>
+              <span class="official-badge">《三角洲行动》官方</span>
+            </div>
+          </div>
+          <span class="post-time">2026/3/10</span>
+          <span class="post-more">⋮</span>
+        </div>
+        <div class="post-title">有奖活动 | 分享对局思路，赢京东卡奖励！</div>
+        <div class="post-body">
+          不知不觉中洲宝已和干员们携手走过八个赛季，我们共同经历了各种限时事件、地图上新、新干员的加入、更多的新武器和新配件等。<br>
+          在上周的季中平衡性调整过后，相信干员们对现在的对局有了自己的独家理解，快来...
+          <span style="color:#2dccba;cursor:pointer;font-size:12px;">全文</span>
+        </div>
+        <div class="post-img-single" style="height:240px;">
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,#1a1a2e,#2d1b4e,#3a2060);display:flex;align-items:center;justify-content:center;">
+            <div style="text-align:center;">
+              <div style="font-size:48px;margin-bottom:12px;">🏆</div>
+              <div style="color:rgba(255,255,255,0.7);font-size:14px;font-weight:700;">分享对局思路</div>
+              <div style="color:#ffd93d;font-size:16px;font-weight:900;margin-top:4px;">赢京东卡奖励！</div>
+            </div>
+          </div>
+          <div class="post-img-count">🖼 2</div>
+        </div>
+        <div class="activity-card">
+          <div class="activity-card-header">
+            <span class="activity-pinned-badge">📌 置顶</span>
+            <span class="activity-card-title">有奖活动 | 分享对局思路，赢京东卡奖励！</span>
+          </div>
+          <div class="activity-card-row">
+            参与方式：<span>回复活动贴</span><br>
+            结束时间：<span>2026-03-25 23:59:00 自动开奖</span>
+          </div>
+        </div>
+        <div class="post-body" style="font-size:12px;color:#777;">
+          橙子🍊：局端根据自身所在位置，利用黄金10秒钟的时间搜寻附近队伍的信息，根据实际情况决定搜索方向，选开已在密集的区域搜搜，也先看首选后注意方向信息...
+        </div>
+        <div class="post-footer">
+          <span class="post-footer-label">回复时间</span>
+          <span class="post-footer-item">💬 89</span>
+          <span class="post-footer-item">👍 3.4k</span>
+        </div>
+      </div>
+
+      <!-- Official post 2 -->
+      <div class="forum-post">
+        <div class="post-author-row">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#1a2a3a,#2dccba);">🎯</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="post-author-name">三角洲行动</span>
+              <span class="post-badge-verified">✓</span>
+              <span class="official-badge">《三角洲行动》官方</span>
+            </div>
+          </div>
+          <span class="post-time">2026/3/23</span>
+          <span class="post-more">⋮</span>
+        </div>
+        <div class="post-title">【公告】3月23日预下载正式开启，附预约奖励领取方式</div>
+        <div class="post-body">
+          三角洲行动即将公测！3月23日起正式开放预下载，完成预约的玩家可领取限定武器皮肤×1、专属头像框×1...
+          <span style="color:#2dccba;cursor:pointer;font-size:12px;">全文</span>
+        </div>
+        <div class="post-footer">
+          <span class="post-footer-label">回复时间</span>
+          <span class="post-footer-item">💬 501</span>
+          <span class="post-footer-item">👍 8.7k</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: 一起玩 -->
+    <div class="forum-panel" id="panel-play">
+      <div class="forum-topic-tags">
+        <span class="forum-topic-tag active">全部</span>
+        <span class="forum-topic-tag">组队</span>
+        <span class="forum-topic-tag">带飞</span>
+        <span class="forum-topic-tag">交友</span>
+      </div>
+      <div class="forum-sort">默认排序 ▾</div>
+      <div class="forum-post">
+        <div class="post-author-row">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7);">组</div>
+          <span class="post-author-name">组队找人小分队</span>
+          <span class="post-time" style="margin-left:auto;">1 小时前</span>
+          <span class="post-more">⋮</span>
+        </div>
+        <div class="post-title">求大佬带飞，可以开语音，认真玩！</div>
+        <div class="post-body">服务器：华北；段位：黄金；在线时间：晚上 8-12 点；要求：认真配合，不坑队友</div>
+        <div class="post-footer">
+          <span class="post-footer-label">综合</span>
+          <span class="post-footer-item">💬 23</span>
+          <span class="post-footer-item">👍 56</span>
+        </div>
+      </div>
+      <div class="forum-post">
+        <div class="post-author-row">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c);">Q</div>
+          <span class="post-author-name">QQ_战术大师</span>
+          <span class="post-time" style="margin-left:auto;">3 小时前</span>
+          <span class="post-more">⋮</span>
+        </div>
+        <div class="post-title">铂金3 组队上分，要求老实配合不瞎走，沉稳型</div>
+        <div class="post-body">已上铂金3，差点打钻石，找2个配合好的队友一起上分，要求：不莽，多用语音，会打经济</div>
+        <div class="post-footer">
+          <span class="post-footer-label">综合</span>
+          <span class="post-footer-item">💬 14</span>
+          <span class="post-footer-item">👍 31</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: 精华 -->
+    <div class="forum-panel" id="panel-elite">
+      <div class="forum-topic-tags">
+        <span class="forum-topic-tag active">全部</span>
+        <span class="forum-topic-tag">攻略</span>
+        <span class="forum-topic-tag">测评</span>
+        <span class="forum-topic-tag">干货</span>
+      </div>
+      <div class="forum-sort">默认排序 ▾</div>
+      <div class="forum-post">
+        <div class="post-author-row">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#ffd93d,#ff6b35);">精</div>
+          <span class="post-author-name">战术分析君</span>
+          <span class="post-time" style="margin-left:auto;">2 天前</span>
+          <span class="post-more">⋮</span>
+        </div>
+        <div class="post-title">【精华】三角洲行动全武器评测 Top10，附推荐配枪方案</div>
+        <div class="post-body">整理了目前版本强度最高的10把武器，每把附配件推荐和使用场景，建议收藏...</div>
+        <div class="post-footer">
+          <span class="post-footer-label">综合</span>
+          <span class="post-footer-item">💬 312</span>
+          <span class="post-footer-item">👍 5.6k</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: 视频 -->
+    <div class="forum-panel" id="panel-video">
+      <div class="forum-topic-tags">
+        <span class="forum-topic-tag active">全部</span>
+        <span class="forum-topic-tag">游戏视频</span>
+        <span class="forum-topic-tag">教学视频</span>
+        <span class="forum-topic-tag">混剪</span>
+      </div>
+      <div class="forum-sort">默认排序 ▾</div>
+      <div class="forum-post">
+        <div class="post-author-row">
+          <div class="post-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">V</div>
+          <span class="post-author-name">VideoMaster三角洲</span>
+          <span class="post-time" style="margin-left:auto;">6 小时前</span>
+          <span class="post-more">⋮</span>
+        </div>
+        <div class="post-title">【视频】一镜到底！三角洲行动最强宿舍速攻路线</div>
+        <div class="post-img-single" style="height:180px;">
+          <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0f1f2e,#2a4a6a);display:flex;align-items:center;justify-content:center;">
+            <div style="width:56px;height:56px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;">▶</div>
+          </div>
+          <div class="post-img-single-label">点击播放</div>
+        </div>
+        <div class="post-footer">
+          <span class="post-footer-label">综合</span>
+          <span class="post-footer-item">💬 89</span>
+          <span class="post-footer-item">👍 2.3k</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="bottom-bar">
+      <div class="bottom-tab">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.804 21.644A6.707 6.707 0 0 0 6 21.75a6.721 6.721 0 0 0 3.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 0 1-.814 1.686.75.75 0 0 0 .44 1.223z" clip-rule="evenodd"/></svg>
+        论坛
+      </div>
+      <div class="bottom-tab active">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3a3 3 0 0 0-3 3v2.25a3 3 0 0 0 3 3h2.25a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3H6zm9.75 0a3 3 0 0 0-3 3v2.25a3 3 0 0 0 3 3H18a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3h-2.25zM6 12.75a3 3 0 0 0-3 3V18a3 3 0 0 0 3 3h2.25a3 3 0 0 0 3-3v-2.25a3 3 0 0 0-3-3H6zm9.75 0a3 3 0 0 0-3 3V18a3 3 0 0 0 3 3H18a3 3 0 0 0 3-3v-2.25a3 3 0 0 0-3-3h-2.25z"/></svg>
+        活动
+      </div>
+      <button class="btn-download-full">免费下载</button>
+      <div class="btn-qr">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11V3h8v8H3zm2-2h4V5H5v4zM3 21v-8h8v8H3zm2-2h4v-4H5v4zm10-8V3h8v8h-8zm2-2h4V5h-4v4zm4 12h2v2h-2zm-6-6h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm-2-2h2v2h-2zm2-2h2v2h-2z"/></svg>
+      </div>
+    </div>
+    <div class="bottom-sub">下载 TapTap PC 端免费下载</div>
+
+  </main>
+
+  <!-- Forum Right Sidebar -->
+  <aside class="right-sidebar forum-right">
+
+    <!-- Publish to forum -->
+    <div class="publish-section">
+      <div class="publish-title">发布到论坛</div>
+      <div class="publish-actions">
+        <div class="publish-action">
+          <div class="publish-icon" style="background:#e8f8f6;">📸</div>
+          <span class="publish-label">发图文</span>
+        </div>
+        <div class="publish-action">
+          <div class="publish-icon" style="background:#ffe0e0;">🎬</div>
+          <span class="publish-label">发视频</span>
+        </div>
+        <div class="publish-action">
+          <div class="publish-icon" style="background:#e8eaf6;">📝</div>
+          <span class="publish-label">发长帖</span>
+        </div>
+        <div class="publish-action">
+          <div class="publish-icon" style="background:#fff8e1;">🎉</div>
+          <span class="publish-label">发活动</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moderators -->
+    <div class="mod-section-title">版主</div>
+
+    <div class="mod-item">
+      <div class="mod-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c);">🍪</div>
+      <div class="mod-info">
+        <div class="mod-name">是饼饼啊</div>
+        <div class="mod-fans">69 粉丝</div>
+      </div>
+      <button class="btn-follow-sm">关注</button>
+    </div>
+    <div class="mod-item">
+      <div class="mod-avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7);">萝</div>
+      <div class="mod-info">
+        <div class="mod-name">萝北呀</div>
+        <div class="mod-fans">230 粉丝</div>
+      </div>
+      <button class="btn-follow-sm">关注</button>
+    </div>
+    <div class="mod-item">
+      <div class="mod-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">申</div>
+      <div class="mod-info">
+        <div class="mod-name">三角洲版主-申鹤</div>
+        <div class="mod-fans">186 粉丝</div>
+      </div>
+      <button class="btn-follow-sm">关注</button>
+    </div>
+    <div class="mod-item">
+      <div class="mod-avatar" style="background:linear-gradient(135deg,#1a2a3a,#2dccba);">威</div>
+      <div class="mod-info">
+        <div class="mod-name">《三角洲行动》威龙</div>
+        <div class="mod-fans" style="display:flex;align-items:center;gap:3px;"><span style="color:#2dccba;">✓</span> 292 粉丝</div>
+      </div>
+      <button class="btn-follow-sm">关注</button>
+    </div>
+    <div class="mod-item">
+      <div class="mod-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2);">小</div>
+      <div class="mod-info">
+        <div class="mod-name">三角洲版主-小地</div>
+        <div class="mod-fans">78 粉丝</div>
+      </div>
+      <button class="btn-follow-sm">关注</button>
+    </div>
+    <div class="mod-item">
+      <div class="mod-avatar" style="background:linear-gradient(135deg,#f5576c,#c0392b);">凌</div>
+      <div class="mod-info">
+        <div class="mod-name">三角洲版主-凌霜</div>
+        <div class="mod-fans">41 粉丝</div>
+      </div>
+      <button class="btn-follow-sm">关注</button>
+    </div>
+    <div class="mod-item">
+      <div class="mod-avatar" style="background:linear-gradient(135deg,#ffd93d,#ff6b35);">卡</div>
+      <div class="mod-info">
+        <div class="mod-name">三角洲版主-卡皮巴拉</div>
+        <div class="mod-fans">30 粉丝</div>
+      </div>
+      <button class="btn-follow-sm">关注</button>
+    </div>
+    <div class="mod-item">
+      <div class="mod-avatar" style="background:linear-gradient(135deg,#1a2a3a,#2dccba);border-radius:12px;">🎯</div>
+      <div class="mod-info">
+        <div class="mod-name">三角洲行动</div>
+        <div class="mod-fans" style="display:flex;align-items:center;gap:3px;"><span style="color:#2dccba;">✓</span> 18 万粉丝</div>
+      </div>
+      <button class="btn-follow-sm">关注</button>
+    </div>
+
+    <a class="view-all-link" href="#">查看全部</a>
+
+  </aside>
+
+</div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+  // Forum tabs switching
+  document.getElementById('forumTabs').addEventListener('click', e => {
+    const tab = e.target.closest('.forum-tab');
+    if (!tab) return;
+    document.querySelectorAll('.forum-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const tabName = tab.dataset.tab;
+    document.querySelectorAll('.forum-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById('panel-' + tabName);
+    if (panel) panel.classList.add('active');
+  });
+
+  // Topic tag selection
+  document.addEventListener('click', e => {
+    const tag = e.target.closest('.forum-topic-tag');
+    if (tag) {
+      tag.closest('.forum-topic-tags').querySelectorAll('.forum-topic-tag').forEach(t => t.classList.remove('active'));
+      tag.classList.add('active');
+    }
+    // Follow button toggle
+    const followBtn = e.target.closest('.btn-follow-sm');
+    if (followBtn) {
+      if (followBtn.textContent === '关注') {
+        followBtn.textContent = '已关注';
+        followBtn.style.color = '#aaa';
+        followBtn.style.borderColor = '#e0e0e0';
+      } else {
+        followBtn.textContent = '关注';
+        followBtn.style.color = '';
+        followBtn.style.borderColor = '';
+      }
+    }
+    // Banner follow button
+    const bannerFollow = e.target.closest('.btn-follow-banner');
+    if (bannerFollow && bannerFollow.textContent === '关注') {
+      bannerFollow.textContent = '已关注';
+      bannerFollow.style.background = '#e0e0e0';
+      bannerFollow.style.color = '#888';
+    }
+  });
+</script>
+</body>
+</html>

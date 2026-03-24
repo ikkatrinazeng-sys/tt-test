@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三角洲行动 - 详情 - TapTap</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    /* ===== Detail Page Specific ===== */
+    .video-area {
+      width: 100%; border-radius: 12px; overflow: hidden;
+      margin-bottom: 12px; position: relative;
+      background: #000; aspect-ratio: 16/9;
+    }
+    .video-area img { width: 100%; height: 100%; object-fit: cover; }
+    .video-caption {
+      position: absolute; bottom: 40px; left: 0; right: 0;
+      text-align: center; color: #fff; font-size: 14px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+    .media-tabs {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      display: flex; justify-content: center; gap: 12px;
+      padding: 8px 0; background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(6px);
+    }
+    .media-tab {
+      font-size: 13px; color: rgba(255,255,255,0.7);
+      padding: 4px 12px; border-radius: 4px; cursor: pointer;
+    }
+    .media-tab.active { color: #fff; background: rgba(255,255,255,0.15); }
+
+    /* Game Info Row */
+    .game-info-row {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 16px 0 12px;
+    }
+    .game-icon-lg {
+      width: 72px; height: 72px; border-radius: 16px;
+      overflow: hidden; flex-shrink: 0;
+      background: linear-gradient(135deg,#ffe066,#ffb347);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+    }
+    .game-info-text { flex: 1; padding-top: 2px; }
+    .game-info-name { font-size: 22px; font-weight: 700; color: #1a1a1a; line-height: 1.2; }
+    .game-info-date { font-size: 13px; color: #aaa; margin-top: 4px; }
+    .game-info-official {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 13px; color: #2dccba; margin-top: 6px;
+    }
+    .game-info-official::before {
+      content: '✓'; display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #2dccba; color: #fff; font-size: 10px; font-weight: 700;
+    }
+    .game-rating-lg { text-align: right; flex-shrink: 0; padding-top: 2px; }
+    .game-rating-lg .brand { font-size: 12px; font-weight: 600; color: #2dccba; }
+    .game-rating-lg .score { font-size: 36px; font-weight: 900; color: #2dccba; line-height: 1.1; }
+
+    /* Platform tags */
+    .platform-row {
+      display: flex; gap: 8px; padding: 8px 0 12px;
+    }
+    .platform-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 13px; color: #555; padding: 5px 12px;
+      border: 1.5px solid #ddd; border-radius: 8px; cursor: pointer;
+      background: #fff; font-weight: 500;
+    }
+    .platform-tag svg { flex-shrink: 0; }
+    .platform-tag.active { color: #1a1a1a; border-color: #bbb; background: #f7f7f7; }
+
+    /* Stats row */
+    .stats-row {
+      display: flex; align-items: stretch; gap: 0;
+      padding: 12px 0; margin: 4px 0;
+      border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0;
+    }
+    .stat-item {
+      flex: 1; text-align: center; position: relative;
+      padding: 4px 0;
+    }
+    .stat-item + .stat-item::before {
+      content: ''; position: absolute; left: 0; top: 10%; bottom: 10%;
+      width: 1px; background: #f0f0f0;
+    }
+    .stat-label { font-size: 11px; color: #aaa; margin-bottom: 5px; white-space: nowrap; }
+    .stat-value { font-size: 15px; font-weight: 700; color: #1a1a1a; }
+    .stat-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 11px; color: #f5a623; font-weight: 600;
+    }
+    /* 编辑推荐月桂叶 */
+    .stat-editor {
+      display: flex; align-items: center; justify-content: center;
+      gap: 2px; padding: 2px 0;
+    }
+    .stat-editor-leaf {
+      font-size: 18px; line-height: 1; color: #c0b060;
+      display: flex; align-items: center;
+    }
+    .stat-editor-text {
+      font-size: 11px; color: #aaa; line-height: 1.3; text-align: center;
+    }
+
+    /* Activity banner */
+    .activity-header {
+      display: flex; align-items: center; gap: 6px;
+      padding: 14px 0 10px; font-size: 14px; font-weight: 600; color: #1a1a1a;
+    }
+    .activity-header::before { content: '⭐'; font-size: 14px; }
+    .activity-header .arrow { color: #ccc; margin-left: 4px; }
+
+    .activity-banner {
+      width: 564px; height: 142px; border-radius: 12px; overflow: hidden;
+      background: #000;
+      position: relative;
+    }
+    .activity-banner .banner-title {
+      position: absolute; bottom: 30%; left: 50%; transform: translateX(-50%);
+      font-size: 24px; font-weight: 900; color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      white-space: nowrap;
+    }
+    .activity-banner .banner-sub {
+      position: absolute; bottom: 15%; left: 50%; transform: translateX(-50%);
+      font-size: 11px; color: rgba(255,255,255,0.8);
+      white-space: nowrap;
+    }
+
+    /* Bottom bar */
+    .bottom-bar {
+      position: fixed; bottom: 0;
+      left: calc((100vw - 1184px) / 2 + 232px);
+      width: 600px;
+      background: #fff; padding: 8px 0 6px;
+      display: flex; align-items: center; gap: 12px;
+      z-index: 200;
+      box-shadow: 0 -1px 8px rgba(0,0,0,.08);
+    }
+    .main-content { padding-bottom: 72px; }
+    .bottom-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; font-size: 11px; color: #aaa; min-width: 40px;
+    }
+    .bottom-tab.active { color: #2dccba; }
+    .bottom-tab svg { width: 20px; height: 20px; }
+    .btn-download-full {
+      flex: 1; background: #2dccba; color: #fff;
+      border: none; border-radius: 24px; padding: 12px 0;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      text-align: center;
+    }
+    .btn-qr {
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #555;
+    }
+    .bottom-sub { text-align: center; font-size: 11px; color: #bbb; padding: 4px 0; }
+
+    /* 发行商卡片默认样式 */
+    .pub-card { background: #f7f7f8; }
+  </style>
+  <style>
+    /* ══════════════════════════════════════════════
+       方案切换悬浮条
+    ══════════════════════════════════════════════ */
+    .scheme-switcher {
+      position: fixed; top: 68px; right: 18px; z-index: 900;
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.92);
+      border: 1.5px solid rgba(180,200,240,.3);
+      border-radius: 32px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.10), 0 1px 4px rgba(0,0,0,.06);
+      backdrop-filter: blur(12px);
+      padding: 3px;
+      transition: background .4s, border-color .4s;
+    }
+    .scheme-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 16px; border-radius: 28px;
+      border: none; cursor: pointer; font-size: 12px; font-weight: 600;
+      letter-spacing: .01em; background: transparent; color: #9ca3af;
+      white-space: nowrap; transition: all .25s cubic-bezier(.34,1.56,.64,1);
+    }
+    .scheme-btn .sb-dot { width: 8px; height: 8px; border-radius: 50%; transition: background .25s, box-shadow .25s; }
+    .scheme-btn-1 .sb-dot { background: #2dccba; }
+    .scheme-btn-2 .sb-dot { background: #f59e0b; }
+    .scheme-btn.active { color: #1a1a1a; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.10); }
+    .scheme-btn.active .sb-dot { box-shadow: 0 0 6px currentColor; }
+
+    /* ══════════════════════════════════════════════
+       方案2 — 生成式氛围壳  CSS 变量驱动
+    ══════════════════════════════════════════════ */
+    :root {
+      --shell-bg: #fff;
+      --shell-accent: #2dccba;
+      --shell-accent2: #1a8f82;
+      --shell-text: #1a1a1a;
+      --shell-sub: #888;
+      --shell-card: #f5f5f5;
+      --shell-border: rgba(0,0,0,.08);
+      --shell-score: #2dccba;
+      --shell-glow: rgba(45,204,186,.12);
+      --shell-noise: 0;
+      --shell-scanline: 0;
+    }
+
+    /* 氛围壳过渡 — 整页柔和变色 */
+    body.shell-active {
+      transition: background .8s ease, color .5s ease;
+    }
+    body.shell-active .page-outer,
+    body.shell-active .main-content,
+    body.shell-active .header-outer,
+    body.shell-active .left-sidebar,
+    body.shell-active .right-sidebar,
+    body.shell-active .bottom-bar {
+      transition: background .8s ease, border-color .5s ease, color .5s ease;
+    }
+
+    /* 通用 shell 变量应用 */
+    body.shell-active { background: var(--shell-bg) !important; color: var(--shell-text) !important; }
+    body.shell-active .header-outer { background: var(--shell-bg) !important; border-bottom: 1px solid var(--shell-border) !important; }
+    body.shell-active .page-outer,
+    body.shell-active .main-content,
+    body.shell-active .left-sidebar,
+    body.shell-active .right-sidebar { background: var(--shell-bg) !important; }
+    body.shell-active .bottom-bar { background: var(--shell-bg) !important; }
+    body.shell-active .search-wrap { background: var(--shell-card) !important; border: 1.5px solid rgba(255,255,255,.12) !important; }
+    body.shell-active .header-outer { background: var(--shell-bg) !important; border-bottom: 1px solid rgba(255,255,255,.08) !important; }
+    body.shell-active .right-sidebar { scrollbar-color: rgba(255,255,255,.08) transparent !important; }
+    body.shell-active .right-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08) !important; }
+    body.shell-active .game-info-name { color: var(--shell-text) !important; }
+    body.shell-active .score { color: var(--shell-score) !important; }
+    body.shell-active .sub-nav-tab.active { color: var(--shell-accent) !important; border-bottom-color: var(--shell-accent) !important; }
+    body.shell-active .game-info-official { color: var(--shell-accent) !important; }
+    body.shell-active .game-info-official::before { background: var(--shell-accent) !important; }
+    body.shell-active .platform-tag.active { border-color: rgba(255,255,255,.25) !important; color: var(--shell-text) !important; }
+    body.shell-active .platform-tag { border-color: rgba(255,255,255,.12) !important; color: var(--shell-sub) !important; background: transparent !important; }
+    body.shell-active .stats-row { border-color: rgba(255,255,255,.08) !important; }
+    body.shell-active .stat-item + .stat-item::before { background: rgba(255,255,255,.08) !important; }
+    body.shell-active .stat-label { color: var(--shell-sub) !important; }
+    body.shell-active .stat-value { color: var(--shell-text) !important; }
+    body.shell-active .media-tab.active { background: rgba(255,255,255,.2) !important; }
+
+    /* sub-nav 深色背景 */
+    body.shell-active .sub-nav {
+      background: var(--shell-bg) !important;
+      border-bottom: 1px solid var(--shell-border) !important;
+    }
+    body.shell-active .sub-nav-tab { color: rgba(255,255,255,.4) !important; }
+    body.shell-active .sub-nav-tab:hover { color: rgba(255,255,255,.7) !important; }
+    body.shell-active .sub-nav-tab.active { color: var(--shell-text) !important; }
+    body.shell-active .sub-nav-back { color: rgba(255,255,255,.5) !important; }
+    body.shell-active .sub-nav-more { color: rgba(255,255,255,.3) !important; }
+
+    /* 右侧发行商卡片 */
+    body.shell-active .pub-card {
+      background: rgba(255,255,255,.06) !important;
+      border: 1px solid rgba(255,255,255,.08) !important;
+    }
+    body.shell-active .pub-card .pub-name { color: var(--shell-text) !important; }
+    body.shell-active .pub-card .pub-meta { color: var(--shell-sub) !important; }
+
+    /* 相关游戏文字 */
+    body.shell-active .rs-title { color: var(--shell-text) !important; }
+    body.shell-active .rg-name { color: var(--shell-text) !important; }
+    body.shell-active .rg-sub { color: rgba(255,255,255,.4) !important; }
+
+    /* 底部 tab 激活色跟随主题 */
+    body.shell-active .bottom-tab.active { color: var(--shell-accent) !important; }
+    body.shell-active .bottom-bar {
+      border-top: 1px solid var(--shell-border) !important;
+    }
+
+    /* 氛围横幅：顶部渐变条 */
+    .shell-banner {
+      display: none;
+      width: 100%; height: 6px;
+      background: linear-gradient(90deg, var(--shell-accent), var(--shell-accent2));
+      animation: shellBannerShift 6s linear infinite;
+      background-size: 200% 100%;
+    }
+    body.shell-active .shell-banner { display: block; }
+    @keyframes shellBannerShift { 0%{background-position:0% 0%} 100%{background-position:200% 0%} }
+
+    /* 氛围卡片：浮动于页面右下 */
+    .shell-vibe-card {
+      display: none;
+      position: fixed; bottom: 80px; right: 18px; z-index: 800;
+      width: 230px;
+      background: var(--shell-card);
+      border: 1.5px solid var(--shell-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 32px var(--shell-glow), 0 2px 8px rgba(0,0,0,.1);
+      backdrop-filter: blur(12px);
+      animation: shellCardIn .4s cubic-bezier(.34,1.56,.64,1);
+    }
+    body.shell-active .shell-vibe-card { display: block; }
+    @keyframes shellCardIn { from{opacity:0;transform:translateY(16px) scale(.94)} to{opacity:1;transform:none} }
+    .shell-vibe-title {
+      font-size: 11px; font-weight: 700; letter-spacing: .08em;
+      color: var(--shell-accent); text-transform: uppercase; margin-bottom: 8px;
+    }
+    .shell-vibe-items { display: flex; flex-direction: column; gap: 6px; }
+    .shell-vibe-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--shell-text);
+    }
+    .shell-vibe-bar-wrap { flex: 1; height: 4px; border-radius: 2px; background: var(--shell-border); overflow: hidden; }
+    .shell-vibe-bar { height: 100%; border-radius: 2px; background: var(--shell-accent); }
+    .shell-vibe-val { font-size: 11px; font-weight: 600; color: var(--shell-accent); min-width: 28px; text-align: right; }
+    .shell-vibe-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      margin-top: 10px; padding: 5px 10px; border-radius: 8px;
+      background: var(--shell-glow); font-size: 11px; color: var(--shell-accent); font-weight: 600;
+    }
+
+    /* 噪波/扫描线叠层 (赛博朋克 only) */
+    .shell-overlay {
+      display: none;
+      position: fixed; inset: 0; z-index: 150;
+      pointer-events: none;
+    }
+    body.shell-active.shell-cyber .shell-overlay { display: block; }
+    .shell-overlay::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent, transparent 2px,
+        rgba(0,255,180,.025) 2px, rgba(0,255,180,.025) 3px
+      );
+    }
+    .shell-overlay::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      opacity: .4;
+    }
+
+    /* AI 分析浮层 */
+    .shell-ai-strip {
+      display: none;
+      background: var(--shell-glow);
+      border-left: 3px solid var(--shell-accent);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 14px;
+      font-size: 12px; color: var(--shell-sub);
+      line-height: 1.7; margin: 12px 0;
+    }
+    body.shell-active .shell-ai-strip { display: block; }
+    .shell-ai-strip strong { color: var(--shell-accent); }
+
+    /* 方案切换时的悬浮条自适应颜色 */
+    body.shell-active .scheme-switcher {
+      background: var(--shell-card);
+      border-color: var(--shell-border);
+    }
+    body.shell-active .scheme-btn.active {
+      background: var(--shell-bg);
+      color: var(--shell-text);
+    }
+  </style>
+</head>
+<body>
+
+<!-- 噪波叠层 (赛博朋克用) -->
+<div class="shell-overlay"></div>
+
+<!-- 顶部氛围横幅 -->
+<div class="shell-banner"></div>
+
+<!-- ═══ 方案切换悬浮条 ═══ -->
+<div class="scheme-switcher" id="schemeSwitcher">
+  <button class="scheme-btn scheme-btn-1" id="schemeBtnA" onclick="switchScheme(1)">
+    <span class="sb-dot"></span>方案一
+  </button>
+  <button class="scheme-btn scheme-btn-2" id="schemeBtnB" onclick="switchScheme(2)">
+    <span class="sb-dot"></span>方案二
+  </button>
+</div>
+
+<!-- 氛围感知卡片（方案2浮动面板） -->
+<div class="shell-vibe-card" id="shellVibeCard">
+  <div class="shell-vibe-title" id="shellVibeTitle">🎨 AI 氛围分析</div>
+  <div class="shell-vibe-items">
+    <div class="shell-vibe-item">
+      <span>战斗强度</span>
+      <div class="shell-vibe-bar-wrap"><div class="shell-vibe-bar" id="vbCombat" style="width:92%"></div></div>
+      <span class="shell-vibe-val">92</span>
+    </div>
+    <div class="shell-vibe-item">
+      <span>画面质量</span>
+      <div class="shell-vibe-bar-wrap"><div class="shell-vibe-bar" id="vbVisual" style="width:88%"></div></div>
+      <span class="shell-vibe-val">88</span>
+    </div>
+    <div class="shell-vibe-item">
+      <span>战术深度</span>
+      <div class="shell-vibe-bar-wrap"><div class="shell-vibe-bar" id="vbTactic" style="width:85%"></div></div>
+      <span class="shell-vibe-val">85</span>
+    </div>
+    <div class="shell-vibe-item">
+      <span>社区热度</span>
+      <div class="shell-vibe-bar-wrap"><div class="shell-vibe-bar" id="vbCommunity" style="width:97%"></div></div>
+      <span class="shell-vibe-val">97</span>
+    </div>
+  </div>
+  <div class="shell-vibe-badge" id="shellVibeBadge">
+    🔥 军事硬核 · 战场沉浸
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header-outer">
+<header class="header">
+  <a class="logo" href="index.html">
+    <img src="taptap_logo.svg" alt="TapTap" width="400" />
+  </a>
+  <div class="search-center">
+    <div class="search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#bbb" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="三角洲行动 武器推荐" />
+      <div class="ai-badge"><img src="ai-icon.svg" alt="Ai" /></div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-app">下载手机 APP</button>
+    <button class="btn-pc">下载 PC 版</button>
+    <div class="header-icon-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M5.25 9a6.75 6.75 0 0 1 13.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 0 1-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 1 1-7.48 0 24.585 24.585 0 0 1-4.831-1.244.75.75 0 0 1-.298-1.205A8.217 8.217 0 0 0 5.25 9.75V9zm4.502 8.9a2.25 2.25 0 1 0 4.496 0 25.057 25.057 0 0 1-4.496 0z" clip-rule="evenodd"/></svg></div>
+    <div class="avatar-btn"></div>
+  </div>
+</header>
+</div>
+
+<!-- PAGE LAYOUT -->
+<div class="page-outer">
+<div class="page-layout">
+
+  <!-- LEFT SIDEBAR (same as index) -->
+  <nav class="left-sidebar" id="leftSidebar"></nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- Sub Nav -->
+    <div class="sub-nav">
+      <a href="index.html" class="sub-nav-back">‹</a>
+      <a href="detail.html" class="sub-nav-tab active"><span class="sub-nav-tab-text">详情</span></a>
+      <a href="review.html" class="sub-nav-tab"><span class="sub-nav-tab-text">评价</span><sup>4208</sup></a>
+      <a href="strategy.html" class="sub-nav-tab"><span class="sub-nav-tab-text">攻略</span></a>
+      <a href="forum.html" class="sub-nav-tab"><span class="sub-nav-tab-text">论坛</span></a>
+      <span class="sub-nav-more">⋮</span>
+    </div>
+
+    <!-- Video / Image Area -->
+    <div class="video-area">
+      <img src="banner1.webp" alt="三角洲行动宣传片封面" style="width:100%;height:100%;object-fit:cover;display:block;" />
+      <div class="video-caption">三角洲特种部队突袭行动实录</div>
+      <div class="media-tabs">
+        <div class="media-tab active">宣传片</div>
+        <div class="media-tab">实机画面</div>
+        <div class="media-tab">图集</div>
+      </div>
+    </div>
+
+    <!-- Game Info -->
+    <div class="game-info-row">
+      <div class="game-icon-lg" style="padding:0;overflow:hidden;background:none;"><img src="头像.webp" alt="三角洲行动" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;" /></div>
+      <div class="game-info-text">
+        <div class="game-info-name">三角洲行动</div>
+        <div class="game-info-official">官方入驻</div>
+      </div>
+      <div class="game-rating-lg">
+        <div class="brand">TapTap</div>
+        <div class="score">5.2</div>
+      </div>
+    </div>
+
+    <!-- Platform -->
+    <div class="platform-row">
+      <div class="platform-tag active">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zm-2.5-9C2.67 9 2 9.67 2 10.5v7c0 .83.67 1.5 1.5 1.5S5 18.33 5 17.5v-7C5 9.67 4.33 9 3.5 9zm17 0c-.83 0-1.5.67-1.5 1.5v7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zm-4.97-5.84l1.3-1.3c.2-.2.2-.51 0-.71-.2-.2-.51-.2-.71 0l-1.48 1.48C13.85 2.23 12.95 2 12 2c-.96 0-1.86.23-2.66.63L7.85 1.15c-.2-.2-.51-.2-.71 0-.2.2-.2.51 0 .71l1.31 1.31C7.08 4.04 6 5.52 6 7h12c0-1.48-1.08-2.96-2.47-3.84z"/></svg>
+        安卓
+      </div>
+      <div class="platform-tag">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        iOS
+      </div>
+      <div class="platform-tag">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h3l-1 1v1h12v-1l-1-1h3c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 13H4V5h16v11z"/></svg>
+        PC端
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-editor">
+          <span class="stat-editor-leaf">🌿</span>
+          <span class="stat-editor-text">编辑<br>推荐</span>
+          <span class="stat-editor-leaf">🌿</span>
+        </div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">热门榜</div>
+        <div class="stat-value">#17</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">下载</div>
+        <div class="stat-value">1759 万</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">适用年龄</div>
+        <div class="stat-value">16+</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">游戏大小</div>
+        <div class="stat-value">1.53 GB</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">❤ 关注</div>
+        <div class="stat-value">2747 万</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-label">上线日期</div>
+        <div class="stat-value" style="font-size:13px;">2024-05</div>
+      </div>
+    </div>
+
+    <!-- AI 氛围分析条（方案2专属） -->
+    <div class="shell-ai-strip" id="shellAiStrip">
+      <strong>AI 氛围壳已激活</strong> — 当前游戏《三角洲行动》呈现
+      <strong>高对比度·军事硬核</strong>风格。界面色调、按钮渐变和动效已根据游戏的着色器风格（写实暗调 + 战术橙）自动重构。
+      切换至《原神》等游戏时，UI 将实时变换为轻盈半透明毛玻璃风格。
+    </div>
+
+    <!-- Activity -->
+    <div class="activity-header">
+      活动与公告 <span class="arrow">›</span>
+    </div>
+
+    <div class="activity-banner" style="overflow:hidden;">
+      <img src="banner.webp" alt="活动与公告 Banner" style="width:100%;height:100%;object-fit:cover;display:block;" />
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="bottom-bar">
+      <div class="bottom-tab">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.804 21.644A6.707 6.707 0 0 0 6 21.75a6.721 6.721 0 0 0 3.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 0 1-.814 1.686.75.75 0 0 0 .44 1.223z" clip-rule="evenodd"/></svg>
+        论坛
+      </div>
+      <div class="bottom-tab active">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3a3 3 0 0 0-3 3v2.25a3 3 0 0 0 3 3h2.25a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3H6zm9.75 0a3 3 0 0 0-3 3v2.25a3 3 0 0 0 3 3H18a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3h-2.25zM6 12.75a3 3 0 0 0-3 3V18a3 3 0 0 0 3 3h2.25a3 3 0 0 0 3-3v-2.25a3 3 0 0 0-3-3H6zm9.75 0a3 3 0 0 0-3 3V18a3 3 0 0 0 3 3H18a3 3 0 0 0 3-3v-2.25a3 3 0 0 0-3-3h-2.25z"/></svg>
+        活动
+      </div>
+      <button class="btn-download-full">免费下载</button>
+      <div class="btn-qr">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11V3h8v8H3zm2-2h4V5H5v4zM3 21v-8h8v8H3zm2-2h4v-4H5v4zm10-8V3h8v8h-8zm2-2h4V5h-4v4zm4 12h2v2h-2zm-6-6h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm-2-2h2v2h-2zm2-2h2v2h-2z"/></svg>
+      </div>
+    </div>
+    <div class="bottom-sub">下载 TapTap PC 端免费下载</div>
+
+  </main>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="right-sidebar" id="detailRightSidebar">
+
+    <!-- 发行商卡片1：腾讯 -->
+    <div class="pub-card" style="border-radius:16px;padding:16px;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <div style="width:52px;height:52px;border-radius:50%;background:#1a1a2e;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:24px;color:#fff;">✳️</div>
+        <div style="flex:1;">
+          <div class="pub-name" style="font-size:15px;font-weight:700;color:#1a1a1a;">腾讯</div>
+          <div class="pub-meta" style="font-size:12px;color:#aaa;margin-top:2px;">5.4 万评价 · 107 万关注</div>
+        </div>
+        <button class="btn-follow">关注</button>
+      </div>
+      <div class="publisher-games">
+        <div class="pub-game-thumb" style="background:linear-gradient(135deg,#ffe082,#ff8f00);">🐣</div>
+        <div class="pub-game-thumb" style="background:linear-gradient(135deg,#546e7a,#263238);">🪖</div>
+        <div class="pub-game-thumb" style="background:linear-gradient(135deg,#42a5f5,#0d47a1);">🎯</div>
+        <div class="pub-game-thumb" style="background:linear-gradient(135deg,#d32f2f,#b71c1c);">♥</div>
+        <div class="pub-game-thumb" style="background:linear-gradient(135deg,#66bb6a,#2e7d32);">🌿</div>
+      </div>
+    </div>
+
+    <!-- 发行商卡片2：腾讯天美工作室琳琅团队 -->
+    <div class="pub-card" style="border-radius:16px;padding:16px;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <div style="width:52px;height:52px;border-radius:50%;background:#e8e8ea;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#bbb"><circle cx="12" cy="12" r="9" stroke="#bbb" stroke-width="1.5" fill="none"/><circle cx="12" cy="12" r="4"/></svg>
+        </div>
+        <div style="flex:1;">
+          <div class="pub-name" style="font-size:14px;font-weight:700;color:#1a1a1a;line-height:1.3;">腾讯天美工作室琳琅团队</div>
+          <div class="pub-meta" style="font-size:12px;color:#aaa;margin-top:2px;">45 评价 · 5273 关注</div>
+        </div>
+        <button class="btn-follow">关注</button>
+      </div>
+      <div class="publisher-games">
+        <div class="pub-game-thumb" style="background:linear-gradient(135deg,#ffd54f,#ff8f00);font-size:20px;">👒</div>
+      </div>
+    </div>
+
+    <!-- 相关游戏 -->
+    <div class="rs-title">相关游戏</div>
+
+    <div class="rg-item">
+      <div class="rg-icon" style="background:linear-gradient(135deg,#c62828,#b71c1c);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+      </div>
+      <div class="rg-info">
+        <div class="rg-name">无畏契约：源能行动</div>
+        <div class="rg-meta"><span class="rg-rating">★ 8.0</span><span class="rg-sub">竞技 · 射击 · 动作</span></div>
+      </div>
+    </div>
+
+    <div class="rg-item">
+      <div class="rg-icon" style="background:linear-gradient(135deg,#37474f,#263238);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      </div>
+      <div class="rg-info">
+        <div class="rg-name">暗区突围</div>
+        <div class="rg-meta"><span class="rg-rating">★ 7.0</span><span class="rg-sub">04月02日 新版本更新</span></div>
+      </div>
+    </div>
+
+    <div class="rg-item">
+      <div class="rg-icon" style="background:linear-gradient(135deg,#558b2f,#1b5e20);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#aeea00"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+      </div>
+      <div class="rg-info">
+        <div class="rg-name">萤火突击</div>
+        <div class="rg-meta"><span class="rg-rating">★ 7.1</span><span class="rg-sub">射击 · 搜打撤 · 策略</span></div>
+      </div>
+    </div>
+
+    <div class="rg-item">
+      <div class="rg-icon" style="background:linear-gradient(135deg,#546e7a,#1c313a);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#eceff1"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+      </div>
+      <div class="rg-info">
+        <div class="rg-name">穿越火线-枪战王者</div>
+        <div class="rg-meta"><span class="rg-rating">★ 6.1</span><span class="rg-sub">FPS · 吃鸡 · PVP</span></div>
+      </div>
+    </div>
+
+    <div class="rg-item">
+      <div class="rg-icon" style="background:linear-gradient(135deg,#1565c0,#0d47a1);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#90caf9"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29l-1.43-1.43z"/></svg>
+      </div>
+      <div class="rg-info">
+        <div class="rg-name">明日之后</div>
+        <div class="rg-meta"><span class="rg-rating">★ 5.1</span><span class="rg-sub">生存 · 多人联机 · 末日</span></div>
+      </div>
+    </div>
+
+    <div class="rg-item">
+      <div class="rg-icon" style="background:linear-gradient(135deg,#e53935,#c62828);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      </div>
+      <div class="rg-info">
+        <div class="rg-name">逆战：未来</div>
+        <div class="rg-meta"><span class="rg-rating">★ 5.8</span><span class="rg-sub">射击 · 动作 · 多人联机</span></div>
+      </div>
+    </div>
+
+  </aside>
+
+</div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// ══════════════════════════════════════════════
+//  方案切换
+// ══════════════════════════════════════════════
+// 游戏主题预设
+const SHELLS = {
+  delta: {
+    name: '三角洲行动',
+    // 写实军事·暗调 + 战术橙
+    bg:      '#0f1318',
+    accent:  '#f97316',
+    accent2: '#c2410c',
+    text:    '#e5e7eb',
+    sub:     '#6b7280',
+    card:    'rgba(255,255,255,.06)',
+    border:  'rgba(249,115,22,.2)',
+    score:   '#f97316',
+    glow:    'rgba(249,115,22,.12)',
+    cyber:   false,
+    vibe:    '🔥 军事硬核 · 战场沉浸',
+    vibeTitle: '🎯 AI 氛围分析 · 战场模式',
+    stats: { combat:92, visual:88, tactic:85, community:97 }
+  },
+  cyber: {
+    name: '赛博朋克 2077',
+    // 高对比度·杂波干扰·霓虹
+    bg:      '#05070f',
+    accent:  '#00f5d4',
+    accent2: '#ff003c',
+    text:    '#d0f0e8',
+    sub:     '#3a5a58',
+    card:    'rgba(0,245,212,.06)',
+    border:  'rgba(0,245,212,.18)',
+    score:   '#00f5d4',
+    glow:    'rgba(0,245,212,.1)',
+    cyber:   true,
+    vibe:    '⚡ 霓虹朋克 · 反乌托邦',
+    vibeTitle: '💻 AI 氛围分析 · 电子噪波',
+    stats: { combat:88, visual:99, tactic:75, community:94 }
+  },
+  genshin: {
+    name: '原神',
+    // 轻盈·风元素·半透明毛玻璃
+    bg:      '#f0f6ff',
+    accent:  '#6eb5ff',
+    accent2: '#a78bfa',
+    text:    '#1e3a5f',
+    sub:     '#7a9abf',
+    card:    'rgba(255,255,255,.75)',
+    border:  'rgba(110,181,255,.2)',
+    score:   '#6eb5ff',
+    glow:    'rgba(110,181,255,.12)',
+    cyber:   false,
+    vibe:    '✨ 奇幻冒险 · 轻盈治愈',
+    vibeTitle: '🌬️ AI 氛围分析 · 风元素',
+    stats: { combat:72, visual:96, tactic:68, community:99 }
+  }
+};
+
+let currentShell = 'delta';
+
+function switchScheme(n) {
+  localStorage.setItem('taptap_scheme', n);
+  applyScheme(n);
+}
+
+function applyScheme(n) {
+  document.getElementById('schemeBtnA').classList.toggle('active', n == 1);
+  document.getElementById('schemeBtnB').classList.toggle('active', n == 2);
+  if (n == 2) {
+    applyShell(currentShell);
+  } else {
+    removeShell();
+  }
+}
+
+function applyShell(key) {
+  const s = SHELLS[key] || SHELLS.delta;
+  const root = document.documentElement;
+  root.style.setProperty('--shell-bg',      s.bg);
+  root.style.setProperty('--shell-accent',  s.accent);
+  root.style.setProperty('--shell-accent2', s.accent2);
+  root.style.setProperty('--shell-text',    s.text);
+  root.style.setProperty('--shell-sub',     s.sub);
+  root.style.setProperty('--shell-card',    s.card);
+  root.style.setProperty('--shell-border',  s.border);
+  root.style.setProperty('--shell-score',   s.score);
+  root.style.setProperty('--shell-glow',    s.glow);
+  document.body.classList.add('shell-active');
+  document.body.classList.toggle('shell-cyber', !!s.cyber);
+
+  // Update vibe card
+  document.getElementById('shellVibeTitle').textContent = s.vibeTitle;
+  document.getElementById('shellVibeBadge').textContent = s.vibe;
+  document.getElementById('vbCombat').style.width = s.stats.combat + '%';
+  document.getElementById('vbVisual').style.width = s.stats.visual + '%';
+  document.getElementById('vbTactic').style.width = s.stats.tactic + '%';
+  document.getElementById('vbCommunity').style.width = s.stats.community + '%';
+  document.querySelector('.shell-vibe-item:nth-child(1) .shell-vibe-val').textContent = s.stats.combat;
+  document.querySelector('.shell-vibe-item:nth-child(2) .shell-vibe-val').textContent = s.stats.visual;
+  document.querySelector('.shell-vibe-item:nth-child(3) .shell-vibe-val').textContent = s.stats.tactic;
+  document.querySelector('.shell-vibe-item:nth-child(4) .shell-vibe-val').textContent = s.stats.community;
+}
+
+function removeShell() {
+  document.body.classList.remove('shell-active', 'shell-cyber');
+  document.documentElement.removeAttribute('style');
+}
+
+(function() {
+  const s = localStorage.getItem('taptap_scheme') || '1';
+  // 读取上次方案
+  applyScheme(+s);
+})();
+</script>
+</body>
+</html>

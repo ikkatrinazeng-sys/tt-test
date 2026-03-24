@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TapTap - 发现好游戏</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      background: #fff;
+      color: #1a1a1a;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    .header-outer {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: #fff; z-index: 200;
+    }
+    .header {
+      width: 1184px; margin: 0 auto;
+      height: 56px; background: #fff;
+      display: flex; align-items: center;
+      padding: 0 16px; gap: 0;
+    }
+    .logo {
+      display: flex; align-items: center;
+      text-decoration: none; font-size: 0;
+      flex-shrink: 0; width: 232px; padding-left: 4px;
+    }
+    .logo svg { height: 30px; width: auto; }
+    .logo img { width: 240px; height: auto; display: block; }
+
+    /* Search Center */
+    .search-center {
+      width: 600px; min-width: 600px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; position: relative;
+    }
+    .search-wrap {
+      width: 100%;
+      display: flex; align-items: center;
+      background: #f5f5f5; border-radius: 22px;
+      height: 38px; padding: 0 8px 0 14px; gap: 8px;
+      transition: box-shadow 0.2s, background 0.2s;
+    }
+    .search-wrap:focus-within {
+      background: #fff; box-shadow: 0 0 0 2px #2dccba33;
+    }
+    .search-wrap svg { color: #aaa; flex-shrink: 0; }
+    .search-wrap input {
+      flex: 1; border: none; background: transparent;
+      outline: none; font-size: 14px; color: #333;
+    }
+    .search-wrap input::placeholder { color: #bbb; }
+    .ai-badge {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; cursor: pointer; overflow: hidden;
+    }
+    .ai-badge img { width: 30px; height: 30px; display: block; }
+
+    /* AI breathing dot */
+    .ai-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #2dccba; position: absolute; right: 42px; top: 50%; transform: translateY(-50%);
+      animation: breathe 2s ease-in-out infinite;
+      display: none;
+    }
+    .search-center.ai-active .ai-dot { display: block; }
+    @keyframes breathe {
+      0%, 100% { opacity: 0.3; transform: translateY(-50%) scale(0.8); }
+      50% { opacity: 1; transform: translateY(-50%) scale(1.2); }
+    }
+
+    /* Header right */
+    .header-actions {
+      width: 352px; display: flex; align-items: center;
+      gap: 10px; justify-content: flex-end;
+      padding-right: 8px; flex-shrink: 0;
+    }
+    .btn-app {
+      background: #2dccba; color: #fff; border: none;
+      border-radius: 20px; padding: 7px 15px;
+      font-size: 13px; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-pc {
+      background: #fff; color: #2dccba;
+      border: 1.5px solid #2dccba; border-radius: 20px;
+      padding: 6px 13px; font-size: 13px; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+    }
+    .header-icon-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #666;
+      transition: background 0.15s;
+    }
+    .header-icon-btn:hover { background: #f5f5f5; }
+    .avatar-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      overflow: hidden; cursor: pointer; flex-shrink: 0;
+      background: conic-gradient(#ff6b9d 0%, #ffd93d 25%, #6bcb77 50%, #4ecdc4 75%, #ff6b9d 100%);
+    }
+
+    /* ============================================================
+       PAGE LAYOUT
+    ============================================================ */
+    .page-outer { margin-top: 56px; display: flex; justify-content: center; min-height: calc(100vh - 56px); }
+    .page-layout { width: 1184px; min-width: 1184px; display: flex; align-items: flex-start; }
+
+    /* ============================================================
+       LEFT SIDEBAR
+    ============================================================ */
+    .left-sidebar {
+      width: 232px; min-width: 232px;
+      background: #fff;
+      position: sticky; top: 56px;
+      height: calc(100vh - 56px);
+      overflow-y: auto; overflow-x: hidden;
+      padding: 10px 0 24px; flex-shrink: 0;
+    }
+    .left-sidebar::-webkit-scrollbar { width: 0; }
+    .nav-section { padding: 4px 0; }
+    .nav-divider { height: 6px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 18px; color: #555;
+      font-size: 14px; font-weight: 500;
+      cursor: pointer; position: relative;
+      transition: background 0.15s, color 0.15s;
+      text-decoration: none; white-space: nowrap;
+      border-radius: 0;
+    }
+    .nav-item:hover { background: #f7f7f7; color: #1a1a1a; }
+    .nav-item.active { background: #f0fafa; color: #2dccba; }
+    .nav-item.active::before {
+      content: ''; position: absolute; left: 0; top: 6px; bottom: 6px;
+      width: 3px; background: #2dccba; border-radius: 0 2px 2px 0;
+    }
+    .nav-icon {
+      width: 22px; height: 22px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .nav-icon svg { width: 18px; height: 18px; }
+    .nav-game-thumb {
+      width: 24px; height: 24px; border-radius: 6px;
+      flex-shrink: 0; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px;
+    }
+
+    /* ============================================================
+       MAIN CONTENT AREA
+    ============================================================ */
+    .main-content {
+      width: 600px; min-width: 600px; max-width: 600px;
+      flex: none; padding: 18px 18px 40px;
+      min-height: calc(100vh - 56px); background: #fff;
+    }
+
+    /* ============================================================
+       IDLE STATE — 默认首页
+    ============================================================ */
+    #idle-view { display: block; }
+    #search-result-view { display: none; }
+
+    /* Tabs (pill style) */
+    .main-tabs { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; }
+    .main-tab {
+      font-size: 15px; font-weight: 600; color: #aaa;
+      cursor: pointer; padding: 5px 14px; border-radius: 20px;
+      transition: all 0.15s; border: none; background: transparent;
+    }
+    .main-tab:hover { color: #555; }
+    .main-tab.active { color: #1a1a1a; background: #f0f0f0; }
+
+    /* Game Card */
+    .game-card {
+      border-radius: 14px; overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      cursor: pointer; transition: box-shadow 0.2s; background: #fff;
+    }
+    .game-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.12); }
+
+    /* Card 1 art */
+    .card1-art {
+      position: relative; width: 100%; height: 340px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #6ec6ea 0%, #93d8f5 25%, #b8eaff 45%, #8dcfc0 65%, #6ab580 80%, #4a8f5a 100%);
+    }
+    .art-cloud {
+      position: absolute; background: rgba(255,255,255,0.88);
+      border-radius: 50px; filter: blur(1px);
+    }
+    .art-castle { position: absolute; bottom: 28%; right: 16%; display: flex; flex-direction: column; align-items: center; }
+    .castle-body {
+      width: 65px; height: 80px;
+      background: linear-gradient(180deg, #b4a0d8, #8a72c0);
+      border-radius: 4px 4px 0 0; position: relative;
+    }
+    .castle-body::before, .castle-body::after {
+      content: ''; position: absolute; top: -10px;
+      width: 14px; height: 14px; background: #8a72c0;
+    }
+    .castle-body::before { left: 8px; }
+    .castle-body::after { right: 8px; }
+    .castle-tower {
+      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+      width: 18px; height: 22px; background: #8a72c0; border-radius: 2px 2px 0 0;
+    }
+    .castle-tower::before {
+      content: ''; position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+      border-left: 9px solid transparent; border-right: 9px solid transparent;
+      border-bottom: 10px solid #7060b0;
+    }
+    .castle-window {
+      position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+      width: 20px; height: 28px;
+      background: rgba(100,180,255,0.6); border-radius: 10px 10px 0 0;
+    }
+    .art-title {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -60%); text-align: center; z-index: 5; pointer-events: none;
+    }
+    .art-title-cn {
+      font-size: 46px; font-weight: 900; color: #fff;
+      text-shadow: 0 3px 10px rgba(0,80,120,0.35), 0 1px 3px rgba(0,0,0,0.2);
+      letter-spacing: 2px; white-space: nowrap;
+    }
+    .art-title-en {
+      font-size: 11px; color: rgba(255,255,255,0.75);
+      letter-spacing: 4px; text-align: center; margin-top: 4px;
+    }
+    .discover-label {
+      position: absolute; top: 10px; left: 12px;
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      color: rgba(255,255,255,0.8); text-transform: uppercase; z-index: 6;
+    }
+    .editor-badge {
+      position: absolute; top: 0; right: 0;
+      background: #f5a623; color: #fff; font-size: 12px; font-weight: 600;
+      padding: 5px 12px 5px 10px; border-radius: 0 14px 0 12px;
+      display: flex; align-items: center; gap: 4px; z-index: 6;
+    }
+    .editor-badge::before {
+      content: ''; display: inline-block; width: 14px; height: 14px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+    .art-char { position: absolute; pointer-events: none; z-index: 4; }
+    .card-info {
+      padding: 14px 16px 13px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .card-info-left { flex: 1; }
+    .card-game-title { font-size: 18px; font-weight: 700; color: #fff; }
+    .card-game-sub { font-size: 12px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+    .card-info-right { text-align: right; flex-shrink: 0; }
+    .card-brand { font-size: 11px; color: rgba(255,255,255,0.65); font-weight: 500; }
+    .card-score { font-size: 30px; font-weight: 900; color: #fff; line-height: 1; }
+    .card-desc-row {
+      padding: 0 16px 13px;
+      font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.55;
+    }
+    .card1-bottom { background: linear-gradient(135deg, #4a96e0, #5bbdf0); }
+
+    /* Card 2 */
+    .card2-art {
+      position: relative; width: 100%; height: 300px; overflow: hidden;
+      background: radial-gradient(ellipse at 30% 50%, #2a1050 0%, #150830 40%, #0c0618 100%);
+    }
+    .geo { position: absolute; border: 1px solid rgba(255,255,255,0.1); transform: rotate(45deg); }
+    .bokeh { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(140,180,255,0.35) 0%, transparent 70%); }
+    .phi-title {
+      position: absolute; left: 24px; top: 50%; transform: translateY(-50%);
+      font-size: 48px; font-weight: 900; color: #fff;
+      font-style: italic; letter-spacing: -1px;
+      text-shadow: 0 0 30px rgba(120,180,255,0.7), 0 0 60px rgba(120,180,255,0.3); z-index: 4;
+    }
+    .phi-char-area {
+      position: absolute; right: 0; top: 0; bottom: 0; width: 50%;
+      display: flex; align-items: flex-end; justify-content: center;
+      overflow: hidden; z-index: 3;
+    }
+    .three-dots {
+      position: absolute; top: 10px; right: 12px;
+      color: rgba(255,255,255,0.6); font-size: 20px;
+      cursor: pointer; z-index: 7; line-height: 1;
+    }
+    .tag {
+      display: inline-flex; align-items: center;
+      border-radius: 4px; font-size: 11px; font-weight: 600;
+      padding: 2px 6px; vertical-align: middle;
+    }
+    .tag-test { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9); }
+    .tag-tap-rec { background: #2dccba; color: #fff; }
+    .phi-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .phi-name { font-size: 18px; font-weight: 700; color: #fff; }
+    .card-bottom-tags {
+      padding: 0 16px 12px;
+      display: flex; align-items: center; gap: 14px;
+      font-size: 12px; color: rgba(255,255,255,0.6);
+    }
+    .card-bottom-tags span { display: flex; align-items: center; gap: 3px; }
+    .tag-fire { color: #ff6b35; }
+    .tag-star { color: #f5a623; }
+    .card2-bottom { background: #181826; }
+
+    /* ============================================================
+       RIGHT SIDEBAR
+    ============================================================ */
+    .right-sidebar {
+      width: 352px; min-width: 352px; flex-shrink: 0;
+      position: sticky; top: 56px;
+      height: calc(100vh - 56px); overflow-y: auto;
+      padding: 18px 16px 24px; background: #fff;
+    }
+    .right-sidebar::-webkit-scrollbar { width: 0; }
+    .rs-section { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+
+    .rs-title-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .rs-title { font-size: 15px; font-weight: 700; color: #1a1a1a; }
+    .rs-view-all {
+      color: #2dccba; font-size: 13px; font-weight: 500;
+      cursor: pointer; text-decoration: none;
+    }
+    .rs-view-all:hover { opacity: 0.8; }
+
+    /* Hot game items */
+    .hg-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 7px 0; cursor: pointer;
+    }
+    .hg-item:hover .hg-name { color: #2dccba; }
+    .hg-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      flex-shrink: 0; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .hg-info { flex: 1; min-width: 0; }
+    .hg-name {
+      font-size: 13px; font-weight: 600; color: #1a1a1a;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: color 0.15s;
+    }
+    .hg-meta { display: flex; align-items: center; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
+    .hg-rating { display: flex; align-items: center; gap: 2px; font-size: 12px; color: #f5a623; font-weight: 600; }
+    .hg-sub { font-size: 11px; color: #aaa; }
+    .hg-tap-badge {
+      background: #2dccba; color: #fff; font-size: 10px; font-weight: 600;
+      padding: 1px 5px; border-radius: 3px; white-space: nowrap;
+    }
+
+    /* Theme button */
+    .theme-btn {
+      width: 100%; padding: 12px 16px;
+      background: #f5f5f5; border-radius: 12px;
+      font-size: 14px; font-weight: 600; color: #555;
+      cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 8px;
+      border: none; transition: background 0.15s;
+      margin-bottom: 14px;
+    }
+    .theme-btn:hover { background: #ebebeb; }
+
+    /* Footer */
+    .footer-links { font-size: 12px; color: #aaa; line-height: 2; }
+    .footer-links a { color: #aaa; text-decoration: none; margin-right: 8px; display: inline-block; }
+    .footer-links a:hover { color: #2dccba; }
+    .footer-copy { font-size: 11px; color: #c0c0c0; line-height: 1.85; margin-top: 6px; }
+
+    /* Icon backgrounds */
+    .ic-lokr  { background: linear-gradient(135deg, #ffe066, #ffb347); }
+    .ic-mc    { background: linear-gradient(135deg, #7ec850, #4a9e22); }
+    .ic-dream { background: linear-gradient(135deg, #a855f7, #6d28d9); }
+    .ic-terra { background: linear-gradient(135deg, #a16940, #6b3e1c); }
+    .ic-sky   { background: linear-gradient(135deg, #f59e6c, #e879a0); }
+    .ic-phi   { background: linear-gradient(135deg, #2a1050, #6d28d9); }
+    .ic-town  { background: linear-gradient(135deg, #fda4af, #fb7185); }
+    .ic-egg   { background: linear-gradient(135deg, #fbcfe8, #f472b6); }
+
+    /* ============================================================
+       SEARCH RESULT STATE
+    ============================================================ */
+    #search-result-view {
+      display: none;
+      animation: fadeSlideIn 0.3s ease forwards;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Query display */
+    .result-query {
+      font-size: 20px; font-weight: 700; color: #1a1a1a;
+      margin-bottom: 20px; letter-spacing: -0.3px;
+    }
+
+    /* ---- Section 1: Sources ---- */
+    .sources-section { margin-bottom: 20px; }
+    .section-label {
+      font-size: 11px; font-weight: 700; color: #aaa;
+      letter-spacing: 1.2px; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .sources-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .source-pill {
+      display: flex; align-items: center; gap: 6px;
+      background: #f5f5f5; border-radius: 20px;
+      padding: 5px 12px; cursor: pointer;
+      font-size: 12px; color: #555; font-weight: 500;
+      transition: background 0.15s;
+      text-decoration: none; position: relative;
+    }
+    .source-pill:hover { background: #ebebeb; }
+    .source-favicon {
+      width: 14px; height: 14px; border-radius: 3px;
+      object-fit: cover; flex-shrink: 0;
+    }
+    .source-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #e0e0e0; color: #888; font-size: 9px; font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ---- Section 2: AI Summary ---- */
+    .ai-summary-section {
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, rgba(45,204,186,0.04), rgba(100,180,255,0.04));
+      border-radius: 16px; padding: 20px;
+      position: relative; overflow: hidden;
+    }
+    .ai-summary-section::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, #2dccba44, #64b4ff44, transparent);
+    }
+    .ai-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    }
+    .ai-logo-wrap { width: 28px; height: 28px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+    .ai-logo-wrap img { width: 100%; height: 100%; }
+    .ai-label { font-size: 13px; font-weight: 700; color: #2dccba; }
+    .ai-summary-text {
+      font-size: 14px; line-height: 1.75; color: #333;
+    }
+    .ai-summary-text strong { color: #1a1a1a; font-weight: 700; }
+    .ai-keyword {
+      color: #2dccba; font-weight: 600; cursor: pointer;
+      text-decoration: none; border-bottom: 1px dashed #2dccba44;
+      transition: border-color 0.15s;
+    }
+    .ai-keyword:hover { border-bottom-color: #2dccba; }
+    /* Citation tooltips */
+    .cite {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 15px; height: 15px; border-radius: 50%;
+      background: #e8f8f6; color: #2dccba;
+      font-size: 9px; font-weight: 700;
+      cursor: pointer; vertical-align: super;
+      position: relative; margin: 0 1px;
+    }
+    .cite-tooltip {
+      display: none; position: absolute; bottom: calc(100% + 8px); left: 50%;
+      transform: translateX(-50%); z-index: 999;
+      background: #1a1a1a; color: #fff; font-size: 11px;
+      padding: 6px 10px; border-radius: 8px; white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .cite-tooltip::after {
+      content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      border: 5px solid transparent; border-top-color: #1a1a1a;
+    }
+    .cite:hover .cite-tooltip { display: block; }
+
+    /* Streaming cursor */
+    .stream-cursor {
+      display: inline-block; width: 2px; height: 14px;
+      background: #2dccba; margin-left: 2px; vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* ---- Section 3: Structured Results ---- */
+    .results-section { margin-bottom: 24px; }
+    .result-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0; cursor: pointer;
+      transition: background 0.15s; border-radius: 10px;
+    }
+    .result-item:hover { background: #f9f9f9; padding: 12px 8px; margin: 0 -8px; }
+    .result-icon {
+      width: 52px; height: 52px; border-radius: 12px;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 26px; overflow: hidden;
+    }
+    .result-info { flex: 1; min-width: 0; }
+    .result-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+    .result-meta { font-size: 12px; color: #aaa; margin-top: 2px; }
+    .result-rating { font-size: 12px; color: #f5a623; font-weight: 600; margin-top: 3px; }
+    .result-action {
+      background: #2dccba; color: #fff;
+      border: none; border-radius: 20px;
+      padding: 6px 14px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Posts results */
+    .post-item {
+      padding: 12px 0; cursor: pointer;
+    }
+    .post-item:hover .post-title { color: #2dccba; }
+    .post-source { font-size: 11px; color: #aaa; margin-bottom: 4px; }
+    .post-title { font-size: 13px; font-weight: 600; color: #1a1a1a; line-height: 1.4; transition: color 0.15s; }
+    .post-tags { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .post-tag {
+      font-size: 11px; color: #888; background: #f5f5f5;
+      padding: 2px 8px; border-radius: 10px;
+    }
+
+    /* ---- Follow-up ---- */
+    .followup-section {
+      margin-top: 8px;
+      background: #fafafa; border-radius: 14px; padding: 16px;
+    }
+    .followup-label {
+      font-size: 11px; font-weight: 700; color: #aaa;
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .followup-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .followup-chip {
+      font-size: 12px; color: #555; background: #fff;
+      padding: 5px 12px; border-radius: 20px;
+      cursor: pointer; transition: background 0.15s;
+      border: 1px solid #f0f0f0;
+    }
+    .followup-chip:hover { background: #f0fafa; color: #2dccba; border-color: #2dccba33; }
+    .followup-input-wrap {
+      display: flex; align-items: center; gap: 8px;
+      background: #fff; border-radius: 22px;
+      padding: 8px 8px 8px 16px;
+      border: 1px solid #f0f0f0;
+    }
+    .followup-input-wrap input {
+      flex: 1; border: none; background: transparent;
+      outline: none; font-size: 13px; color: #333;
+    }
+    .followup-input-wrap input::placeholder { color: #ccc; }
+    .followup-send {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #2dccba; border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0; transition: background 0.15s;
+    }
+    .followup-send:hover { background: #27b8a6; }
+    .followup-send svg { color: #fff; }
+
+    /* ============================================================
+       GROK-STYLE AI FLOAT BUTTON & PANEL
+    ============================================================ */
+    /* ============================================================
+       TRANSITIONS
+    ============================================================ */
+    #idle-view {
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    #idle-view.collapsing {
+      opacity: 0; transform: translateY(-16px);
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       SEARCH RESULT TABS
+    ============================================================ */
+    .sr-tabs {
+      display: flex; gap: 0; border-bottom: 1px solid #f0f0f0;
+      margin-bottom: 16px; position: relative;
+    }
+    .sr-tab {
+      position: relative; padding: 10px 16px; font-size: 14px;
+      color: #888; cursor: pointer; white-space: nowrap;
+      transition: color 0.2s;
+    }
+    .sr-tab.active { color: #2dccba; font-weight: 600; }
+    .sr-tab::after {
+      content: ''; position: absolute; bottom: -1px; left: 50%;
+      transform: translateX(-50%) scaleX(0);
+      width: 20px; height: 2px; background: #2dccba;
+      border-radius: 2px; transition: transform 0.22s cubic-bezier(.34,1.56,.64,1);
+    }
+    .sr-tab.active::after { transform: translateX(-50%) scaleX(1); }
+    .sr-tab-count { font-size: 11px; color: #bbb; margin-left: 3px; }
+    .sr-tab.active .sr-tab-count { color: #2dccba; }
+
+    /* Tab panels */
+    .sr-panel { display: none; }
+    .sr-panel.active { display: block; }
+
+    /* Filter chips for 游戏 tab */
+    .filter-chips {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .filter-chip {
+      padding: 5px 12px; border-radius: 16px;
+      border: 1px solid #e8e8e8; background: #fff;
+      font-size: 12px; color: #555; cursor: pointer;
+      display: flex; align-items: center; gap: 4px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .filter-chip:hover { border-color: #2dccba; color: #2dccba; }
+    .filter-chip.active { border-color: #2dccba; color: #2dccba; background: #f0fafa; }
+    .filter-chip-arrow { font-size: 10px; color: #bbb; }
+
+    /* Game result card (TapTap style) */
+    .gr-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid #f5f5f5;
+    }
+    .gr-item:last-child { border-bottom: none; }
+    .gr-icon {
+      width: 56px; height: 56px; border-radius: 14px;
+      background: #1a2a3a; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; overflow: hidden;
+    }
+    .gr-body { flex: 1; min-width: 0; }
+    .gr-name { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 3px; }
+    .gr-meta { font-size: 12px; color: #999; margin-bottom: 5px; }
+    .gr-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .gr-rating { font-size: 13px; font-weight: 600; color: #f59e0b; }
+    .gr-platform-tag {
+      padding: 2px 6px; border-radius: 4px; font-size: 11px;
+      background: #f5f5f5; color: #777;
+    }
+    .gr-status-tag {
+      padding: 2px 6px; border-radius: 4px; font-size: 11px;
+      background: #fff3e0; color: #e67e22;
+    }
+    .gr-tap-badge {
+      padding: 2px 6px; border-radius: 4px; font-size: 11px;
+      background: #e8faf8; color: #2dccba; font-weight: 500;
+    }
+    .gr-desc { font-size: 12px; color: #888; margin-top: 4px; line-height: 1.5; }
+    .gr-action {
+      flex-shrink: 0; padding: 6px 16px; border-radius: 20px;
+      background: #2dccba; color: #fff; border: none;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: background 0.15s; align-self: center;
+    }
+    .gr-action:hover { background: #27b8a6; }
+    .gr-action.reserve {
+      background: #fff; color: #2dccba;
+      border: 1.5px solid #2dccba;
+    }
+    .gr-action.reserve:hover { background: #f0fafa; }
+
+    /* Community post cards */
+    .cp-sort-bar {
+      display: flex; gap: 8px; margin-bottom: 14px;
+    }
+    .cp-sort-btn {
+      padding: 5px 12px; border-radius: 16px;
+      border: 1px solid #e8e8e8; background: #fff;
+      font-size: 12px; color: #555; cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .cp-sort-btn.active { border-color: #2dccba; color: #2dccba; background: #f0fafa; }
+    .cp-post {
+      padding: 14px 0; border-bottom: 1px solid #f5f5f5;
+    }
+    .cp-post:last-child { border-bottom: none; }
+    .cp-post-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .cp-avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, #2dccba, #20b2a0);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: #fff; flex-shrink: 0;
+    }
+    .cp-author-name { font-size: 13px; color: #333; font-weight: 500; }
+    .cp-post-time { font-size: 11px; color: #bbb; margin-left: auto; }
+    .cp-post-title { font-size: 14px; color: #1a1a1a; font-weight: 500; margin-bottom: 8px; line-height: 1.5; }
+    .cp-post-img-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .cp-post-img {
+      width: 80px; height: 60px; border-radius: 8px;
+      background: #f0f0f0; overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .cp-post-foot {
+      display: flex; gap: 14px; align-items: center;
+    }
+    .cp-foot-item {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 12px; color: #aaa; cursor: pointer;
+    }
+    .cp-foot-item:hover { color: #2dccba; }
+    .cp-game-tag {
+      margin-left: auto; padding: 2px 8px; border-radius: 10px;
+      background: #f5f5f5; font-size: 11px; color: #888;
+    }
+
+    /* User list */
+    .ul-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid #f5f5f5;
+    }
+    .ul-item:last-child { border-bottom: none; }
+    .ul-avatar {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #2dccba, #1a9e90);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: #fff;
+    }
+    .ul-info { flex: 1; min-width: 0; }
+    .ul-name { font-size: 14px; font-weight: 600; color: #1a1a1a; }
+    .ul-id { font-size: 12px; color: #aaa; }
+    .ul-fans { font-size: 12px; color: #888; margin-top: 2px; }
+    .ul-follow-btn {
+      padding: 6px 16px; border-radius: 20px;
+      background: #2dccba; color: #fff; border: none;
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: background 0.15s; flex-shrink: 0;
+    }
+    .ul-follow-btn:hover { background: #27b8a6; }
+    .ul-follow-btn.followed {
+      background: #fff; color: #aaa;
+      border: 1.5px solid #e0e0e0;
+    }
+
+    /* ============================================================
+       RIGHT SIDEBAR — HOT SEARCH + TAGS
+    ============================================================ */
+    .hs-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0; cursor: pointer; border-bottom: 1px solid #f8f8f8;
+    }
+    .hs-item:last-child { border-bottom: none; }
+    .hs-item:hover .hs-name { color: #2dccba; }
+    .hs-rank {
+      font-size: 14px; font-weight: 700; color: #ccc;
+      width: 18px; text-align: center; flex-shrink: 0;
+    }
+    .hs-rank.top1 { color: #f94e4e; }
+    .hs-rank.top2 { color: #ff7a00; }
+    .hs-rank.top3 { color: #f5b800; }
+    .hs-name { font-size: 13px; color: #333; flex: 1; }
+    .hs-badge {
+      padding: 1px 5px; border-radius: 4px; font-size: 10px;
+      font-weight: 600; flex-shrink: 0;
+    }
+    .hs-badge.new { background: #fff0f0; color: #f94e4e; }
+    .hs-badge.hot { background: #fff5e6; color: #ff7a00; }
+    .hs-badge.first { background: #e8faf8; color: #2dccba; }
+
+    /* Game tag chips in sidebar */
+    .game-tags-wrap {
+      display: flex; flex-wrap: wrap; gap: 7px; padding-top: 4px;
+    }
+    .game-tag-chip {
+      padding: 5px 10px; border-radius: 12px;
+      background: #f5f5f5; font-size: 12px; color: #555;
+      cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .game-tag-chip:hover { background: #e8faf8; color: #2dccba; }
+  </style>
+  <style>
+    /* ══════════════════════════════════════════════
+       方案切换悬浮条（三页共用样式）
+    ══════════════════════════════════════════════ */
+    .scheme-switcher {
+      position: fixed; top: 68px; right: 18px; z-index: 900;
+      display: flex; align-items: center;
+      background: rgba(255,255,255,0.92);
+      border: 1.5px solid rgba(180,200,240,.3);
+      border-radius: 32px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.10), 0 1px 4px rgba(0,0,0,.06);
+      backdrop-filter: blur(12px);
+      padding: 3px;
+    }
+    .scheme-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 16px; border-radius: 28px;
+      border: none; cursor: pointer; font-size: 12px; font-weight: 600;
+      letter-spacing: .01em; background: transparent; color: #9ca3af;
+      white-space: nowrap; transition: all .25s cubic-bezier(.34,1.56,.64,1);
+    }
+    .scheme-btn .sb-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      transition: background .25s, box-shadow .25s;
+    }
+    .scheme-btn-1 .sb-dot { background: #2dccba; }
+    .scheme-btn-2 .sb-dot { background: #a78bfa; }
+    .scheme-btn.active { color: #1a1a1a; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.10); }
+    .scheme-btn.active .sb-dot { box-shadow: 0 0 6px currentColor; }
+
+    /* ══════════════════════════════════════════════
+       方案2 — 热门游戏星图
+    ══════════════════════════════════════════════ */
+    #cosmos-view {
+      display: none;
+      position: fixed; inset: 0; z-index: 100;
+      background: #0b0d10;
+      flex-direction: column;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif;
+    }
+    #cosmos-view.active { display: flex; }
+
+    /* ─── 顶部栏（仿 TapTap App 风格）─── */
+    .cv-header {
+      display: flex; align-items: center; gap: 16px;
+      padding: 0 24px; height: 60px;
+      background: #0b0d10;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      flex-shrink: 0; z-index: 20;
+    }
+    .cv-logo {
+      font-size: 20px; font-weight: 800; color: #fff;
+      letter-spacing: -.02em; white-space: nowrap;
+      cursor: pointer;
+    }
+    .cv-logo span { color: #1dbf94; }
+    .cv-search-wrap {
+      flex: 1; max-width: 680px;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 24px; padding: 0 16px; height: 38px;
+    }
+    .cv-search-wrap svg { opacity: .4; flex-shrink: 0; }
+    .cv-search-wrap input {
+      flex: 1; background: none; border: none; outline: none;
+      font-size: 13px; color: #e4e6ea;
+    }
+    .cv-search-wrap input::placeholder { color: #4b5563; }
+    .cv-header-spacer { flex: 1; }
+    .cv-dl-btn {
+      background: #1dbf94; color: #fff;
+      border: none; border-radius: 20px;
+      padding: 8px 20px; font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: opacity .15s;
+    }
+    .cv-dl-btn:hover { opacity: .88; }
+
+    /* ─── 筛选栏 ─── */
+    .cv-filterbar {
+      display: flex; align-items: center;
+      padding: 0 24px; height: 46px;
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      flex-shrink: 0; gap: 0;
+      overflow-x: auto;
+    }
+    .cv-filterbar::-webkit-scrollbar { display: none; }
+    .cv-cat-tabs { display: flex; gap: 2px; }
+    .cv-cat-tab {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 14px; border-radius: 20px;
+      border: 1px solid transparent;
+      font-size: 13px; font-weight: 500; color: #6b7280;
+      cursor: pointer; white-space: nowrap; background: none;
+      transition: all .18s;
+    }
+    .cv-cat-tab:hover { color: #9ca3af; }
+    .cv-cat-tab.active {
+      color: #1dbf94;
+      background: rgba(29,191,148,.08);
+      border-color: rgba(29,191,148,.2);
+    }
+    .cv-cat-dot { width: 7px; height: 7px; border-radius: 50%; opacity: .8; }
+    .cv-filter-sep {
+      width: 1px; height: 18px; background: rgba(255,255,255,.06);
+      margin: 0 14px; flex-shrink: 0;
+    }
+    .cv-sort-tabs { display: flex; gap: 2px; }
+    .cv-sort-tab {
+      padding: 5px 10px; border-radius: 7px;
+      font-size: 12px; font-weight: 500; color: #4b5563;
+      cursor: pointer; background: none; border: none;
+      transition: all .15s; white-space: nowrap;
+    }
+    .cv-sort-tab:hover { color: #9ca3af; }
+    .cv-sort-tab.active { color: #e4e6ea; background: rgba(255,255,255,.08); }
+    .cv-view-toggle {
+      display: flex; gap: 1px; margin-left: auto;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 8px; padding: 3px; flex-shrink: 0;
+    }
+    .cv-view-btn {
+      width: 48px; height: 28px; border-radius: 6px;
+      border: none; background: none; cursor: pointer;
+      color: #6b7280; font-size: 11px; font-weight: 600;
+      transition: all .15s; white-space: nowrap;
+    }
+    .cv-view-btn.active { background: rgba(255,255,255,.10); color: #e4e6ea; }
+
+    /* ─── 主内容 ─── */
+    .cv-main { flex: 1; position: relative; overflow: hidden; }
+    #cosmos-canvas { width: 100%; height: 100%; cursor: grab; display: block; }
+    #cosmos-canvas.grabbing { cursor: grabbing; }
+
+    /* ─── 节点悬浮卡片 ─── */
+    .cv-node-card {
+      position: absolute; z-index: 30; pointer-events: none;
+      background: rgba(18,20,26,.96);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 12px; padding: 14px 16px;
+      min-width: 210px; max-width: 240px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.5);
+      opacity: 0; transform: translateY(8px);
+      transition: opacity .18s, transform .18s;
+    }
+    .cv-node-card.show { opacity: 1; transform: translateY(0); pointer-events: all; }
+    .cv-card-header { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+    .cv-card-emoji {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: #fff;
+      flex-shrink: 0; letter-spacing: -.02em;
+    }
+    .cv-card-name { font-size: 14px; font-weight: 650; color: #e4e6ea; line-height: 1.2; }
+    .cv-card-genre { font-size: 11px; color: #6b7280; margin-top: 2px; }
+    .cv-card-stats { display: flex; gap: 16px; margin-bottom: 10px; }
+    .cv-card-stat { display: flex; flex-direction: column; gap: 2px; }
+    .cv-card-stat-val { font-size: 18px; font-weight: 700; color: #e4e6ea; line-height: 1; }
+    .cv-card-stat-lbl { font-size: 10px; color: #4b5563; }
+    .cv-card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+    .cv-card-tag {
+      display: inline-block; padding: 2px 7px; border-radius: 4px;
+      font-size: 10px; background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.08); color: #9ca3af;
+    }
+    .cv-card-desc { font-size: 11px; line-height: 1.55; color: #6b7280; margin-bottom: 12px; }
+    .cv-card-btn {
+      display: flex; align-items: center; justify-content: center;
+      width: 100%; height: 32px; border-radius: 7px;
+      background: rgba(29,191,148,.12); border: 1px solid rgba(29,191,148,.25);
+      color: #1dbf94; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all .15s; pointer-events: all;
+    }
+    .cv-card-btn:hover { background: rgba(29,191,148,.2); }
+
+    /* ─── 列表视图 ─── */
+    .cv-list-view {
+      position: absolute; inset: 0; overflow-y: auto;
+      padding: 20px 24px; display: none;
+    }
+    .cv-list-view.active { display: block; }
+    .cv-list-view::-webkit-scrollbar { width: 4px; }
+    .cv-list-view::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 2px; }
+    .cv-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 8px;
+    }
+    .cv-list-item {
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
+      border-radius: 10px; padding: 12px; cursor: pointer;
+      transition: all .18s; position: relative; overflow: hidden;
+    }
+    .cv-list-item:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); }
+    .cv-list-item.selected { border-color: rgba(29,191,148,.3); background: rgba(29,191,148,.06); }
+    .cv-list-rank { position: absolute; top: 8px; right: 10px; font-size: 10px; font-weight: 700; color: #4b5563; }
+    .cv-list-top3 { color: #1dbf94; }
+    .cv-list-abbr {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: #fff;
+      margin-bottom: 8px; letter-spacing: -.02em;
+    }
+    .cv-list-name { font-size: 12px; font-weight: 600; color: #e4e6ea; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cv-list-genre { font-size: 10px; color: #6b7280; margin-bottom: 8px; }
+    .cv-list-footer { display: flex; align-items: center; justify-content: space-between; }
+    .cv-list-score { font-size: 14px; font-weight: 700; color: #e4e6ea; }
+    .cv-list-hot { font-size: 10px; color: #f59e0b; }
+
+    /* ─── 底部状态栏 ─── */
+    .cv-statusbar {
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 20px; height: 34px;
+      border-top: 1px solid rgba(255,255,255,.04);
+      flex-shrink: 0;
+    }
+    .cv-status-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: #1dbf94; animation: cvPulse 2.5s ease-in-out infinite;
+    }
+    @keyframes cvPulse { 0%,100%{opacity:.4} 50%{opacity:1} }
+    .cv-status-text { font-size: 11px; color: #374151; }
+    .cv-status-count { font-size: 11px; color: #4b5563; margin-left: auto; }
+  </style>
+</head>
+<body>
+
+<!-- ═══ 方案切换悬浮条 ═══ -->
+<div class="scheme-switcher" id="schemeSwitcher">
+  <button class="scheme-btn scheme-btn-1" id="schemeBtnA" onclick="switchScheme(1)">
+    <span class="sb-dot"></span>方案一
+  </button>
+  <button class="scheme-btn scheme-btn-2" id="schemeBtnB" onclick="switchScheme(2)">
+    <span class="sb-dot"></span>方案二
+  </button>
+</div>
+
+<!-- ═══ 方案2：热门游戏星图 ═══ -->
+<div id="cosmos-view">
+
+  <!-- 顶部栏 -->
+  <div class="cv-header">
+    <div class="cv-logo">Tap<span>Tap</span></div>
+    <div class="cv-search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="搜索游戏、攻略、帖子…" />
+    </div>
+    <div class="cv-header-spacer"></div>
+    <button class="cv-dl-btn">下载 App</button>
+    <button class="cv-back-btn" onclick="switchScheme(1)" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:20px;padding:7px 14px;font-size:12px;color:#6b7280;cursor:pointer;transition:all .2s;margin-left:8px;">← 方案一</button>
+  </div>
+
+  <!-- 筛选栏 -->
+  <div class="cv-filterbar">
+    <div class="cv-cat-tabs" id="cvCatTabs">
+      <button class="cv-cat-tab active" data-cat="all">全部</button>
+      <button class="cv-cat-tab" data-cat="action"><span class="cv-cat-dot" style="background:#e5784a"></span>动作</button>
+      <button class="cv-cat-tab" data-cat="rhythm"><span class="cv-cat-dot" style="background:#9d84f5"></span>音游</button>
+      <button class="cv-cat-tab" data-cat="casual"><span class="cv-cat-dot" style="background:#3dba8b"></span>治愈</button>
+      <button class="cv-cat-tab" data-cat="open"><span class="cv-cat-dot" style="background:#4fa8d4"></span>开放</button>
+      <button class="cv-cat-tab" data-cat="rpg"><span class="cv-cat-dot" style="background:#d47fa0"></span>RPG</button>
+    </div>
+    <div class="cv-filter-sep"></div>
+    <div class="cv-sort-tabs" id="cvSortTabs">
+      <button class="cv-sort-tab active" data-sort="hot">热度</button>
+      <button class="cv-sort-tab" data-sort="score">评分</button>
+      <button class="cv-sort-tab" data-sort="new">新品</button>
+    </div>
+    <div class="cv-view-toggle">
+      <button class="cv-view-btn active" id="cvBtnMap" onclick="cvSetView('map')">星图</button>
+      <button class="cv-view-btn" id="cvBtnList" onclick="cvSetView('list')">列表</button>
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="cv-main" id="cvMain">
+    <canvas id="cosmos-canvas"></canvas>
+    <div class="cv-list-view" id="cvListView"></div>
+    <div class="cv-node-card" id="cvCard">
+      <div class="cv-card-header">
+        <div class="cv-card-emoji" id="cvCardEmoji"></div>
+        <div>
+          <div class="cv-card-name" id="cvCardName"></div>
+          <div class="cv-card-genre" id="cvCardGenre"></div>
+        </div>
+      </div>
+      <div class="cv-card-stats">
+        <div class="cv-card-stat">
+          <span class="cv-card-stat-val" id="cvCardScore"></span>
+          <span class="cv-card-stat-lbl">评分</span>
+        </div>
+        <div class="cv-card-stat">
+          <span class="cv-card-stat-val" id="cvCardHot"></span>
+          <span class="cv-card-stat-lbl">热度</span>
+        </div>
+      </div>
+      <div class="cv-card-tags" id="cvCardTags"></div>
+      <div class="cv-card-desc" id="cvCardDesc"></div>
+      <button class="cv-card-btn" id="cvCardBtn">查看详情 →</button>
+    </div>
+  </div>
+
+  <!-- 底部状态栏 -->
+  <div class="cv-statusbar">
+    <div class="cv-status-dot"></div>
+    <span class="cv-status-text">热门 Top 100 · 实时榜单</span>
+    <span class="cv-status-count" id="cvStatusCount">共 100 款游戏</span>
+  </div>
+
+</div>
+<div class="header-outer">
+<header class="header">
+  <a class="logo" href="#">
+    <img src="taptap_logo.svg" alt="TapTap" width="400" />
+  </a>
+
+  <div class="search-center" id="searchCenter">
+    <div class="ai-dot" id="aiDot"></div>
+    <div class="search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#bbb" stroke-width="2.5">
+        <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/>
+      </svg>
+      <input type="text" id="mainSearch" placeholder="光遇 每日任务" />
+      <div class="ai-badge"><img src="ai-icon.svg" alt="Ai" /></div>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <button class="btn-app">下载手机 APP</button>
+    <button class="btn-pc">下载 PC 版</button>
+    <div class="header-icon-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path fill-rule="evenodd" d="M5.25 9a6.75 6.75 0 0 1 13.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 0 1-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 1 1-7.48 0 24.585 24.585 0 0 1-4.831-1.244.75.75 0 0 1-.298-1.205A8.217 8.217 0 0 0 5.25 9.75V9zm4.502 8.9a2.25 2.25 0 1 0 4.496 0 25.057 25.057 0 0 1-4.496 0z" clip-rule="evenodd"/>
+      </svg>
+    </div>
+    <div class="avatar-btn"></div>
+  </div>
+</header>
+</div>
+
+<!-- ======== PAGE LAYOUT ======== -->
+<div class="page-outer">
+<div class="page-layout">
+
+  <!-- ======== LEFT SIDEBAR ======== -->
+  <nav class="left-sidebar">
+    <div class="nav-section">
+      <div class="nav-item active">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M11.293 2.293a1 1 0 0 1 1.414 0l8 8A1 1 0 0 1 20 12h-1v7a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4h-2v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7H4a1 1 0 0 1-.707-1.707l8-8z"/></svg></span>
+        首页
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3zm6 6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V9zm6-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V6z"/></svg></span>
+        排行榜
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354l-4.502 2.825c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005z" clip-rule="evenodd"/></svg></span>
+        发现
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.5 9.75a6 6 0 0 1 11.573-2.226 3.75 3.75 0 0 1 4.133 4.303A4.5 4.5 0 0 1 18 20.25H6.75a5.25 5.25 0 0 1-4.117-8.527A5.977 5.977 0 0 1 4.5 9.75z" clip-rule="evenodd"/></svg></span>
+        云游戏
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 5.25a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3V15a3 3 0 0 1-3 3h-3v.257c0 .597.237 1.17.659 1.591l.621.622a.75.75 0 0 1-.53 1.28h-9a.75.75 0 0 1-.53-1.28l.621-.622a2.25 2.25 0 0 0 .659-1.59V18h-3a3 3 0 0 1-3-3V5.25zm1.5 0v7.5a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5v-7.5a1.5 1.5 0 0 0-1.5-1.5H5.25a1.5 1.5 0 0 0-1.5 1.5z" clip-rule="evenodd"/></svg></span>
+        PC 游戏
+      </div>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="nav-section">
+      <div class="nav-item">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M3 6a3 3 0 0 1 3-3h2.25a3 3 0 0 1 3 3v2.25a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6zm9.75 0a3 3 0 0 1 3-3H18a3 3 0 0 1 3 3v2.25a3 3 0 0 1-3 3h-2.25a3 3 0 0 1-3-3V6zM3 15.75a3 3 0 0 1 3-3h2.25a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-2.25zm9.75 0a3 3 0 0 1 3-3H18a3 3 0 0 1 3 3V18a3 3 0 0 1-3 3h-2.25a3 3 0 0 1-3-3v-2.25z" clip-rule="evenodd"/></svg></span>
+        动态
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon" style="color:#2dccba;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 9a.75.75 0 0 0-1.5 0v2.25H9a.75.75 0 0 0 0 1.5h2.25V15a.75.75 0 0 0 1.5 0v-2.25H15a.75.75 0 0 0 0-1.5h-2.25V9z" clip-rule="evenodd"/></svg></span>
+        发布
+      </div>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="nav-section">
+      <div class="nav-item">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M4.804 21.644A6.707 6.707 0 0 0 6 21.75a6.721 6.721 0 0 0 3.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 0 1-.814 1.686.75.75 0 0 0 .44 1.223 6.723 6.723 0 0 0-.25-.022z" clip-rule="evenodd"/></svg></span>
+        论坛
+      </div>
+      <div class="nav-item">
+        <span class="nav-game-thumb ic-lokr">🎯</span>三角洲行动
+      </div>
+      <div class="nav-item">
+        <span class="nav-game-thumb ic-dream">🌙</span>梦境护卫队
+      </div>
+      <div class="nav-item">
+        <span class="nav-game-thumb" style="background:linear-gradient(135deg,#ff8c42,#d62828);">⚔️</span>诸神皇冠
+      </div>
+      <div class="nav-item">
+        <span class="nav-game-thumb" style="background:linear-gradient(135deg,#b5ead7,#6db99c);">🌸</span>我的花园世界
+      </div>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <div class="nav-section">
+      <div class="nav-item">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 6.75a5.25 5.25 0 0 1 6.775-5.025.75.75 0 0 1 .313 1.248l-3.32 3.319c.063.475.276.934.641 1.299.365.365.824.578 1.3.641l3.318-3.319a.75.75 0 0 1 1.248.313 5.25 5.25 0 0 1-5.472 6.756c-1.018-.086-1.87.1-2.309.634L7.344 21.3A3.298 3.298 0 1 1 2.7 16.657l8.684-7.151c.533-.44.72-1.291.634-2.309A5.342 5.342 0 0 1 12 6.75zM4.117 19.125a.75.75 0 0 1 .75-.75h.008a.75.75 0 0 1 .75.75v.008a.75.75 0 0 1-.75.75h-.008a.75.75 0 0 1-.75-.75v-.008z" clip-rule="evenodd"/></svg></span>
+        TapTap 制造
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8.25 10.875a2.625 2.625 0 1 1 5.25 0 2.625 2.625 0 0 1-5.25 0z"/><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm-1.125 4.5a4.125 4.125 0 1 0 2.338 7.524l2.007 2.006a.75.75 0 1 0 1.06-1.06l-2.006-2.007a4.125 4.125 0 0 0-3.399-6.463z" clip-rule="evenodd"/></svg></span>
+        聚光灯 GameJam
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M14.447 3.026a.75.75 0 0 1 .527.921l-4.5 16.5a.75.75 0 0 1-1.448-.394l4.5-16.5a.75.75 0 0 1 .921-.527zM16.72 6.22a.75.75 0 0 1 1.06 0l5.25 5.25a.75.75 0 0 1 0 1.06l-5.25 5.25a.75.75 0 1 1-1.06-1.06L21.44 12l-4.72-4.72a.75.75 0 0 1 0-1.06zm-9.44 0a.75.75 0 0 1 0 1.06L2.56 12l4.72 4.72a.75.75 0 0 1-1.06 1.06L.97 12.53a.75.75 0 0 1 0-1.06l5.25-5.25a.75.75 0 0 1 1.06 0z" clip-rule="evenodd"/></svg></span>
+        开发者中心
+      </div>
+      <div class="nav-item">
+        <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M18.375 2.25c-1.035 0-1.875.84-1.875 1.875v15.75c0 1.035.84 1.875 1.875 1.875h.75c1.035 0 1.875-.84 1.875-1.875V4.125c0-1.036-.84-1.875-1.875-1.875h-.75zM9.75 8.625c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v11.25c0 1.035-.84 1.875-1.875 1.875h-.75a1.875 1.875 0 0 1-1.875-1.875V8.625zM3 13.125c0-1.036.84-1.875 1.875-1.875h.75c1.036 0 1.875.84 1.875 1.875v6.75c0 1.035-.84 1.875-1.875 1.875h-.75A1.875 1.875 0 0 1 3 19.875v-6.75z"/></svg></span>
+        创作者中心
+      </div>
+    </div>
+  </nav>
+
+  <!-- ======== MAIN CONTENT ======== -->
+  <main class="main-content">
+
+    <!-- ===== IDLE VIEW ===== -->
+    <div id="idle-view">
+      <div class="main-tabs">
+        <div class="main-tab active">推荐</div>
+        <div class="main-tab">今日游戏</div>
+      </div>
+
+      <!-- Card 1: 三角洲行动 -->
+      <a href="detail.html" style="text-decoration:none;color:inherit;display:block;">
+      <div class="game-card" style="cursor:pointer;">
+        <div class="card1-art" style="background:linear-gradient(180deg,#1a2a3a 0%,#2a3f52 30%,#1c3347 60%,#0f1f2e 100%);">
+          <div class="discover-label">DISCOVER SUPERB GAMES</div>
+          <div class="editor-badge">编辑推荐</div>
+          <div class="art-char" style="bottom:15%;left:10%;font-size:58px;line-height:1;">🪖</div>
+          <div class="art-char" style="top:20%;right:12%;font-size:42px;">🚁</div>
+          <div class="art-char" style="bottom:20%;right:20%;font-size:36px;">🔫</div>
+          <div class="art-title">
+            <div class="art-title-cn" style="font-size:38px;">三角洲行动</div>
+            <div class="art-title-en">D E L T A  F O R C E</div>
+          </div>
+        </div>
+        <div class="card1-bottom">
+          <div class="card-info">
+            <div class="card-info-left">
+              <div class="card-game-title">三角洲行动</div>
+              <div class="card-game-sub">3月23日 预下载</div>
+            </div>
+            <div class="card-info-right">
+              <div class="card-brand">TapTap</div>
+              <div class="card-score">8.5</div>
+            </div>
+          </div>
+          <div class="card-desc-row">
+            大规模战场对抗，预下载已经开启！<br>
+            硬核军事射击&nbsp;&nbsp;极致战场沉浸体验
+          </div>
+        </div>
+      </div>
+      </a>
+
+      <!-- Card 2: Phigros -->
+      <div class="game-card">
+        <div class="card2-art">
+          <div class="three-dots">⋮</div>
+          <div class="geo" style="width:200px;height:200px;top:20px;left:20px;"></div>
+          <div class="geo" style="width:140px;height:140px;top:60px;left:60px;"></div>
+          <div class="geo" style="width:90px;height:90px;top:95px;left:95px;"></div>
+          <div class="bokeh" style="width:80px;height:80px;top:15%;left:8%;"></div>
+          <div class="bokeh" style="width:50px;height:50px;top:55%;right:28%;background:radial-gradient(circle,rgba(255,140,200,0.3) 0%,transparent 70%);"></div>
+          <div class="phi-title">Phigros</div>
+          <div class="phi-char-area">
+            <div style="width:200px;height:260px;background:linear-gradient(180deg,transparent,rgba(90,130,255,0.08));border-radius:110px 110px 0 0;position:relative;overflow:hidden;">
+              <div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:90px;line-height:1;filter:drop-shadow(0 0 15px rgba(120,180,255,0.5));">👧</div>
+            </div>
+          </div>
+        </div>
+        <div class="card2-bottom">
+          <div class="card-info" style="padding-bottom:6px;">
+            <div class="card-info-left">
+              <div class="phi-name-row">
+                <span class="phi-name">Phigros</span>
+                <span class="tag tag-test">测试</span>
+                <span class="tag tag-tap-rec">Tap推荐</span>
+              </div>
+              <div class="card-game-sub" style="margin-top:4px;">创新音游玩法，来自四面八方的音符节奏，带给你不一样的音乐体验</div>
+            </div>
+            <div class="card-info-right">
+              <div class="card-brand">TapTap</div>
+              <div class="card-score">9.6</div>
+            </div>
+          </div>
+          <div class="card-bottom-tags">
+            <span><span class="tag-fire">🔥</span> 本周下载TOP10</span>
+            <span><span class="tag-fire">🔥</span> 热门榜 #6</span>
+            <span><span class="tag-star">⭐</span> 编辑推荐</span>
+          </div>
+        </div>
+      </div>
+    </div><!-- /idle-view -->
+
+    <!-- ===== SEARCH RESULT VIEW ===== -->
+    <div id="search-result-view">
+
+      <!-- Query -->
+      <div class="result-query" id="resultQuery"></div>
+
+      <!-- Section 1: Sources -->
+      <div class="sources-section">
+        <div class="section-label">信源</div>
+        <div class="sources-row" id="sourcesRow"></div>
+      </div>
+
+      <!-- Section 2: AI Summary -->
+      <div class="ai-summary-section">
+        <div class="ai-header">
+          <div class="ai-logo-wrap"><img src="ai-icon.svg" alt="AI" /></div>
+          <span class="ai-label">TapTap AI</span>
+        </div>
+        <div class="ai-summary-text" id="aiSummaryText"></div>
+      </div>
+
+      <!-- Search Result Tabs -->
+      <div class="sr-tabs" id="srTabs">
+        <div class="sr-tab active" data-tab="all">全部</div>
+        <div class="sr-tab" data-tab="game">游戏<span class="sr-tab-count">23</span></div>
+        <div class="sr-tab" data-tab="community">社区<span class="sr-tab-count">148</span></div>
+        <div class="sr-tab" data-tab="user">用户<span class="sr-tab-count">12</span></div>
+      </div>
+
+      <!-- Tab: 全部 -->
+      <div class="sr-panel active" id="panel-all">
+        <!-- Game card -->
+        <div class="gr-item">
+          <a href="detail.html" style="text-decoration:none;display:contents;">
+            <div class="gr-icon" style="background:linear-gradient(135deg,#0f1f2e,#1a3a52);">🎯</div>
+          </a>
+          <div class="gr-body">
+            <div class="gr-name">三角洲行动</div>
+            <div class="gr-meta">腾讯游戏 · 军事射击 · FPS · 多人对战</div>
+            <div class="gr-row">
+              <span class="gr-rating">★ 8.5</span>
+              <span class="gr-platform-tag">iOS</span>
+              <span class="gr-platform-tag">Android</span>
+              <span class="gr-status-tag">预下载</span>
+            </div>
+            <div class="gr-desc">硬核军事战术射击，大规模战场，多兵种协同作战</div>
+          </div>
+          <button class="gr-action reserve" onclick="location.href='detail.html'">查看</button>
+        </div>
+        <div class="gr-item">
+          <div class="gr-icon" style="background:linear-gradient(135deg,#1a1a2e,#16213e);">✨</div>
+          <div class="gr-body">
+            <div class="gr-name">光·遇 Sky</div>
+            <div class="gr-meta">thatgamecompany · 冒险 · 多人联机</div>
+            <div class="gr-row">
+              <span class="gr-rating">★ 7.8</span>
+              <span class="gr-platform-tag">iOS</span>
+              <span class="gr-platform-tag">Android</span>
+              <span class="gr-tap-badge">Tap推荐</span>
+            </div>
+            <div class="gr-desc">治愈系冒险游戏，与陌生人共同探索天空之境</div>
+          </div>
+          <button class="gr-action">查看</button>
+        </div>
+
+        <!-- Divider label -->
+        <div class="section-label" style="margin:14px 0 10px;">相关帖子</div>
+
+        <!-- Community posts preview -->
+        <div class="cp-post">
+          <div class="cp-post-header">
+            <div class="cp-avatar">A</div>
+            <span class="cp-author-name">战地指挥官</span>
+            <span class="cp-post-time">2小时前</span>
+          </div>
+          <div class="cp-post-title">【三角洲行动】预下载开启！手把手教你完成预约领取奖励，附配置要求详解</div>
+          <div class="cp-post-img-row">
+            <div class="cp-post-img">🎮</div>
+            <div class="cp-post-img">🔫</div>
+            <div class="cp-post-img">💥</div>
+          </div>
+          <div class="cp-post-foot">
+            <span class="cp-foot-item">👍 1.2k</span>
+            <span class="cp-foot-item">💬 238</span>
+            <span class="cp-game-tag">三角洲行动</span>
+          </div>
+        </div>
+        <div class="cp-post">
+          <div class="cp-post-header">
+            <div class="cp-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2);">狙</div>
+            <span class="cp-author-name">狙击手_K</span>
+            <span class="cp-post-time">5小时前</span>
+          </div>
+          <div class="cp-post-title">三角洲行动 首测体验报告：画面非常顶，但这几个问题希望官方能解决</div>
+          <div class="cp-post-foot">
+            <span class="cp-foot-item">👍 867</span>
+            <span class="cp-foot-item">💬 112</span>
+            <span class="cp-game-tag">三角洲行动</span>
+          </div>
+        </div>
+
+        <!-- Follow-up -->
+        <div class="followup-section">
+          <div class="followup-label">继续提问</div>
+          <div class="followup-chips" id="followupChips">
+            <div class="followup-chip">三角洲行动什么时候上线？</div>
+            <div class="followup-chip">三角洲行动预约奖励是什么？</div>
+            <div class="followup-chip">三角洲行动配置要求</div>
+            <div class="followup-chip">三角洲行动玩法介绍</div>
+          </div>
+          <div class="followup-input-wrap">
+            <input type="text" placeholder="继续追问…" id="followupInput" />
+            <button class="followup-send" id="followupSend">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3.478 2.405a.75.75 0 0 0-.926.94l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.405z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: 游戏 -->
+      <div class="sr-panel" id="panel-game">
+        <div class="filter-chips">
+          <div class="filter-chip active">平台 <span class="filter-chip-arrow">▾</span></div>
+          <div class="filter-chip">状态 <span class="filter-chip-arrow">▾</span></div>
+          <div class="filter-chip">评分 <span class="filter-chip-arrow">▾</span></div>
+          <div class="filter-chip">Tap特色 <span class="filter-chip-arrow">▾</span></div>
+        </div>
+        <div class="gr-item">
+          <a href="detail.html" style="text-decoration:none;display:contents;">
+            <div class="gr-icon" style="background:linear-gradient(135deg,#0f1f2e,#1a3a52);">🎯</div>
+          </a>
+          <div class="gr-body">
+            <div class="gr-name">三角洲行动</div>
+            <div class="gr-meta">腾讯游戏 · 军事射击 · FPS</div>
+            <div class="gr-row">
+              <span class="gr-rating">★ 8.5</span>
+              <span class="gr-platform-tag">iOS</span>
+              <span class="gr-platform-tag">Android</span>
+              <span class="gr-status-tag">预下载</span>
+            </div>
+            <div class="gr-desc">硬核军事战术射击，多兵种协同，大规模战场对抗</div>
+          </div>
+          <button class="gr-action reserve" onclick="location.href='detail.html'">查看</button>
+        </div>
+        <div class="gr-item">
+          <div class="gr-icon" style="background:linear-gradient(135deg,#1a1a2e,#16213e);">✨</div>
+          <div class="gr-body">
+            <div class="gr-name">光·遇 Sky</div>
+            <div class="gr-meta">thatgamecompany · 冒险</div>
+            <div class="gr-row">
+              <span class="gr-rating">★ 7.8</span>
+              <span class="gr-platform-tag">iOS</span>
+              <span class="gr-platform-tag">Android</span>
+              <span class="gr-tap-badge">Tap推荐</span>
+            </div>
+            <div class="gr-desc">治愈系多人冒险，探索天空之境的温暖旅程</div>
+          </div>
+          <button class="gr-action">查看</button>
+        </div>
+        <div class="gr-item">
+          <div class="gr-icon" style="background:linear-gradient(135deg,#1a2a1a,#2a4a2a);">⚗️</div>
+          <div class="gr-body">
+            <div class="gr-name">泰拉瑞亚</div>
+            <div class="gr-meta">505 Games · 沙盒 · 冒险</div>
+            <div class="gr-row">
+              <span class="gr-rating">★ 8.9</span>
+              <span class="gr-platform-tag">iOS</span>
+              <span class="gr-platform-tag">Android</span>
+              <span class="gr-tap-badge">Tap推荐</span>
+            </div>
+            <div class="gr-desc">经典沙盒冒险，探索与建造的无限可能</div>
+          </div>
+          <button class="gr-action">查看</button>
+        </div>
+        <div class="gr-item">
+          <div class="gr-icon" style="background:linear-gradient(135deg,#1a1520,#2d1b4e);">🎵</div>
+          <div class="gr-body">
+            <div class="gr-name">Phigros 测试版</div>
+            <div class="gr-meta">Pigeon Games · 音游 · 节奏</div>
+            <div class="gr-row">
+              <span class="gr-rating">★ 9.6</span>
+              <span class="gr-platform-tag">iOS</span>
+              <span class="gr-platform-tag">Android</span>
+              <span class="gr-tap-badge">Tap推荐</span>
+            </div>
+            <div class="gr-desc">动态判定线音游，100+ 曲目，五档难度挑战</div>
+          </div>
+          <button class="gr-action">查看</button>
+        </div>
+        <div class="gr-item">
+          <div class="gr-icon" style="background:linear-gradient(135deg,#1e3a2a,#2d5a3a);">🏘️</div>
+          <div class="gr-body">
+            <div class="gr-name">心动小镇</div>
+            <div class="gr-meta">心动网络 · 模拟经营 · 治愈</div>
+            <div class="gr-row">
+              <span class="gr-rating">★ 8.8</span>
+              <span class="gr-platform-tag">iOS</span>
+              <span class="gr-platform-tag">Android</span>
+              <span class="gr-tap-badge">Tap推荐</span>
+            </div>
+            <div class="gr-desc">治愈系小镇经营，与朋友共建温暖家园</div>
+          </div>
+          <button class="gr-action">查看</button>
+        </div>
+      </div>
+
+      <!-- Tab: 社区 -->
+      <div class="sr-panel" id="panel-community">
+        <div class="cp-sort-bar">
+          <div class="cp-sort-btn active">默认</div>
+          <div class="cp-sort-btn">最新发布</div>
+          <div class="cp-sort-btn">最新回复</div>
+        </div>
+        <div class="cp-post">
+          <div class="cp-post-header">
+            <div class="cp-avatar">战</div>
+            <span class="cp-author-name">战地指挥官</span>
+            <span class="cp-post-time">2小时前</span>
+          </div>
+          <div class="cp-post-title">【三角洲行动】预下载开启！手把手教你完成预约领取奖励，附详细配置要求</div>
+          <div class="cp-post-img-row">
+            <div class="cp-post-img">🎮</div>
+            <div class="cp-post-img">🔫</div>
+            <div class="cp-post-img">💥</div>
+          </div>
+          <div class="cp-post-foot">
+            <span class="cp-foot-item">👍 1.2k</span>
+            <span class="cp-foot-item">💬 238</span>
+            <span class="cp-foot-item">⭐ 收藏</span>
+            <span class="cp-game-tag">三角洲行动</span>
+          </div>
+        </div>
+        <div class="cp-post">
+          <div class="cp-post-header">
+            <div class="cp-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2);">狙</div>
+            <span class="cp-author-name">狙击手_K</span>
+            <span class="cp-post-time">5小时前</span>
+          </div>
+          <div class="cp-post-title">三角洲行动 首测体验报告：画面非常顶，但这几个问题希望官方能解决</div>
+          <div class="cp-post-foot">
+            <span class="cp-foot-item">👍 867</span>
+            <span class="cp-foot-item">💬 112</span>
+            <span class="cp-foot-item">⭐ 收藏</span>
+            <span class="cp-game-tag">三角洲行动</span>
+          </div>
+        </div>
+        <div class="cp-post">
+          <div class="cp-post-header">
+            <div class="cp-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c);">萌</div>
+            <span class="cp-author-name">萌新小白一号</span>
+            <span class="cp-post-time">1天前</span>
+          </div>
+          <div class="cp-post-title">三角洲行动新手入坑指南：武器选择 + 战术配合 + 如何快速上分</div>
+          <div class="cp-post-img-row">
+            <div class="cp-post-img">🗺️</div>
+            <div class="cp-post-img">⚔️</div>
+          </div>
+          <div class="cp-post-foot">
+            <span class="cp-foot-item">👍 532</span>
+            <span class="cp-foot-item">💬 89</span>
+            <span class="cp-foot-item">⭐ 收藏</span>
+            <span class="cp-game-tag">三角洲行动</span>
+          </div>
+        </div>
+        <div class="cp-post">
+          <div class="cp-post-header">
+            <div class="cp-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">T</div>
+            <span class="cp-author-name">TapTap官号</span>
+            <span class="cp-post-time">3天前</span>
+          </div>
+          <div class="cp-post-title">【官方】三角洲行动公测时间确定！3月23日正式开放预下载，附活动规则</div>
+          <div class="cp-post-foot">
+            <span class="cp-foot-item">👍 3.4k</span>
+            <span class="cp-foot-item">💬 501</span>
+            <span class="cp-foot-item">⭐ 收藏</span>
+            <span class="cp-game-tag">三角洲行动</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: 用户 -->
+      <div class="sr-panel" id="panel-user">
+        <div class="ul-item">
+          <div class="ul-avatar">战</div>
+          <div class="ul-info">
+            <div class="ul-name">战地指挥官</div>
+            <div class="ul-id">ID: zhandi_2024</div>
+            <div class="ul-fans">粉丝 12.4k · 关注 三角洲行动</div>
+          </div>
+          <button class="ul-follow-btn">关注</button>
+        </div>
+        <div class="ul-item">
+          <div class="ul-avatar" style="background:linear-gradient(135deg,#667eea,#764ba2);">狙</div>
+          <div class="ul-info">
+            <div class="ul-name">狙击手_K</div>
+            <div class="ul-id">ID: sniper_k</div>
+            <div class="ul-fans">粉丝 8.7k · FPS专业玩家</div>
+          </div>
+          <button class="ul-follow-btn">关注</button>
+        </div>
+        <div class="ul-item">
+          <div class="ul-avatar" style="background:linear-gradient(135deg,#f093fb,#f5576c);">萌</div>
+          <div class="ul-info">
+            <div class="ul-name">萌新小白一号</div>
+            <div class="ul-id">ID: meng_xin_001</div>
+            <div class="ul-fans">粉丝 3.2k · 游戏分享博主</div>
+          </div>
+          <button class="ul-follow-btn followed">已关注</button>
+        </div>
+        <div class="ul-item">
+          <div class="ul-avatar" style="background:linear-gradient(135deg,#4facfe,#00f2fe);">T</div>
+          <div class="ul-info">
+            <div class="ul-name">TapTap官号</div>
+            <div class="ul-id">ID: taptap_official</div>
+            <div class="ul-fans">粉丝 156k · 官方认证账号</div>
+          </div>
+          <button class="ul-follow-btn">关注</button>
+        </div>
+        <div class="ul-item">
+          <div class="ul-avatar" style="background:linear-gradient(135deg,#43e97b,#38f9d7);">游</div>
+          <div class="ul-info">
+            <div class="ul-name">游戏测评君</div>
+            <div class="ul-id">ID: game_review_pro</div>
+            <div class="ul-fans">粉丝 45.6k · 专业游戏测评</div>
+          </div>
+          <button class="ul-follow-btn">关注</button>
+        </div>
+      </div>
+
+    </div><!-- /search-result-view -->
+
+  </main>
+
+  <!-- ======== RIGHT SIDEBAR ======== -->
+  <aside class="right-sidebar">
+
+    <!-- TapTap 热搜 -->
+    <div class="rs-section">
+      <div class="rs-title-row">
+        <span class="rs-title">TapTap 热搜</span>
+        <a class="rs-view-all" href="#">换一换</a>
+      </div>
+      <div class="hs-item" onclick="mainSearch.value='三角洲行动';triggerSearch('三角洲行动')">
+        <span class="hs-rank top1">1</span>
+        <span class="hs-name">三角洲行动</span>
+        <span class="hs-badge first">首发</span>
+      </div>
+      <div class="hs-item" onclick="mainSearch.value='光遇';triggerSearch('光遇')">
+        <span class="hs-rank top2">2</span>
+        <span class="hs-name">光·遇 萌芽季新任务</span>
+        <span class="hs-badge hot">热</span>
+      </div>
+      <div class="hs-item" onclick="mainSearch.value='Phigros';triggerSearch('Phigros')">
+        <span class="hs-rank top3">3</span>
+        <span class="hs-name">Phigros 测试版更新</span>
+        <span class="hs-badge new">新</span>
+      </div>
+      <div class="hs-item">
+        <span class="hs-rank">4</span>
+        <span class="hs-name">泰拉瑞亚 联机攻略</span>
+      </div>
+      <div class="hs-item">
+        <span class="hs-rank">5</span>
+        <span class="hs-name">心动小镇新版本</span>
+        <span class="hs-badge hot">热</span>
+      </div>
+      <div class="hs-item">
+        <span class="hs-rank">6</span>
+        <span class="hs-name">蛋仔派对地图编辑器</span>
+      </div>
+      <div class="hs-item">
+        <span class="hs-rank">7</span>
+        <span class="hs-name">原神 4.5 版本前瞻</span>
+        <span class="hs-badge new">新</span>
+      </div>
+      <div class="hs-item">
+        <span class="hs-rank">8</span>
+        <span class="hs-name">崩坏：星穹铁道攻略</span>
+      </div>
+      <div class="hs-item">
+        <span class="hs-rank">9</span>
+        <span class="hs-name">我的世界 建筑教程</span>
+      </div>
+    </div>
+
+    <!-- 热门游戏标签 -->
+    <div class="rs-section">
+      <div class="rs-title-row">
+        <span class="rs-title">热门游戏标签</span>
+      </div>
+      <div class="game-tags-wrap">
+        <div class="game-tag-chip">FPS</div>
+        <div class="game-tag-chip">射击</div>
+        <div class="game-tag-chip">多人联机</div>
+        <div class="game-tag-chip">音游</div>
+        <div class="game-tag-chip">沙盒</div>
+        <div class="game-tag-chip">冒险</div>
+        <div class="game-tag-chip">治愈</div>
+        <div class="game-tag-chip">模拟经营</div>
+        <div class="game-tag-chip">卡牌</div>
+        <div class="game-tag-chip">战术</div>
+        <div class="game-tag-chip">RPG</div>
+        <div class="game-tag-chip">像素风</div>
+        <div class="game-tag-chip">首发</div>
+        <div class="game-tag-chip">免费</div>
+      </div>
+    </div>
+
+    <!-- Theme button -->
+    <button class="theme-btn">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path fill-rule="evenodd" d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z" clip-rule="evenodd"/>
+      </svg>
+      主题设置
+    </button>
+
+    <!-- Footer -->
+    <div style="padding: 0 4px;">
+      <div class="footer-links">
+        <a href="#">关于我们</a><a href="#">开发者</a><a href="#">工作机会</a><a href="#">产品建议和反馈</a><a href="#">状态页</a><br>
+        <a href="#">认证</a><a href="#">品牌资源</a><a href="#">推广中心</a><a href="#">资源置换服务</a><a href="#">侵权投诉</a><br>
+        <a href="#">服务协议</a><a href="#">隐私政策</a><a href="#">聚光灯计划</a>
+      </div>
+      <div class="footer-copy">
+        © 2026 TapTap<br>
+        营业执照&nbsp;&nbsp;沪 ICP 备 16012525 号<br>
+        沪网文（2025）0236-071 号<br>
+        增值电信业务经营许可证：沪 B2-20170322 B1-20204119<br>
+        内容安全算法 网信算备3101121199866052300l5号<br>
+        个性化推送算法 网信算备3101121199866022300l7号
+      </div>
+    </div>
+
+  </aside>
+</div>
+</div>
+
+<script>
+  // ============================================================
+  // STATE-DRIVEN SEARCH
+  // ============================================================
+  const mainSearch = document.getElementById('mainSearch');
+  const idleView = document.getElementById('idle-view');
+  const resultView = document.getElementById('search-result-view');
+  const resultQuery = document.getElementById('resultQuery');
+  const aiSummaryText = document.getElementById('aiSummaryText');
+  const searchCenter = document.getElementById('searchCenter');
+  const followupInput = document.getElementById('followupInput');
+  const followupSend = document.getElementById('followupSend');
+
+  // AI summary templates by keyword
+  const aiResponses = {
+    default: {
+      sources: [
+        { num: 1, label: 'TapTap 社区', tip: 'TapTap 攻略社区帖子' },
+        { num: 2, label: '游戏 Wiki', tip: '游戏官方 Wiki 数据库' },
+        { num: 3, label: 'Bilibili', tip: 'Bilibili 视频攻略' },
+        { num: 4, label: '官方公告', tip: '游戏官方公告频道' },
+      ],
+      html: `<strong>根据最新社区数据</strong>，搜索结果已为你整合如下核心信息。<span class="cite">1<span class="cite-tooltip">TapTap 攻略社区帖子</span></span><br><br>
+             推荐先浏览右侧<a class="ai-keyword" href="#">热门游戏</a>，或直接查看下方的结构化结果。如需深入了解，可在底部继续追问。<span class="cite">2<span class="cite-tooltip">游戏官方 Wiki 数据库</span></span>`,
+      chips: ['热门游戏有哪些？', '新游推荐', '评分最高的游戏', '今日更新了什么？']
+    },
+    '光遇': {
+      sources: [
+        { num: 1, label: '光遇 官方攻略', tip: '光·遇 Sky — 官方攻略站' },
+        { num: 2, label: 'TapTap 社区', tip: 'TapTap 攻略社区精华帖' },
+        { num: 3, label: 'Bilibili 视频', tip: 'Bilibili — 每日任务速刷教程' },
+        { num: 4, label: '光遇 Wiki', tip: '光遇非官方 Wiki — 任务与角色数据库' },
+        { num: 5, label: '官方微博', tip: '光·遇 Sky 官方微博公告' },
+      ],
+      html: `<a class="ai-keyword" href="#"><strong>光·遇 Sky</strong></a> 是 thatgamecompany 出品的治愈系多人冒险游戏，TapTap 评分 <strong>7.8</strong>，当前赛季为「<a class="ai-keyword" href="#">萌芽季</a>」。<span class="cite">1<span class="cite-tooltip">光·遇 Sky — 官方攻略站</span></span><br><br>
+
+<strong>📅 每日任务分三类</strong><span class="cite">2<span class="cite-tooltip">TapTap 攻略社区精华帖</span></span><br>
+<strong>① 每日蜡烛</strong>：全图约 <strong>7–10 根</strong>，每天重置。效率最高路线：<a class="ai-keyword" href="#">黑暗树林</a> → <a class="ai-keyword" href="#">先祖飞行场</a> → <a class="ai-keyword" href="#">风暴沙漠</a>，全程约 <strong>8 分钟</strong>。<br>
+<strong>② 社交任务</strong>：与其他玩家牵手、合奏可获得<a class="ai-keyword" href="#">心跳</a>，积累解锁限定表情和翅膀。推荐在<a class="ai-keyword" href="#">教堂地图</a>挂机等待合奏。<br>
+<strong>③ 季节剧情</strong>：「萌芽季」每天可完成 <strong>1–2 章</strong>剧情，完成后获得<a class="ai-keyword" href="#">季节蜡烛</a>，可兑换限定外观。<span class="cite">3<span class="cite-tooltip">Bilibili — 每日任务速刷教程</span></span><br><br>
+
+<strong>💡 新手必看</strong>：优先解锁<a class="ai-keyword" href="#">翅膀强化</a>，可大幅提升飞行速度，令每日效率翻倍。季节蜡烛切勿乱花，建议优先兑换<a class="ai-keyword" href="#">季节限定斗篷</a>。<span class="cite">4<span class="cite-tooltip">光遇非官方 Wiki — 任务与角色数据库</span></span>`,
+      chips: ['光遇每日蜡烛最快路线？', '光遇萌芽季任务攻略', '光遇先祖在哪里找？', '光遇怎么和好友联机？']
+    },
+    '三角洲行动': {
+      sources: [
+        { num: 1, label: '三角洲 官方公告', tip: '三角洲行动 TapTap 官方公告' },
+        { num: 2, label: 'TapTap 社区', tip: 'TapTap 三角洲行动讨论帖' },
+        { num: 3, label: '游戏详情页', tip: 'TapTap 三角洲行动游戏详情页' },
+        { num: 4, label: 'Bilibili 测评', tip: 'Bilibili — 三角洲行动首测体验视频' },
+      ],
+      html: `<a class="ai-keyword" href="#"><strong>三角洲行动</strong></a> 是腾讯开发的<strong>硬核军事战术射击</strong>手游，<strong>3月23日正式开放预下载</strong>，TapTap 当前评分 <strong>8.5</strong>，社区热度持续攀升。<span class="cite">1<span class="cite-tooltip">三角洲行动 TapTap 官方公告</span></span><br><br>
+
+<strong>🎮 核心玩法亮点</strong><span class="cite">2<span class="cite-tooltip">TapTap 三角洲行动讨论帖</span></span><br>
+<strong>① 大规模战场</strong>：单局支持 <strong>100+ 玩家</strong>同场对抗，地图面积超越同类产品，包含城镇、丛林、沙漠等多种地形。<br>
+<strong>② 多兵种协同</strong>：突击兵、支援兵、狙击手、工程兵等 <strong>6 大兵种</strong>，各有独特技能，团队配合策略深度极高。<br>
+<strong>③ 载具系统</strong>：可驾驶<a class="ai-keyword" href="#">装甲车</a>、<a class="ai-keyword" href="#">直升机</a>、<a class="ai-keyword" href="#">快艇</a>等载具，陆海空全方位立体作战。<span class="cite">3<span class="cite-tooltip">TapTap 三角洲行动游戏详情页</span></span><br><br>
+
+<strong>📋 预下载 & 上线安排</strong>：3月23日开放预下载，预计公测时间为 <strong>4月初</strong>。完成预约可获得<a class="ai-keyword" href="#">限定武器皮肤</a>和<a class="ai-keyword" href="#">专属头像框</a>。<span class="cite">4<span class="cite-tooltip">Bilibili — 三角洲行动首测体验视频</span></span><br><br>
+
+<strong>📱 配置要求</strong>：iOS 14+ / Android 8.0+，建议 <strong>6GB RAM</strong> 以上设备，安装包约 <strong>3.2GB</strong>。`,
+      chips: ['三角洲行动什么时候正式上线？', '三角洲行动预约奖励怎么领？', '三角洲行动各兵种介绍', '三角洲行动手机配置要求']
+    },
+    'Phigros': {
+      sources: [
+        { num: 1, label: 'Phigros 官网', tip: 'Phigros 官方网站' },
+        { num: 2, label: 'TapTap 测试', tip: 'TapTap Phigros 测试版主页' },
+        { num: 3, label: 'Phigros Wiki', tip: 'Phigros 谱面数据库' },
+      ],
+      html: `<a class="ai-keyword" href="#"><strong>Phigros</strong></a> 是一款创新音游，目前处于<strong>测试阶段</strong>，TapTap 评分高达 <strong>9.6</strong>。<span class="cite">1<span class="cite-tooltip">Phigros 官方网站</span></span><br><br>
+             其独特玩法在于<a class="ai-keyword" href="#">动态判定线</a>会随音乐节拍旋转移动，配合复杂的四键 + 上划 + Hold 输入，带来极具表现力的演出感。<span class="cite">2<span class="cite-tooltip">TapTap Phigros 测试版主页</span></span><br><br>
+             当前测试版包含 <strong>100+ 首</strong>曲目，难度从 <strong>EZ 到 AT（φ）</strong>共五档，高难谱面 "Rrhar'il AT" 和 "Luminize AT" 是社区公认的顶级挑战。<span class="cite">3<span class="cite-tooltip">Phigros 谱面数据库</span></span>`,
+      chips: ['Phigros 最难的谱面是？', 'Phigros 评级系统介绍', 'Phigros 和 Cytus 哪个难？', 'Phigros 正式版什么时候出？']
+    }
+  };
+
+  function getResponseKey(query) {
+    const q = query.trim();
+    if (q === '光' || q.includes('光遇') || q.includes('光·遇') || q.includes('sky') || q.includes('Sky')) return '光遇';
+    if (q.includes('三角洲') || q.includes('delta') || q.includes('Delta')) return '三角洲行动';
+    if (q.includes('Phigros') || q.includes('phigros')) return 'Phigros';
+    return 'default';
+  }
+
+  function buildSourcesRow(sources) {
+    const row = document.getElementById('sourcesRow');
+    row.innerHTML = '';
+    sources.forEach(s => {
+      const a = document.createElement('a');
+      a.className = 'source-pill';
+      a.href = '#';
+      a.innerHTML = `<span class="source-num">${s.num}</span><span>${s.label}</span><span class="cite-tooltip">${s.tip}</span>`;
+      row.appendChild(a);
+    });
+  }
+
+  async function streamText(el, html, onDone) {
+    // Strip tags for streaming, then swap in rich HTML
+    const plain = html.replace(/<[^>]*>/g, '');
+    el.innerHTML = '<span class="stream-cursor"></span>';
+    const cursor = el.querySelector('.stream-cursor');
+    let displayed = '';
+    for (let i = 0; i < plain.length; i++) {
+      displayed += plain[i];
+      el.childNodes[0].textContent = displayed;
+      if (i < plain.length - 1) el.appendChild(cursor);
+      await new Promise(r => setTimeout(r, 18));
+    }
+    // Replace with rich HTML after streaming
+    el.innerHTML = html;
+    if (onDone) onDone();
+  }
+
+  function triggerSearch(query) {
+    if (!query.trim()) return;
+    const key = getResponseKey(query);
+    const resp = aiResponses[key] || aiResponses.default;
+
+    // Update query display
+    resultQuery.textContent = query;
+
+    // Build sources
+    buildSourcesRow(resp.sources);
+
+    // Update follow-up chips
+    const chips = document.getElementById('followupChips');
+    if (chips) chips.innerHTML = resp.chips.map(c => `<div class="followup-chip" onclick="document.getElementById('mainSearch').value='${c}';triggerSearch('${c}')">${c}</div>`).join('');
+
+    // Reset tabs to "全部"
+    document.querySelectorAll('.sr-tab').forEach(t => t.classList.remove('active'));
+    const allTab = document.querySelector('.sr-tab[data-tab="all"]');
+    if (allTab) allTab.classList.add('active');
+    document.querySelectorAll('.sr-panel').forEach(p => p.classList.remove('active'));
+    const allPanel = document.getElementById('panel-all');
+    if (allPanel) allPanel.classList.add('active');
+
+    // Collapse idle view
+    idleView.classList.add('collapsing');
+
+    // Show result view after animation
+    setTimeout(() => {
+      idleView.style.display = 'none';
+      resultView.style.display = 'block';
+      searchCenter.classList.add('ai-active');
+
+      // Stream AI text
+      aiSummaryText.innerHTML = '';
+      streamText(aiSummaryText, resp.html);
+    }, 260);
+  }
+
+  // Search on Enter
+  mainSearch.addEventListener('keydown', e => {
+    if (e.key === 'Enter') triggerSearch(mainSearch.value);
+  });
+
+  // Follow-up send
+  function sendFollowup() {
+    const q = followupInput.value.trim();
+    if (!q) return;
+    mainSearch.value = q;
+    followupInput.value = '';
+    resultQuery.textContent = q;
+    const key = getResponseKey(q);
+    const resp = aiResponses[key] || aiResponses.default;
+    buildSourcesRow(resp.sources);
+    aiSummaryText.innerHTML = '';
+    streamText(aiSummaryText, resp.html);
+    const chips = document.getElementById('followupChips');
+    if (chips) chips.innerHTML = resp.chips.map(c => `<div class="followup-chip" onclick="document.getElementById('mainSearch').value='${c}';triggerSearch('${c}')">${c}</div>`).join('');
+  }
+  followupSend.addEventListener('click', sendFollowup);
+  followupInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendFollowup(); });
+
+  // Click logo / home to reset
+  document.querySelector('.logo').addEventListener('click', e => {
+    e.preventDefault();
+    mainSearch.value = '';
+    idleView.style.display = 'block';
+    idleView.classList.remove('collapsing');
+    resultView.style.display = 'none';
+    searchCenter.classList.remove('ai-active');
+  });
+
+  // ============================================================
+  // SEARCH RESULT TABS
+  // ============================================================
+  document.getElementById('srTabs').addEventListener('click', e => {
+    const tab = e.target.closest('.sr-tab');
+    if (!tab) return;
+    // Update active tab
+    document.querySelectorAll('.sr-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    // Show corresponding panel
+    const tabName = tab.dataset.tab;
+    document.querySelectorAll('.sr-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.getElementById('panel-' + tabName);
+    if (panel) panel.classList.add('active');
+  });
+
+  // Sort buttons in community tab
+  document.addEventListener('click', e => {
+    const sortBtn = e.target.closest('.cp-sort-btn');
+    if (sortBtn) {
+      sortBtn.closest('.cp-sort-bar').querySelectorAll('.cp-sort-btn').forEach(b => b.classList.remove('active'));
+      sortBtn.classList.add('active');
+    }
+    // Filter chips in game tab
+    const filterChip = e.target.closest('.filter-chip');
+    if (filterChip) {
+      filterChip.classList.toggle('active');
+    }
+    // Follow button toggle
+    const followBtn = e.target.closest('.ul-follow-btn');
+    if (followBtn && !followBtn.classList.contains('followed')) {
+      followBtn.classList.add('followed');
+      followBtn.textContent = '已关注';
+    }
+  });
+</script>
+
+<script src="shared.js"></script>
+<script>
+// ════════════════════════════════════════════════════════════
+//  方案切换
+// ════════════════════════════════════════════════════════════
+function switchScheme(n) {
+  localStorage.setItem('taptap_scheme', n);
+  applyScheme(n);
+}
+function applyScheme(n) {
+  const a = document.getElementById('schemeBtnA');
+  const b = document.getElementById('schemeBtnB');
+  a.classList.toggle('active', n == 1);
+  b.classList.toggle('active', n == 2);
+  const cosmos = document.getElementById('cosmos-view');
+  if (n == 2) {
+    cosmos.classList.add('active');
+    // 等一帧让 display:block 生效，canvas 尺寸才正确
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        cosmosInit();
+      });
+    });
+  } else {
+    cosmos.classList.remove('active');
+  }
+}
+(function() {
+  const s = localStorage.getItem('taptap_scheme') || '1';
+  applyScheme(+s);
+})();
+
+// ════════════════════════════════════════════════════════════
+//  热门游戏星图 — Top 100 + 漂浮动画
+// ════════════════════════════════════════════════════════════
+(function() {
+
+const CAT_COLORS = {
+  action:'#e5784a', rhythm:'#9d84f5', casual:'#3dba8b',
+  open:'#4fa8d4',   rpg:'#d47fa0',   strategy:'#f0c040',
+  sport:'#60c4a8',  sim:'#c084fc'
+};
+const CAT_LABELS = {
+  action:'射击·竞技', rhythm:'音乐·节奏', casual:'治愈·休闲',
+  open:'开放世界',   rpg:'角色扮演',   strategy:'策略·战棋',
+  sport:'体育竞技',  sim:'模拟经营'
+};
+
+const ALL_GAMES = [
+  // 动作 ──────────────────────────────────────────────────────
+  {id:'delta', name:'三角洲行动',  abbr:'三角', cat:'action',   score:8.5,hs:98,hot:true, tags:['FPS','战术'],   desc:'高度还原军事战术，战场沉浸感极强。'},
+  {id:'cod',   name:'使命召唤手游',abbr:'COD',  cat:'action',   score:8.1,hs:82,hot:false,tags:['FPS','竞技'],   desc:'移动端FPS标杆，快节奏战斗设计。'},
+  {id:'pubg',  name:'PUBG Mobile',abbr:'PB',   cat:'action',   score:7.9,hs:75,hot:false,tags:['大逃杀','生存'],desc:'移动端大逃杀开创者，策略枪法并重。'},
+  {id:'apex',  name:'Apex英雄移动',abbr:'Ax',  cat:'action',   score:7.6,hs:63,hot:false,tags:['英雄','竞技'],  desc:'英雄技能与大逃杀的完美融合。'},
+  {id:'ark',   name:'明日方舟',   abbr:'方舟',  cat:'action',   score:9.0,hs:85,hot:true, tags:['塔防','策略'],  desc:'深度策略养成，剧情和世界观极为出色。'},
+  {id:'cf',    name:'穿越火线手游',abbr:'CF',  cat:'action',   score:7.8,hs:68,hot:false,tags:['FPS','经典'],   desc:'国民级FPS，情怀与竞技并存。'},
+  {id:'bs',    name:'荒野乱斗',   abbr:'BS',   cat:'action',   score:8.3,hs:78,hot:true, tags:['对战','休闲'],  desc:'快节奏多人对战，随时随地开战。'},
+  {id:'cr',    name:'皇室战争',   abbr:'CR',   cat:'action',   score:8.6,hs:80,hot:false,tags:['策略','对战'],  desc:'Supercell经典之作，实时策略卡牌对战。'},
+  {id:'wf',    name:'战双帕弥什', abbr:'战双',  cat:'action',   score:8.4,hs:72,hot:true, tags:['ARPG','剧情'],  desc:'末世机甲动作游戏，剧情震撼人心。'},
+  {id:'pgr',   name:'鸣潮',       abbr:'鸣潮',  cat:'action',   score:8.7,hs:88,hot:true, tags:['开放','动作'],  desc:'库洛新作，高品质开放世界动作游戏。'},
+  {id:'zzr',   name:'崩坏3',      abbr:'崩3',  cat:'action',   score:9.1,hs:86,hot:true, tags:['动作','剧情'],  desc:'米哈游神作，动作与剧情完美结合。'},
+  {id:'mg',    name:'暗区突围',   abbr:'暗区',  cat:'action',   score:7.8,hs:65,hot:false,tags:['FPS','生存'],   desc:'硬核暗区生存，装备争夺极限体验。'},
+  {id:'spd',   name:'无畏契约手游',abbr:'VAL', cat:'action',   score:8.2,hs:76,hot:true, tags:['战术','FPS'],   desc:'Riot出品战术射击游戏，精准对抗。'},
+  {id:'ml',    name:'血战长空',   abbr:'长空',  cat:'action',   score:7.7,hs:58,hot:false,tags:['飞行','射击'],  desc:'二战空战题材，全真空中格斗。'},
+  {id:'sfs',   name:'影之刃零',   abbr:'影刃',  cat:'action',   score:8.0,hs:70,hot:false,tags:['武侠','动作'],  desc:'武侠动作游戏，影子机制玩法创新。'},
+  // 音游 ──────────────────────────────────────────────────────
+  {id:'phigros',name:'Phigros',   abbr:'Φ',   cat:'rhythm',   score:9.6,hs:92,hot:true, tags:['高难度','精品'], desc:'国产独立音游巅峰，旋转判定线独一无二。'},
+  {id:'arcaea', name:'Arcaea',    abbr:'Ar',  cat:'rhythm',   score:9.4,hs:88,hot:true, tags:['高难度','剧情'], desc:'光之国度音游，美术风格独树一帜。'},
+  {id:'cytus',  name:'Cytus II',  abbr:'Cy',  cat:'rhythm',   score:9.2,hs:80,hot:false,tags:['剧情','高品质'],desc:'音乐与故事交织，沉浸式音游代表作。'},
+  {id:'bang',   name:'BanG Dream!',abbr:'BG', cat:'rhythm',   score:8.8,hs:76,hot:false,tags:['乐队','收集'],  desc:'乐队主题音游，故事线感人。'},
+  {id:'muse',   name:'LoveLive!音游',abbr:'LL',cat:'rhythm',  score:8.6,hs:72,hot:false,tags:['偶像','收集'],  desc:'LL系列官方音游，粉丝必玩。'},
+  {id:'pjsk',   name:'世界计划',  abbr:'世界', cat:'rhythm',   score:9.0,hs:85,hot:true, tags:['偶像','高难度'],desc:'世界计划系列，偶像音游新巅峰。'},
+  {id:'rotaeno',name:'Rotaeno',   abbr:'Ro',  cat:'rhythm',   score:9.1,hs:82,hot:true, tags:['旋转','创新'],  desc:'旋转操作独创玩法，画面精美动人。'},
+  {id:'rizline',name:'Rizline',   abbr:'Rl',  cat:'rhythm',   score:8.6,hs:71,hot:false,tags:['极速','跑酷'],  desc:'超速轨道音游，肾上腺素飙升。'},
+  {id:'dym',    name:'Dynamix',   abbr:'Dy',  cat:'rhythm',   score:8.7,hs:75,hot:false,tags:['双轨','精品'],  desc:'双向判定线设计，节奏感极强。'},
+  {id:'osu',    name:'osu!stream',abbr:'osu', cat:'rhythm',   score:8.3,hs:68,hot:false,tags:['经典','圆圈'],  desc:'PC端神作移植，经典圆圈音游。'},
+  {id:'prism',  name:'Project DIVA',abbr:'PD',cat:'rhythm',   score:8.9,hs:79,hot:false,tags:['初音','经典'],  desc:'初音未来官方音游，二次元经典。'},
+  {id:'tk',     name:'太鼓达人',  abbr:'太鼓', cat:'rhythm',   score:8.5,hs:74,hot:false,tags:['鼓机','经典'],  desc:'太鼓达人正版移植，节奏鼓击欢乐游。'},
+  // 治愈 ──────────────────────────────────────────────────────
+  {id:'sky',    name:'光·遇 Sky', abbr:'Sky', cat:'casual',   score:7.8,hs:61,hot:false,tags:['治愈','社交'],  desc:'无声互动，光与影的艺术游戏。'},
+  {id:'egg',    name:'蛋仔派对',  abbr:'蛋仔', cat:'casual',   score:8.0,hs:82,hot:true, tags:['聚会','欢乐'],  desc:'全民欢乐派对游戏，和朋友一起开心。'},
+  {id:'town',   name:'动森口袋营地',abbr:'动森',cat:'casual',  score:8.8,hs:78,hot:true, tags:['治愈','经营'],  desc:'治愈系慢节奏生活模拟，减压神器。'},
+  {id:'garden', name:'我的花园',  abbr:'花园', cat:'casual',   score:8.5,hs:65,hot:false,tags:['治愈','设计'],  desc:'种花种草，布置专属花园，放松心情。'},
+  {id:'stardew',name:'星露谷物语',abbr:'星露', cat:'casual',   score:9.3,hs:85,hot:true, tags:['农场','治愈'],  desc:'独立农场游戏神作，回归乡村宁静。'},
+  {id:'merge',  name:'合合合！',  abbr:'合合', cat:'casual',   score:8.2,hs:58,hot:false,tags:['合并','轻度'],  desc:'上瘾的合并消消乐，随时随地轻松玩。'},
+  {id:'cats',   name:'猫咪后院',  abbr:'猫咪', cat:'casual',   score:8.0,hs:55,hot:false,tags:['收集','猫'],    desc:'在院子里吸引各种猫咪，治愈日常。'},
+  {id:'pomus',  name:'宝可梦睡眠',abbr:'睡眠', cat:'casual',   score:8.3,hs:72,hot:true, tags:['IP','睡眠'],    desc:'以睡眠为主题的宝可梦收集体验。'},
+  {id:'tndr',   name:'树洞旅行者',abbr:'树洞', cat:'casual',   score:8.4,hs:63,hot:false,tags:['治愈','文字'],  desc:'文字冒险与治愈系叙事，感人至深。'},
+  {id:'neko',   name:'喵星人大战',abbr:'喵星', cat:'casual',   score:7.7,hs:50,hot:false,tags:['卡牌','猫'],    desc:'以猫咪为主题的轻松卡牌对战。'},
+  {id:'cake',   name:'甜点工坊',  abbr:'甜点', cat:'casual',   score:7.9,hs:54,hot:false,tags:['烘培','治愈'],  desc:'制作精美甜点，享受烹饪治愈时光。'},
+  // 开放世界 ──────────────────────────────────────────────────
+  {id:'mc',     name:'我的世界',  abbr:'MC',   cat:'open',     score:9.1,hs:95,hot:true, tags:['沙盒','创造'],  desc:'无限可能的沙盒世界，建造探索圣地。'},
+  {id:'terra',  name:'泰拉瑞亚',  abbr:'泰拉', cat:'open',     score:8.9,hs:80,hot:false,tags:['沙盒','Boss'],  desc:'2D沙盒冒险神作，内容极其丰富。'},
+  {id:'gta',    name:'GTA侠盗猎车手',abbr:'GTA',cat:'open',   score:8.7,hs:88,hot:false,tags:['自由','犯罪'],  desc:'开放世界标杆，自由度无与伦比。'},
+  {id:'dream',  name:'梦境护卫队',abbr:'梦境', cat:'open',     score:8.3,hs:62,hot:false,tags:['梦境','探索'],  desc:'独特梦境世界观，兼具动作与探索。'},
+  {id:'nms',    name:'无人深空',  abbr:'NMS',  cat:'open',     score:8.5,hs:75,hot:false,tags:['太空','探索'],  desc:'宇宙级探索，无数星球等你发现。'},
+  {id:'subnau', name:'深海迷航',  abbr:'深海', cat:'open',     score:9.0,hs:82,hot:false,tags:['生存','探索'],  desc:'深海世界探索与生存，震撼又恐怖。'},
+  {id:'ark2',   name:'方舟生存进化',abbr:'ARK',cat:'open',    score:8.3,hs:72,hot:false,tags:['恐龙','生存'],  desc:'驯服恐龙的史前生存探索之旅。'},
+  {id:'v',      name:'英灵神殿',  abbr:'Val',  cat:'open',     score:8.8,hs:78,hot:true, tags:['北欧','生存'],  desc:'北欧神话世界生存建造，口碑绝佳。'},
+  {id:'forest', name:'迷失森林',  abbr:'林',   cat:'open',     score:8.6,hs:74,hot:false,tags:['生存','恐怖'],  desc:'坠机后的森林生存与探索，惊险刺激。'},
+  {id:'sb',     name:'星界边境',  abbr:'SB',   cat:'open',     score:8.5,hs:71,hot:false,tags:['太空','建造'],  desc:'像素风宇宙探索建造，内容无限丰富。'},
+  {id:'raft',   name:'筏上求生',  abbr:'Raft', cat:'open',     score:8.4,hs:70,hot:false,tags:['生存','建造'],  desc:'漂浮在海洋上的生存建造挑战。'},
+  {id:'sons',   name:'儿子岛',    abbr:'儿子', cat:'open',     score:8.2,hs:66,hot:false,tags:['生存','恐怖'],  desc:'儿子系列续作，森林中的极限生存。'},
+  // RPG ──────────────────────────────────────────────────────
+  {id:'hsr',    name:'崩坏:星穹铁道',abbr:'星铁',cat:'rpg',   score:8.6,hs:90,hot:true, tags:['回合制','剧情'],desc:'米哈游回合制新作，剧情口碑极佳。'},
+  {id:'zzz',    name:'绝区零',    abbr:'ZZZ',  cat:'rpg',      score:8.4,hs:86,hot:true, tags:['动作','都市'],  desc:'都市废土世界观，爽快动作战斗体验。'},
+  {id:'genshin',name:'原神',      abbr:'原',   cat:'rpg',      score:8.2,hs:88,hot:false,tags:['开放','收集'],  desc:'国产开放世界RPG标杆，持续更新5年。'},
+  {id:'fgo',    name:'Fate/GO',   abbr:'FGO',  cat:'rpg',      score:8.5,hs:70,hot:false,tags:['卡牌','剧情'],  desc:'TYPE-MOON官方手游，剧情深度卓越。'},
+  {id:'ni',     name:'尼尔:自动人形',abbr:'尼尔',cat:'rpg',   score:9.0,hs:72,hot:false,tags:['科幻','剧情'],  desc:'哲学深度与爽快战斗并存的神作。'},
+  {id:'pok',    name:'宝可梦GO',  abbr:'PGO',  cat:'rpg',      score:8.0,hs:75,hot:false,tags:['AR','位置'],    desc:'AR现实联动，随时随地抓宝可梦。'},
+  {id:'bdo',    name:'黑色沙漠移动',abbr:'BDO',cat:'rpg',     score:7.9,hs:55,hot:false,tags:['MMORPG','画质'],desc:'顶级画质移动端MMORPG，战斗酣畅。'},
+  {id:'tales',  name:'时空中的绘旅人',abbr:'绘旅',cat:'rpg',  score:8.7,hs:76,hot:true, tags:['剧情','角色'],  desc:'精致剧情RPG，角色羁绊感人至深。'},
+  {id:'ni3',    name:'女神异闻录夜幕',abbr:'P夜',cat:'rpg',   score:8.9,hs:80,hot:true, tags:['回合制','青春'],desc:'P系列最新作，青春校园与神秘战斗。'},
+  {id:'octo',   name:'歧路旅人大陆',abbr:'OT', cat:'rpg',     score:8.6,hs:73,hot:false,tags:['复古','HD-2D'], desc:'复古像素与HD-2D画风完美融合。'},
+  {id:'pascal', name:'帕斯卡契约',abbr:'帕斯', cat:'rpg',     score:8.8,hs:77,hot:false,tags:['动作RPG','剧情'],desc:'国产魂系动作RPG，媲美主机品质。'},
+  {id:'ff7',    name:'最终幻想VII重制',abbr:'FF7',cat:'rpg',  score:9.1,hs:85,hot:true, tags:['经典','重制'],  desc:'FF7超高品质重制，情怀与创新并存。'},
+  {id:'tloz',   name:'王国之泪',  abbr:'王泪', cat:'rpg',      score:9.5,hs:95,hot:true, tags:['塞尔达','神作'],desc:'开放世界天花板，年度神作无悬念。'},
+  // 策略 ──────────────────────────────────────────────────────
+  {id:'coc',    name:'部落冲突',  abbr:'CoC',  cat:'strategy', score:8.4,hs:78,hot:false,tags:['建造','对战'],  desc:'Supercell经典策略，全球顶级对战。'},
+  {id:'rise',   name:'万国觉醒',  abbr:'ROK',  cat:'strategy', score:8.0,hs:68,hot:false,tags:['SLG','多人'],   desc:'大型多人战略，文明建设争夺霸权。'},
+  {id:'loa4',   name:'剑与远征',  abbr:'剑远', cat:'strategy', score:8.3,hs:72,hot:false,tags:['放置','策略'],  desc:'放置类RPG，挂机养成无压力。'},
+  {id:'ws',     name:'白夜极光',  abbr:'白夜', cat:'strategy', score:8.6,hs:75,hot:true, tags:['消除','养成'],  desc:'消除+策略混合，独特战斗系统。'},
+  {id:'mhw',    name:'怪物猎人Now',abbr:'MHN', cat:'strategy', score:8.2,hs:70,hot:true, tags:['位置','猎人'],  desc:'基于现实位置的怪物猎人新体验。'},
+  {id:'clsh',   name:'皇室战争2', abbr:'CR2',  cat:'strategy', score:8.1,hs:65,hot:false,tags:['卡牌','对战'],  desc:'皇室战争系列新作，实时对战进化版。'},
+  {id:'ff',     name:'最终幻想战略版',abbr:'FFT',cat:'strategy',score:8.5,hs:70,hot:false,tags:['战棋','RPG'], desc:'FF战略版，战棋玩法经典之作。'},
+  {id:'evon',   name:'王国纪元',  abbr:'王国', cat:'strategy', score:7.8,hs:60,hot:false,tags:['SLG','战争'],   desc:'中世纪战争策略，组建联盟争天下。'},
+  {id:'gof',    name:'银河战场',  abbr:'银河', cat:'strategy', score:7.9,hs:62,hot:false,tags:['太空','RTS'],   desc:'太空实时战略，星际霸权争夺。'},
+  // 体育 ──────────────────────────────────────────────────────
+  {id:'fifa',   name:'FIFA足球世界',abbr:'FIFA',cat:'sport',   score:8.2,hs:75,hot:false,tags:['足球','经典'],  desc:'EA官方足球游戏，球星卡收集对战。'},
+  {id:'nba',    name:'NBA 2K Mobile',abbr:'NBA',cat:'sport',   score:8.0,hs:70,hot:false,tags:['篮球','竞技'],  desc:'NBA官方授权，篮球对战超拟真。'},
+  {id:'racing', name:'真实赛车3',  abbr:'RR3',  cat:'sport',   score:8.5,hs:78,hot:false,tags:['赛车','画质'],  desc:'顶级画质赛车游戏，多款豪车竞速。'},
+  {id:'pes',    name:'实况足球移动',abbr:'PES', cat:'sport',   score:7.9,hs:66,hot:false,tags:['足球','实况'],  desc:'科乐美出品足球游戏，真实操控感。'},
+  {id:'skyrace',name:'天空赛车',   abbr:'天空', cat:'sport',   score:7.8,hs:58,hot:false,tags:['飞行','竞速'],  desc:'天空飞行竞速，俯瞰大地的快感。'},
+  // 模拟 ──────────────────────────────────────────────────────
+  {id:'city',   name:'城市:天际线移动',abbr:'CS',cat:'sim',   score:8.4,hs:72,hot:true, tags:['城建','模拟'],  desc:'城市建设模拟游戏的移动端精品。'},
+  {id:'hotel',  name:'酒店物语',   abbr:'酒店', cat:'sim',     score:8.1,hs:64,hot:false,tags:['经营','模拟'],  desc:'经营自己的酒店帝国，管理大师体验。'},
+  {id:'twitch', name:'直播物语',   abbr:'直播', cat:'sim',     score:8.3,hs:68,hot:false,tags:['主播','经营'],  desc:'模拟成为顶级主播的经营养成游戏。'},
+  {id:'diner',  name:'餐厅物语',   abbr:'餐厅', cat:'sim',     score:8.2,hs:65,hot:false,tags:['经营','美食'],  desc:'经营梦想餐厅，美食料理的快乐游戏。'},
+  {id:'idle',   name:'放置奇兵',   abbr:'奇兵', cat:'sim',     score:7.9,hs:56,hot:false,tags:['放置','养成'],  desc:'轻松放置养成，挂机也能轻松游戏。'},
+  {id:'merge2', name:'合并星系',   abbr:'星系', cat:'sim',     score:8.0,hs:60,hot:false,tags:['合并','宇宙'],  desc:'合并元素建造宇宙，宁静益智体验。'},
+  {id:'hsp',    name:'医院物语',   abbr:'医院', cat:'sim',     score:8.0,hs:61,hot:false,tags:['经营','医疗'],  desc:'经营一家繁忙医院，治病救人的体验。'},
+];
+
+// ── 状态 ──────────────────────────────────────────────────
+let cvState = { cat:'all', sort:'hot', view:'map', selected:null };
+let cvCanvas = null, cvCtx = null;
+let cvAnimFrame = null, cvInitialized = false, cvTime = 0;
+let cvDragging = false, cvLastMX = 0, cvLastMY = 0;
+let cvHovered = null, cvNodePositions = [];
+
+// ── 漂浮参数 ──────────────────────────────────────────────
+function assignFloat(positions) {
+  positions.forEach(p => {
+    p.floatAmpX  = 1.5 + Math.random() * 2.5;
+    p.floatAmpY  = 1.5 + Math.random() * 3;
+    p.floatFreqX = 0.35 + Math.random() * 0.35;
+    p.floatFreqY = 0.28 + Math.random() * 0.45;
+    p.floatPhX   = Math.random() * Math.PI * 2;
+    p.floatPhY   = Math.random() * Math.PI * 2;
+    p.baseX = p.x; p.baseY = p.y;
+  });
+}
+
+function cvGetFiltered() {
+  let list = cvState.cat === 'all' ? ALL_GAMES : ALL_GAMES.filter(g => g.cat === cvState.cat);
+  if (cvState.sort === 'score') list = [...list].sort((a,b) => b.score - a.score);
+  else if (cvState.sort === 'new') list = [...list].sort((a,b) => a.hs - b.hs);
+  else list = [...list].sort((a,b) => b.hs - a.hs);
+  return list;
+}
+
+function cvCalcPositions(games, W, H) {
+  const groups = {};
+  games.forEach(g => { if (!groups[g.cat]) groups[g.cat]=[]; groups[g.cat].push(g); });
+  const catKeys = Object.keys(groups);
+  const cx = W/2, cy = H/2;
+  const clusterR = Math.min(W, H) * 0.30;
+  const positions = [];
+  catKeys.forEach((cat, ci) => {
+    const angle = (ci / catKeys.length) * Math.PI * 2 - Math.PI/2;
+    const ccx = cx + clusterR * Math.cos(angle);
+    const ccy = cy + clusterR * Math.sin(angle);
+    const members = groups[cat];
+    members.forEach((g, mi) => {
+      const a = (mi / members.length) * Math.PI * 2;
+      const spread = 48 + members.length * 3.5;
+      const nx = ccx + spread * Math.cos(a);
+      const ny = ccy + spread * Math.sin(a);
+      const r = 10 + (g.hs / 100) * 16;
+      positions.push({game:g, x:nx, y:ny, r, baseX:nx, baseY:ny,
+        floatAmpX:0,floatAmpY:0,floatFreqX:0,floatFreqY:0,floatPhX:0,floatPhY:0});
+    });
+  });
+  assignFloat(positions);
+  return positions;
+}
+
+// ── 视图切换 ──────────────────────────────────────────────
+window.cvSetView = function(v) {
+  cvState.view = v;
+  document.getElementById('cvBtnMap').classList.toggle('active', v==='map');
+  document.getElementById('cvBtnList').classList.toggle('active', v==='list');
+  const canv = document.getElementById('cosmos-canvas');
+  const listView = document.getElementById('cvListView');
+  if (v === 'map') { canv.style.display='block'; listView.classList.remove('active'); }
+  else { canv.style.display='none'; listView.classList.add('active'); cvRenderList(); }
+};
+
+// ── 列表渲染 ──────────────────────────────────────────────
+function cvRenderList() {
+  const games = cvGetFiltered();
+  const listEl = document.getElementById('cvListView');
+  let html = '<div class="cv-list-grid">';
+  games.forEach((g, i) => {
+    const col = CAT_COLORS[g.cat] || '#888';
+    const rank = i<3 ? ['🥇','🥈','🥉'][i] : '#'+(i+1);
+    html += '<div class="cv-list-item'+(cvState.selected===g.id?' selected':'')+
+      '" onclick="cvSelectGame(\''+g.id+'\')">'+
+      '<div class="cv-list-rank'+(i<3?' cv-list-top3':'')+'">' + rank + '</div>'+
+      '<div class="cv-list-abbr" style="background:'+col+'22;color:'+col+'">'+g.abbr+'</div>'+
+      '<div class="cv-list-name">'+g.name+'</div>'+
+      '<div class="cv-list-genre">'+g.cat+'</div>'+
+      '<div class="cv-list-footer">'+
+      '<span class="cv-list-score">'+g.score.toFixed(1)+'</span>'+
+      (g.hot?'<span class="cv-list-hot">🔥</span>':'')+
+      '</div></div>';
+  });
+  html += '</div>';
+  listEl.innerHTML = html;
+  const el = document.getElementById('cvStatusCount');
+  if (el) el.textContent = '共 '+games.length+' 款游戏';
+}
+
+window.cvSelectGame = function(id) {
+  const g = ALL_GAMES.find(x => x.id===id); if (!g) return;
+  cvState.selected = id;
+  cvShowCard(g, null, null);
+  if (cvState.view==='list') cvRenderList();
+};
+
+// ── Canvas 初始化 ─────────────────────────────────────────
+function cvInitCanvas() {
+  cvCanvas = document.getElementById('cosmos-canvas');
+  cvCtx = cvCanvas.getContext('2d');
+  cvResizeCanvas();
+  window.addEventListener('resize', cvResizeCanvas);
+  cvCanvas.addEventListener('wheel', cvOnWheel, {passive:false});
+  cvCanvas.addEventListener('mousedown', cvOnMouseDown);
+  cvCanvas.addEventListener('mousemove', cvOnMouseMove);
+  cvCanvas.addEventListener('mouseup', () => { cvDragging=false; cvCanvas.classList.remove('grabbing'); });
+  cvCanvas.addEventListener('mouseleave', () => { cvDragging=false; });
+  cvCanvas.addEventListener('click', cvOnClick);
+  cvLoop();
+}
+
+function cvResizeCanvas() {
+  if (!cvCanvas) return;
+  const W = cvCanvas.offsetWidth, H = cvCanvas.offsetHeight;
+  if (W===0||H===0) return;
+  cvCanvas.width = W * devicePixelRatio;
+  cvCanvas.height = H * devicePixelRatio;
+  cvCtx.scale(devicePixelRatio, devicePixelRatio);
+  cvRefreshPositions();
+}
+
+function cvRefreshPositions() {
+  if (!cvCanvas) return;
+  const W = cvCanvas.offsetWidth, H = cvCanvas.offsetHeight;
+  if (W===0||H===0) return;
+  cvNodePositions = cvCalcPositions(cvGetFiltered(), W, H);
+  const el = document.getElementById('cvStatusCount');
+  if (el) el.textContent = '共 '+cvGetFiltered().length+' 款游戏';
+}
+
+function cvLoop() {
+  cvTime += 0.012;
+  cvDrawCanvas();
+  cvAnimFrame = requestAnimationFrame(cvLoop);
+}
+
+// ── 绘制 ─────────────────────────────────────────────────
+function cvDrawCanvas() {
+  if (!cvCtx||!cvCanvas) return;
+  const W = cvCanvas.offsetWidth, H = cvCanvas.offsetHeight;
+  if (W===0||H===0) return;
+  cvCtx.clearRect(0,0,W,H);
+  cvCtx.fillStyle = '#0b0d10';
+  cvCtx.fillRect(0,0,W,H);
+
+  // 背景星点
+  for (let i=0; i<60; i++) {
+    const sx = (i*1337+7)%W, sy = (i*983+13)%H;
+    const tw = 0.3+0.7*Math.abs(Math.sin(cvTime*0.3+i*0.7));
+    cvCtx.globalAlpha = tw*0.25;
+    cvCtx.beginPath(); cvCtx.arc(sx,sy,0.8,0,Math.PI*2);
+    cvCtx.fillStyle='rgba(255,255,255,1)'; cvCtx.fill();
+  }
+  cvCtx.globalAlpha = 1;
+
+  // 分类聚类光晕 + 水印
+  const catCenters = {};
+  cvNodePositions.forEach(p => {
+    if (!catCenters[p.game.cat]) catCenters[p.game.cat]={xs:[],ys:[]};
+    catCenters[p.game.cat].xs.push(p.baseX);
+    catCenters[p.game.cat].ys.push(p.baseY);
+  });
+  Object.entries(catCenters).forEach(([cat,c]) => {
+    const cx2 = c.xs.reduce((a,b)=>a+b,0)/c.xs.length;
+    const cy2 = c.ys.reduce((a,b)=>a+b,0)/c.ys.length;
+    const col = CAT_COLORS[cat]||'#888';
+    const pulse = 1 + 0.015*Math.sin(cvTime*0.4);
+    const grad = cvCtx.createRadialGradient(cx2,cy2,0,cx2,cy2,105*pulse);
+    grad.addColorStop(0, col+'10'); grad.addColorStop(1,'transparent');
+    cvCtx.beginPath(); cvCtx.arc(cx2,cy2,105*pulse,0,Math.PI*2);
+    cvCtx.fillStyle=grad; cvCtx.fill();
+    // 水印标签
+    cvCtx.font = '11px -apple-system,"PingFang SC",sans-serif';
+    cvCtx.textAlign='center'; cvCtx.textBaseline='middle';
+    cvCtx.fillStyle = col+'22';
+    cvCtx.fillText(CAT_LABELS[cat]||cat, cx2, cy2);
+  });
+
+  // 同类极淡连线
+  cvNodePositions.forEach((pa,i) => {
+    cvNodePositions.forEach((pb,j) => {
+      if (j<=i||pa.game.cat!==pb.game.cat) return;
+      const dist = Math.hypot(pa.baseX-pb.baseX,pa.baseY-pb.baseY);
+      if (dist>105) return;
+      cvCtx.beginPath(); cvCtx.moveTo(pa.x,pa.y); cvCtx.lineTo(pb.x,pb.y);
+      cvCtx.strokeStyle='rgba(255,255,255,'+(( 1-dist/105)*0.04)+')';
+      cvCtx.lineWidth=0.8; cvCtx.stroke();
+    });
+  });
+
+  // 节点（漂浮动画）
+  cvNodePositions.forEach(p => {
+    // 实时漂浮坐标（基准+正弦偏移）
+    p.x = p.baseX + p.floatAmpX * Math.sin(cvTime * p.floatFreqX + p.floatPhX);
+    p.y = p.baseY + p.floatAmpY * Math.sin(cvTime * p.floatFreqY + p.floatPhY);
+
+    const g = p.game, col = CAT_COLORS[g.cat]||'#888';
+    const isHover = cvHovered && cvHovered.id===g.id;
+    const isSel = cvState.selected===g.id;
+    const r = p.r;
+    const hotPulse = g.hot ? 1+0.04*Math.sin(cvTime*2) : 1;
+
+    // 外环
+    if (isSel||isHover) {
+      cvCtx.beginPath(); cvCtx.arc(p.x,p.y,r*hotPulse+(isSel?9:5),0,Math.PI*2);
+      cvCtx.strokeStyle=col+(isSel?'55':'30'); cvCtx.lineWidth=isSel?1.5:1; cvCtx.stroke();
+    }
+    // hot光晕
+    if (g.hot) {
+      const aura = cvCtx.createRadialGradient(p.x,p.y,r*0.3,p.x,p.y,r*2.4*hotPulse);
+      aura.addColorStop(0,col+'12'); aura.addColorStop(1,'transparent');
+      cvCtx.beginPath(); cvCtx.arc(p.x,p.y,r*2.4*hotPulse,0,Math.PI*2); cvCtx.fillStyle=aura; cvCtx.fill();
+    }
+    // 节点本体
+    const grad = cvCtx.createRadialGradient(p.x-r*0.2,p.y-r*0.3,0,p.x,p.y,r);
+    grad.addColorStop(0,col+'cc'); grad.addColorStop(0.65,col+'88'); grad.addColorStop(1,col+'33');
+    cvCtx.beginPath(); cvCtx.arc(p.x,p.y,r*hotPulse,0,Math.PI*2); cvCtx.fillStyle=grad; cvCtx.fill();
+    cvCtx.beginPath(); cvCtx.arc(p.x,p.y,r*hotPulse,0,Math.PI*2);
+    cvCtx.strokeStyle='rgba(255,255,255,.12)'; cvCtx.lineWidth=0.8; cvCtx.stroke();
+
+    // 节点内缩写
+    const abbr = g.abbr.length>3 ? g.abbr.slice(0,3) : g.abbr;
+    const fontSize = Math.max(6, Math.round(r*0.46));
+    cvCtx.font = 'bold '+fontSize+'px -apple-system,"PingFang SC",sans-serif';
+    cvCtx.textAlign='center'; cvCtx.textBaseline='middle';
+    cvCtx.fillStyle='rgba(255,255,255,.92)';
+    cvCtx.fillText(abbr, p.x, p.y);
+
+    // 游戏名标签
+    if (isHover||isSel||r>20) {
+      const name = g.name.length>6 ? g.name.slice(0,6)+'…' : g.name;
+      const lblSz = Math.max(9,Math.round(r*0.40));
+      cvCtx.font = '500 '+lblSz+'px -apple-system,"PingFang SC",sans-serif';
+      cvCtx.textAlign='center'; cvCtx.textBaseline='top';
+      cvCtx.fillStyle = isSel ? 'rgba(228,230,234,.95)' : 'rgba(228,230,234,.6)';
+      cvCtx.fillText(name, p.x, p.y+r*hotPulse+5);
+    }
+  });
+}
+
+// ── 卡片 ─────────────────────────────────────────────────
+function cvShowCard(g, sx, sy) {
+  const card = document.getElementById('cvCard'); if (!card) return;
+  const col = CAT_COLORS[g.cat]||'#888';
+  document.getElementById('cvCardEmoji').textContent = g.abbr;
+  document.getElementById('cvCardEmoji').style.background = col+'18';
+  document.getElementById('cvCardEmoji').style.color = col;
+  document.getElementById('cvCardEmoji').style.fontWeight = '800';
+  document.getElementById('cvCardEmoji').style.fontSize = '11px';
+  document.getElementById('cvCardName').textContent = g.name;
+  document.getElementById('cvCardGenre').textContent = g.cat;
+  document.getElementById('cvCardScore').textContent = g.score.toFixed(1);
+  document.getElementById('cvCardScore').style.color = col;
+  document.getElementById('cvCardHot').textContent = g.hs;
+  document.getElementById('cvCardHot').style.color = col;
+  document.getElementById('cvCardTags').innerHTML = g.tags.map(t=>'<span class="cv-card-tag">'+t+'</span>').join('');
+  document.getElementById('cvCardDesc').textContent = g.desc;
+  document.getElementById('cvCardBtn').onclick = () => location.href = (g.detail||'detail.html');
+  if (sx!==null) {
+    const mr = document.getElementById('cvMain').getBoundingClientRect();
+    const cardW=240, cardH=230;
+    card.style.left = Math.min(sx+14, mr.width-cardW-8)+'px';
+    card.style.top  = Math.max(8, Math.min(sy-10, mr.height-cardH-8))+'px';
+    card.style.right='auto';
+  } else {
+    card.style.left='auto'; card.style.right='20px'; card.style.top='20px';
+  }
+  card.classList.add('show');
+}
+function cvHideCard() { const c=document.getElementById('cvCard'); if(c) c.classList.remove('show'); }
+
+// ── 事件 ─────────────────────────────────────────────────
+function cvOnWheel(e) {
+  e.preventDefault();
+  const f = e.deltaY<0 ? 1.08 : 0.92;
+  const W=cvCanvas.offsetWidth, H=cvCanvas.offsetHeight, cx2=W/2, cy2=H/2;
+  cvNodePositions.forEach(p => {
+    const nx = cx2+(p.baseX-cx2)*f, ny = cy2+(p.baseY-cy2)*f;
+    p.baseX=nx; p.baseY=ny; p.x=nx; p.y=ny;
+    p.r = Math.max(6, Math.min(32, p.r*f));
+  });
+}
+function cvOnMouseDown(e) { cvDragging=true; cvLastMX=e.clientX; cvLastMY=e.clientY; cvCanvas.classList.add('grabbing'); }
+function cvOnMouseMove(e) {
+  if (cvDragging) {
+    const dx=e.clientX-cvLastMX, dy=e.clientY-cvLastMY;
+    cvNodePositions.forEach(p => { p.baseX+=dx; p.baseY+=dy; });
+    cvLastMX=e.clientX; cvLastMY=e.clientY;
+  }
+  const rect=cvCanvas.getBoundingClientRect();
+  const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
+  let found=null;
+  for (const p of cvNodePositions) { if (Math.hypot(sx-p.x,sy-p.y)<p.r+8) { found=p.game; break; } }
+  cvHovered=found;
+  cvCanvas.style.cursor=found?'pointer':(cvDragging?'grabbing':'grab');
+  if (found) { cvShowCard(found,sx,sy); } else if (!cvState.selected) { cvHideCard(); }
+}
+function cvOnClick(e) {
+  const rect=cvCanvas.getBoundingClientRect();
+  const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
+  let found=null;
+  for (const p of cvNodePositions) { if (Math.hypot(sx-p.x,sy-p.y)<p.r+8) { found=p.game; break; } }
+  if (found) { cvState.selected=found.id; cvShowCard(found,sx,sy); }
+  else { cvState.selected=null; cvHideCard(); }
+}
+
+// ── 筛选/排序 ─────────────────────────────────────────────
+function cvBindFilters() {
+  document.querySelectorAll('#cvCatTabs .cv-cat-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#cvCatTabs .cv-cat-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); cvState.cat=btn.dataset.cat;
+      cvState.selected=null; cvHideCard(); cvRefreshPositions();
+      if (cvState.view==='list') cvRenderList();
+    });
+  });
+  document.querySelectorAll('#cvSortTabs .cv-sort-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#cvSortTabs .cv-sort-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active'); cvState.sort=btn.dataset.sort;
+      cvState.selected=null; cvHideCard(); cvRefreshPositions();
+      if (cvState.view==='list') cvRenderList();
+    });
+  });
+}
+
+// ── 入口 ─────────────────────────────────────────────────
+window.cosmosInit = function() {
+  if (cvInitialized) {
+    if (cvAnimFrame) cancelAnimationFrame(cvAnimFrame);
+    cvResizeCanvas(); cvLoop(); return;
+  }
+  cvInitialized = true;
+  cvBindFilters();
+  cvInitCanvas();
+};
+
+})(); // end IIFE
+
+
+</script>
+</body>
+</html>

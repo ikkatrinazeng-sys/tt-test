@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三角洲行动 - 攻略 - TapTap</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    /* ===== Strategy Page ===== */
+    .search-game {
+      display: flex; align-items: center; gap: 8px;
+      background: #f5f5f5; border-radius: 20px; padding: 7px 14px;
+      width: fit-content; float: right; margin-top: -32px;
+    }
+    .search-game input {
+      border: none; background: transparent; outline: none;
+      font-size: 13px; color: #555; width: 120px;
+    }
+    .search-game input::placeholder { color: #ccc; }
+
+    .section-title { font-size: 16px; font-weight: 700; margin: 20px 0 12px; }
+
+    /* Toolbox */
+    .toolbox { display: flex; gap: 16px; padding: 4px 0 16px; }
+    .tool-item {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      cursor: pointer;
+    }
+    .tool-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: #f0fafa; display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .tool-label { font-size: 12px; color: #888; }
+
+    /* Must-see cards */
+    .mustsee-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-bottom: 20px;
+    }
+    .mustsee-card {
+      border-radius: 10px; overflow: hidden; cursor: pointer;
+      aspect-ratio: 4/3; position: relative;
+    }
+    .mustsee-card-bg {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+    }
+    .mustsee-card-label {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      text-align: center; background: rgba(0,0,0,0.4);
+      color: #fff; font-size: 12px; padding: 5px;
+    }
+
+    /* Strategy tags */
+    .strategy-tags { display: flex; gap: 8px; flex-wrap: wrap; padding: 6px 0 14px; }
+    .strategy-tag {
+      font-size: 12px; color: #888; background: #f5f5f5;
+      padding: 5px 12px; border-radius: 16px; cursor: pointer;
+    }
+    .strategy-tag.active { color: #fff; background: #2dccba; }
+
+    /* Strategy post */
+    .strategy-post {
+      display: flex; gap: 12px; padding: 12px 0; cursor: pointer;
+    }
+    .strategy-post:hover .strategy-post-title { color: #2dccba; }
+    .strategy-post-thumb {
+      width: 120px; height: 80px; border-radius: 8px; flex-shrink: 0;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+    }
+    .strategy-post-info { flex: 1; }
+    .strategy-post-title {
+      font-size: 14px; font-weight: 600; color: #1a1a1a;
+      line-height: 1.4; transition: color 0.15s;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .strategy-post-desc {
+      font-size: 12px; color: #aaa; margin-top: 4px; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .strategy-post-meta { font-size: 11px; color: #ccc; margin-top: 6px; }
+
+    /* ===== AI 智能索引定位 ===== */
+    .ai-index-panel {
+      margin: 16px 0 20px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #f7faff 0%, #f0f6ff 50%, #edf9f7 100%);
+      border: 1px solid rgba(45,204,186,.16);
+      overflow: hidden;
+    }
+    .ai-index-inner { padding: 14px 16px 16px; }
+
+    /* Search row */
+    .ai-index-search {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(45,204,186,.22);
+      border-radius: 10px;
+      padding: 8px 12px;
+      backdrop-filter: blur(6px);
+    }
+    .ai-index-search-icon { color: #2dccba; flex-shrink:0; }
+    .ai-index-input {
+      flex: 1; border: none; background: transparent; outline: none;
+      font-size: 13px; color: #333;
+    }
+    .ai-index-input::placeholder { color: #b0bec5; }
+    .ai-index-badge {
+      display: flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 700; letter-spacing: .06em;
+      color: #6366f1; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(99,102,241,.08), rgba(45,204,186,.08));
+      border: 1px solid rgba(99,102,241,.14);
+      white-space: nowrap; cursor: default;
+    }
+    .ai-index-badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #2dccba);
+      animation: dotPulse 2s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:.5; transform:scale(.8); }
+    }
+
+    /* Quick anchor chips */
+    .ai-index-chips {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px;
+    }
+    .ai-chip {
+      font-size: 11px; padding: 4px 11px; border-radius: 20px; cursor: pointer;
+      border: 1px solid rgba(45,204,186,.2);
+      background: rgba(255,255,255,.7);
+      color: #555;
+      transition: background .18s ease, color .18s ease, border-color .18s ease, opacity .18s ease;
+    }
+    .ai-chip:hover { background: rgba(45,204,186,.1); color: #2dccba; border-color: rgba(45,204,186,.4); }
+    .ai-chip.hit   { background: #2dccba; color: #fff; border-color: #2dccba; }
+
+    /* Result list */
+    .ai-index-results {
+      margin-top: 14px;
+      display: none;
+    }
+    .ai-index-results.show { display: block; }
+    .ai-index-result-header {
+      font-size: 11px; color: #94a3b8; font-weight: 600;
+      letter-spacing: .05em; text-transform: uppercase; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .ai-index-result-header::after {
+      content: ''; flex: 1; height: 1px; background: rgba(45,204,186,.15);
+    }
+    .ai-result-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 10px; border-radius: 10px; cursor: pointer;
+      transition: background .15s ease;
+      border: 1px solid transparent;
+    }
+    .ai-result-item:hover {
+      background: rgba(255,255,255,.9);
+      border-color: rgba(45,204,186,.16);
+    }
+    .ai-result-item:hover .ai-result-title { color: #2dccba; }
+    .ai-result-icon {
+      width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .ai-result-body { flex: 1; min-width: 0; }
+    .ai-result-title {
+      font-size: 13px; font-weight: 600; color: #1a1a1a;
+      transition: color .15s ease;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ai-result-desc { font-size: 11px; color: #94a3b8; margin-top: 2px; line-height: 1.4; }
+    .ai-result-tag {
+      font-size: 10px; padding: 2px 7px; border-radius: 12px;
+      background: rgba(45,204,186,.1); color: #2dccba;
+      white-space: nowrap; align-self: center; flex-shrink: 0;
+    }
+    .ai-empty {
+      text-align: center; font-size: 12px; color: #b0bec5;
+      padding: 16px 0; letter-spacing: .03em;
+    }
+
+    /* Anchor target highlight */
+    .strategy-post.ai-highlight {
+      background: linear-gradient(90deg, rgba(45,204,186,.06), transparent);
+      border-radius: 10px;
+      animation: highlightFade 1.8s ease forwards;
+    }
+    @keyframes highlightFade {
+      0%   { background: rgba(45,204,186,.12); }
+      100% { background: transparent; }
+    }
+
+    /* Bottom bar */
+    .bottom-bar {
+      position: sticky; bottom: 0; background: #fff;
+      padding: 8px 0 6px; display: flex; align-items: center; gap: 12px; z-index: 10;
+    }
+    .bottom-tab {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      cursor: pointer; font-size: 11px; color: #aaa; min-width: 40px;
+    }
+    .bottom-tab.active { color: #2dccba; }
+    .bottom-tab svg { width: 20px; height: 20px; }
+    .btn-download-full {
+      flex: 1; background: #2dccba; color: #fff;
+      border: none; border-radius: 24px; padding: 12px 0;
+      font-size: 16px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .btn-qr { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #555; }
+    .bottom-sub { text-align: center; font-size: 11px; color: #bbb; padding: 4px 0; }
+  </style>
+</head>
+<body>
+
+<div class="header-outer">
+<header class="header">
+  <a class="logo" href="index.html">
+    <img src="taptap_logo.svg" alt="TapTap" width="400" />
+  </a>
+  <div class="search-center">
+    <div class="search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#bbb" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="三角洲卡战备" />
+      <div class="ai-badge"><img src="ai-icon.svg" alt="Ai" /></div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-app">下载手机 APP</button>
+    <button class="btn-pc">下载 PC 版</button>
+    <div class="header-icon-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M5.25 9a6.75 6.75 0 0 1 13.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 0 1-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 1 1-7.48 0 24.585 24.585 0 0 1-4.831-1.244.75.75 0 0 1-.298-1.205A8.217 8.217 0 0 0 5.25 9.75V9zm4.502 8.9a2.25 2.25 0 1 0 4.496 0 25.057 25.057 0 0 1-4.496 0z" clip-rule="evenodd"/></svg></div>
+    <div class="avatar-btn"></div>
+  </div>
+</header>
+</div>
+
+<div class="page-outer">
+<div class="page-layout">
+  <nav class="left-sidebar" id="leftSidebar"></nav>
+
+  <main class="main-content">
+    <div class="sub-nav">
+      <a href="index.html" class="sub-nav-back">‹</a>
+      <a href="detail.html" class="sub-nav-tab"><span class="sub-nav-tab-text">详情</span></a>
+      <a href="review.html" class="sub-nav-tab"><span class="sub-nav-tab-text">评价</span><sup>4208</sup></a>
+      <a href="strategy.html" class="sub-nav-tab active"><span class="sub-nav-tab-text">攻略</span></a>
+      <a href="forum.html" class="sub-nav-tab"><span class="sub-nav-tab-text">论坛</span></a>
+      <span class="sub-nav-more">⋮</span>
+    </div>
+
+    <!-- Game header -->
+    <div class="game-page-header" style="margin-bottom:4px;">
+      <div class="game-page-icon" style="background:linear-gradient(135deg,#1a2a3a,#2d4a6b);">🎯</div>
+      <div class="game-page-name">三角洲行动</div>
+      <div class="search-game" style="margin:0;float:none;margin-left:auto;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="#bbb" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+        <input type="text" placeholder="游戏问题全解答" />
+      </div>
+    </div>
+
+    <!-- AI 智能索引定位 -->
+    <div class="ai-index-panel" id="aiIndexPanel">
+      <div class="ai-index-inner">
+        <div class="ai-index-search">
+          <svg class="ai-index-search-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+          <input class="ai-index-input" id="aiIndexInput" type="text" placeholder="输入问题，AI 定位攻略章节…" />
+          <div class="ai-index-badge">
+            <div class="ai-index-badge-dot"></div>
+            AI 索引
+          </div>
+        </div>
+        <div class="ai-index-chips" id="aiIndexChips">
+          <span class="ai-chip" data-q="新手开局">🚀 新手开局</span>
+          <span class="ai-chip" data-q="武器推荐">🔫 武器推荐</span>
+          <span class="ai-chip" data-q="氪金">💰 氪金建议</span>
+          <span class="ai-chip" data-q="PVP阵容">⚔️ PVP阵容</span>
+          <span class="ai-chip" data-q="升级速度">📈 升级攻略</span>
+          <span class="ai-chip" data-q="地图">🗺️ 地图工具</span>
+        </div>
+        <div class="ai-index-results" id="aiIndexResults">
+          <div class="ai-index-result-header">AI 定位结果</div>
+          <div id="aiResultList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hot Strategies -->
+    <div class="section-title">热门攻略</div>
+    <div class="strategy-tags">
+      <span class="strategy-tag active">新手攻略</span>
+      <span class="strategy-tag">武器攻略</span>
+      <span class="strategy-tag">PVE攻略</span>
+      <span class="strategy-tag">PVP攻略</span>
+    </div>
+
+    <div class="strategy-post">
+      <div class="strategy-post-thumb" style="background:linear-gradient(135deg,#1a3a52,#2d5a7a);">🪖</div>
+      <div class="strategy-post-info">
+        <div class="strategy-post-title">【三角洲行动】新手开局必做攻略</div>
+        <div class="strategy-post-desc">初始兵种三选一（核心决策）：突击手：开荒首选，爆发高、正面战斗强...</div>
+        <div class="strategy-post-meta">@ 哦啊...我爱游戏 · 👁 1.5 万 · ⏰ 7 天前</div>
+      </div>
+    </div>
+
+    <div class="strategy-post">
+      <div class="strategy-post-thumb" style="background:linear-gradient(135deg,#2a3a4a,#3a5a6a);">💰</div>
+      <div class="strategy-post-info">
+        <div class="strategy-post-title">【三角洲行动】💰三角洲到底氪不氪！！！💰</div>
+        <div class="strategy-post-desc">非原创仅分享，来源破站军事游戏频道</div>
+        <div class="strategy-post-meta">@ 游戏达人 · 👁 8.2k · ⏰ 3 天前</div>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="bottom-bar">
+      <div class="bottom-tab"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path fill-rule="evenodd" d="M4.804 21.644A6.707 6.707 0 0 0 6 21.75a6.721 6.721 0 0 0 3.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 0 1-.814 1.686.75.75 0 0 0 .44 1.223z" clip-rule="evenodd"/></svg>论坛</div>
+      <div class="bottom-tab active"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 3a3 3 0 0 0-3 3v2.25a3 3 0 0 0 3 3h2.25a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3H6zm9.75 0a3 3 0 0 0-3 3v2.25a3 3 0 0 0 3 3H18a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3h-2.25zM6 12.75a3 3 0 0 0-3 3V18a3 3 0 0 0 3 3h2.25a3 3 0 0 0 3-3v-2.25a3 3 0 0 0-3-3H6zm9.75 0a3 3 0 0 0-3 3V18a3 3 0 0 0 3 3H18a3 3 0 0 0 3-3v-2.25a3 3 0 0 0-3-3h-2.25z"/></svg>活动</div>
+      <button class="btn-download-full">免费下载</button>
+      <div class="btn-qr"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11V3h8v8H3zm2-2h4V5H5v4zM3 21v-8h8v8H3zm2-2h4v-4H5v4zm10-8V3h8v8h-8zm2-2h4V5h-4v4zm4 12h2v2h-2zm-6-6h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm-2-2h2v2h-2zm2-2h2v2h-2z"/></svg></div>
+    </div>
+    <div class="bottom-sub">下载 TapTap PC 端免费下载</div>
+  </main>
+
+  <aside class="right-sidebar" id="rightSidebar"></aside>
+</div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// ── AI 智能索引定位 ────────────────────────────────────────────
+const AI_INDEX_DB = [
+  {
+    id: 'post-1', icon: '🪖', color: '#e8f5ff', tag: '新手',
+    title: '新手开局必做攻略',
+    desc: '初始兵种三选一、开荒资源分配、快速升级路线',
+    keywords: ['新手', '开局', '初始', '升级', '兵种', '开荒']
+  },
+  {
+    id: 'post-2', icon: '💰', color: '#fffbe6', tag: '氪金',
+    title: '三角洲到底氪不氪！深度分析',
+    desc: '月卡性价比、首充建议、免费党养成路线',
+    keywords: ['氪金', '月卡', '付费', '免费', '充值', '性价比']
+  },
+  {
+    id: 'mustsee-0', icon: '🎮', color: '#fff7e6', tag: '必看',
+    title: '开局快速上手指南',
+    desc: '公测开局最优路线，快速掌握战场节奏攻略',
+    keywords: ['直升', '满级', '升级速度', '升级', '快速', '上手']
+  },
+  {
+    id: 'mustsee-1', icon: '🔫', color: '#eafaf1', tag: '武器',
+    title: '武器配件推荐 TOP5',
+    desc: '突击步枪/狙击枪/SMG各类优劣对比，跟队必备武器配置',
+    keywords: ['武器', '推荐', '开荒', '阵容', '配件', '枪械']
+  },
+  {
+    id: 'mustsee-2', icon: '⚔️', color: '#fdf0f0', tag: 'PVP',
+    title: 'PVP战术推荐 · 竞技场速成',
+    desc: '强势战术打法、当前版本T0兵种配置一览',
+    keywords: ['pvp', 'PVP', '阵容', '竞技', '对战', '战术', '克制']
+  },
+  {
+    id: 'tool-map', icon: '🗺️', color: '#f0f4ff', tag: '工具',
+    title: '地图工具 · 资源点速查',
+    desc: '全区域地图标注，稀有物资与刷新点位索引',
+    keywords: ['地图', '资源', '工具', '刷新', '坐标', '位置']
+  }
+];
+
+const aiInput = document.getElementById('aiIndexInput');
+const aiChips = document.querySelectorAll('.ai-chip');
+const resultsBox = document.getElementById('aiIndexResults');
+const resultList = document.getElementById('aiResultList');
+
+function scoreMatch(item, query) {
+  const q = query.toLowerCase();
+  return item.keywords.filter(k => k.toLowerCase().includes(q) || q.includes(k.toLowerCase())).length;
+}
+
+function renderResults(query) {
+  if (!query.trim()) {
+    resultsBox.classList.remove('show');
+    aiChips.forEach(c => c.classList.remove('hit'));
+    return;
+  }
+  const q = query.toLowerCase();
+  const scored = AI_INDEX_DB
+    .map(item => ({ item, score: scoreMatch(item, q) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  // highlight matching chips
+  aiChips.forEach(c => {
+    const cq = c.dataset.q.toLowerCase();
+    c.classList.toggle('hit', cq.includes(q) || q.includes(cq));
+  });
+
+  if (scored.length === 0) {
+    resultList.innerHTML = `<div class="ai-empty">未找到相关章节，试试其他关键词 ✨</div>`;
+  } else {
+    resultList.innerHTML = scored.map(({ item }) => `
+      <div class="ai-result-item" data-id="${item.id}">
+        <div class="ai-result-icon" style="background:${item.color}">${item.icon}</div>
+        <div class="ai-result-body">
+          <div class="ai-result-title">${item.title}</div>
+          <div class="ai-result-desc">${item.desc}</div>
+        </div>
+        <div class="ai-result-tag">${item.tag}</div>
+      </div>
+    `).join('');
+
+    resultList.querySelectorAll('.ai-result-item').forEach(el => {
+      el.addEventListener('click', () => scrollToAnchor(el.dataset.id));
+    });
+  }
+  resultsBox.classList.add('show');
+}
+
+function scrollToAnchor(id) {
+  const posts = document.querySelectorAll('.strategy-post');
+  const cards = document.querySelectorAll('.mustsee-card');
+  const targets = {
+    'post-1':    posts[0],
+    'post-2':    posts[1],
+    'mustsee-0': cards[0],
+    'mustsee-1': cards[1],
+    'mustsee-2': cards[2],
+    'tool-map':  document.querySelector('.toolbox'),
+  };
+  const el = targets[id];
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (el.classList.contains('strategy-post')) {
+    el.classList.add('ai-highlight');
+    setTimeout(() => el.classList.remove('ai-highlight'), 2200);
+  }
+}
+
+let debounceTimer;
+aiInput.addEventListener('input', () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => renderResults(aiInput.value), 220);
+});
+
+aiChips.forEach(chip => {
+  chip.addEventListener('click', () => {
+    aiInput.value = chip.dataset.q;
+    renderResults(chip.dataset.q);
+    aiInput.focus();
+  });
+});
+</script>
+</body>
+</html>

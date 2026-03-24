@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三角洲行动 - 评价 - TapTap</title>
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    /* ── Rating Page Base ── */
+    .review-cta {
+      background: linear-gradient(135deg,#2dccba,#4dd0e1);
+      border-radius: 12px; padding: 16px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; cursor: pointer;
+    }
+    .review-cta-text { color:#fff; }
+    .review-cta-title { font-size:14px; font-weight:700; }
+    .review-cta-sub   { font-size:12px; opacity:.85; margin-top:2px; }
+    .btn-write-review {
+      background:#fff; color:#2dccba; border:none; border-radius:12px;
+      padding:7px 16px; font-size:13px; font-weight:600; cursor:pointer;
+      display:flex; align-items:center; gap:4px;
+      transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s;
+    }
+    .btn-write-review:hover { transform:scale(1.05); box-shadow:0 4px 12px rgba(0,0,0,.12); }
+
+    /* ══════════════════════════════════════════════
+       DRAWER  — AI-Style (Gemini Light Inspired)
+    ══════════════════════════════════════════════ */
+
+    /* Aurora shimmer keyframe for AI badge */
+    @keyframes auroraShift {
+      0%  { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100%{ background-position: 0% 50%; }
+    }
+    @keyframes subtlePulse {
+      0%,100% { opacity:.85; }
+      50%      { opacity:1; }
+    }
+
+    /* Backdrop */
+    .drawer-backdrop {
+      display:none; position:fixed; inset:0; z-index:500;
+      background:rgba(15,20,40,0);
+      backdrop-filter:blur(0px);
+      transition:background .3s, backdrop-filter .3s;
+    }
+    .drawer-backdrop.open {
+      display:block;
+      background:rgba(15,20,40,0.32);
+      backdrop-filter:blur(3px);
+    }
+
+    /* Drawer panel */
+    .drawer {
+      position:fixed; top:0; right:0; bottom:0; z-index:501;
+      width:580px; max-width:96vw;
+      /* Gemini-style: near-white with very faint cool tint */
+      background:linear-gradient(168deg, #fafcff 0%, #f7f9fe 55%, #f4f8fc 100%);
+      display:flex; flex-direction:column;
+      /* Subtle left-edge aurora line */
+      box-shadow:
+        -1px 0 0 0 rgba(120,160,255,.18),
+        -8px 0 48px rgba(0,10,40,.10),
+        -2px 0 24px rgba(45,204,186,.06);
+      transform:translateX(100%);
+      transition:transform .34s cubic-bezier(.34,1.56,.64,1);
+      overflow:hidden;
+    }
+    .drawer.open { transform:translateX(0); }
+
+    /* Aurora accent bar at very top of drawer */
+    .drawer::before {
+      content:'';
+      position:absolute; top:0; left:0; right:0; height:2px; z-index:1;
+      background:linear-gradient(90deg,
+        #2dccba 0%, #6eb5ff 30%, #a78bfa 55%, #f472b6 75%, #2dccba 100%);
+      background-size:200% 100%;
+      animation:auroraShift 5s ease infinite;
+      opacity:.7;
+    }
+
+    /* Drawer top bar */
+    .dr-topbar {
+      display:flex; align-items:center; gap:12px;
+      padding:20px 20px 14px;
+      border-bottom:1px solid rgba(120,160,220,.1);
+      flex-shrink:0; position:relative;
+    }
+    .dr-game-icon {
+      width:38px; height:38px; border-radius:12px; flex-shrink:0;
+      background:linear-gradient(135deg,#ffe066,#ffb347);
+      display:flex; align-items:center; justify-content:center; font-size:19px;
+      box-shadow:0 2px 8px rgba(255,180,71,.25);
+    }
+    .dr-game-name { font-size:14px; font-weight:700; color:#111827; letter-spacing:-.01em; }
+    .dr-game-sub  { font-size:11px; color:#9ca3af; margin-top:2px; }
+    .dr-close {
+      margin-left:auto; width:28px; height:28px; border-radius:8px;
+      background:rgba(0,0,0,.04); border:1px solid rgba(0,0,0,.06);
+      cursor:pointer; font-size:14px; color:#6b7280;
+      display:flex; align-items:center; justify-content:center;
+      transition:background .15s, transform .22s, border-color .15s;
+    }
+    .dr-close:hover {
+      background:rgba(239,68,68,.08); border-color:rgba(239,68,68,.2);
+      color:#ef4444; transform:rotate(90deg);
+    }
+
+    /* Drawer body: two columns */
+    .dr-body { display:flex; flex:1; min-height:0; overflow:hidden; }
+
+    /* ── LEFT: Write area ── */
+    .dr-left {
+      flex:1; display:flex; flex-direction:column;
+      padding:18px 16px 16px 20px;
+      overflow-y:auto; min-width:0;
+    }
+
+    /* Stars */
+    .dr-stars-row {
+      display:flex; align-items:center; gap:8px; margin-bottom:16px; flex-shrink:0;
+    }
+    .dr-stars-label { font-size:12px; color:#9ca3af; font-weight:500; }
+    .dr-stars { display:flex; gap:3px; }
+    .dr-star {
+      font-size:28px; color:#e5e7eb; cursor:pointer; line-height:1;
+      transition:color .1s, opacity .18s ease, filter .18s;
+      user-select:none;
+    }
+    .dr-star.on   { color:#f5a623; filter:drop-shadow(0 1px 4px rgba(245,166,35,.35)); }
+    .dr-star:hover { opacity:.75; }
+    .dr-star-hint { font-size:12px; color:#f5a623; min-width:48px; font-weight:500; }
+
+    /* Textarea */
+    .dr-ta-wrap { position:relative; flex:1; display:flex; flex-direction:column; }
+    .dr-textarea {
+      flex:1; width:100%; box-sizing:border-box;
+      border:1.5px solid rgba(120,160,220,.15); border-radius:12px;
+      background:rgba(255,255,255,.75);
+      padding:14px 16px; font-size:13px; line-height:1.75;
+      color:#111827; resize:none; outline:none; font-family:inherit;
+      min-height:200px;
+      transition:background .2s, border-color .2s, box-shadow .2s;
+    }
+    .dr-textarea:focus {
+      background:rgba(255,255,255,.95);
+      border-color:rgba(45,204,186,.5);
+      box-shadow:0 0 0 3px rgba(45,204,186,.1), 0 1px 8px rgba(45,204,186,.08);
+    }
+    .dr-textarea::placeholder { color:#c4cdd6; }
+    .dr-char {
+      font-size:11px; color:#c4cdd6; text-align:right; margin-top:5px; flex-shrink:0;
+      font-feature-settings:'tnum';
+    }
+
+    /* Semantic bubble — frosted AI style */
+    .dr-bubble {
+      display:none; position:absolute; bottom:calc(100% + 10px); left:0; right:0;
+      background:linear-gradient(135deg,rgba(17,24,39,.94),rgba(30,41,59,.96));
+      color:#f0f6ff; border-radius:14px;
+      border:1px solid rgba(120,180,255,.18);
+      padding:13px 16px; font-size:12px; line-height:1.7;
+      box-shadow:0 8px 32px rgba(0,0,0,.22), 0 0 0 1px rgba(255,255,255,.06) inset;
+      z-index:10;
+      animation:bubblePop .22s cubic-bezier(.34,1.56,.64,1);
+    }
+    .dr-bubble::after {
+      content:''; position:absolute; top:100%; left:22px;
+      border:7px solid transparent; border-top-color:rgba(30,41,59,.96);
+    }
+    .dr-bubble.show { display:block; }
+    .dr-bubble-accept {
+      display:inline-block; margin-top:7px;
+      background:linear-gradient(135deg,#2dccba,#34d399); color:#fff;
+      border:none; border-radius:8px;
+      padding:4px 12px; font-size:11px; font-weight:600; cursor:pointer;
+      box-shadow:0 2px 8px rgba(45,204,186,.3);
+      transition:opacity .15s ease;
+    }
+    .dr-bubble-accept:hover { opacity:.82; }
+    @keyframes bubblePop { from{opacity:0;transform:scale(.9) translateY(4px)} to{opacity:1;transform:none} }
+
+    /* Ambient progress line */
+    .dr-pulse-line {
+      height:2px; border-radius:1px;
+      background:rgba(120,160,220,.12);
+      margin:12px 0 5px; overflow:hidden; position:relative; flex-shrink:0;
+    }
+    .dr-pulse-fill {
+      position:absolute; left:0; top:0; height:100%; border-radius:1px;
+      width:4%;
+      background:linear-gradient(90deg,#f59e0b,#2dccba,#6eb5ff);
+      background-size:200% 100%;
+      animation:auroraShift 4s ease infinite;
+      box-shadow:0 0 8px rgba(45,204,186,.55);
+      transition:width .7s cubic-bezier(.34,1.56,.64,1);
+    }
+    .dr-pulse-line.full .dr-pulse-fill {
+      background:#2dccba;
+      animation:none;
+      box-shadow:0 0 12px rgba(45,204,186,.85);
+    }
+    .dr-pulse-text {
+      font-size:11px; color:#9ca3af; line-height:1.5; margin-bottom:12px;
+      min-height:16px; flex-shrink:0; transition:color .3s;
+    }
+    .dr-pulse-text.good { color:#2dccba; font-weight:500; }
+
+    /* Submit row */
+    .dr-submit-row {
+      display:flex; align-items:center; justify-content:flex-end; gap:10px;
+      flex-shrink:0;
+    }
+    .dr-btn-cancel {
+      background:rgba(0,0,0,.04); color:#6b7280;
+      border:1px solid rgba(0,0,0,.08); border-radius:12px;
+      padding:9px 20px; font-size:13px; cursor:pointer;
+      transition:background .15s, border-color .15s;
+    }
+    .dr-btn-cancel:hover { background:rgba(0,0,0,.07); border-color:rgba(0,0,0,.14); }
+    .dr-btn-submit {
+      background:linear-gradient(135deg,#2dccba 0%,#26b8a7 60%,#34d399 100%);
+      color:#fff; border:none; border-radius:12px; padding:9px 26px;
+      font-size:13px; font-weight:600; cursor:pointer;
+      box-shadow:0 2px 12px rgba(45,204,186,.3);
+      transition:opacity .2s ease, box-shadow .2s ease;
+    }
+    .dr-btn-submit:hover { opacity:.88; box-shadow:0 3px 16px rgba(45,204,186,.38); }
+    .dr-btn-submit:active { opacity:.72; }
+
+    /* ── RIGHT: AI Bento column ── */
+    .dr-right {
+      width:210px; flex-shrink:0;
+      /* Gemini-style: slightly cooler, faint blue tint */
+      background:linear-gradient(180deg,#f0f4ff 0%,#edf2fd 100%);
+      border-left:1px solid rgba(120,160,220,.15);
+      display:flex; flex-direction:column; gap:12px;
+      padding:18px 16px 16px 14px;
+      overflow-y:auto;
+    }
+
+    .dr-ai-header { display:flex; align-items:center; gap:8px; }
+    .dr-ai-badge {
+      width:24px; height:24px; border-radius:8px; flex-shrink:0;
+      /* Aurora gradient badge */
+      background:linear-gradient(135deg,#2dccba,#6eb5ff,#a78bfa);
+      background-size:200% 200%;
+      animation:auroraShift 6s ease infinite;
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 2px 8px rgba(110,181,255,.3);
+    }
+    .dr-ai-badge img { width:13px; height:13px; filter:brightness(0) invert(1); }
+    .dr-ai-title { font-size:12px; font-weight:700; color:#111827; letter-spacing:-.01em; }
+    .dr-ai-sub   { font-size:10px; color:#9ca3af; margin-top:1px; }
+
+    .dr-gdiv { height:1px; background:rgba(120,160,220,.14); }
+
+    .dr-group { display:flex; flex-direction:column; gap:8px; }
+    .dr-glabel {
+      font-size:9px; font-weight:700; letter-spacing:.12em;
+      color:#a5b4fc; text-transform:uppercase;
+    }
+    .dr-tags { display:flex; flex-wrap:wrap; gap:6px; }
+
+    /* Smart tag — frosted pill style, no scale/bounce */
+    .dr-tag {
+      font-size:11px; padding:5px 10px; border-radius:20px; cursor:pointer;
+      border:1px solid transparent;
+      backdrop-filter:blur(4px);
+      transition:background .2s ease, color .2s ease,
+                 border-color .2s ease, box-shadow .25s ease,
+                 opacity .18s ease;
+      user-select:none;
+    }
+    .dr-tag:hover  { opacity:.78; }
+    .dr-tag:active { opacity:.55; }
+    .dr-tag.sel    { box-shadow:0 1px 8px rgba(45,204,186,.16); }
+
+    /* Tag themes — lighter, tech-tinted */
+    .t-n     { background:rgba(255,237,180,.65); border-color:rgba(251,191,36,.4); color:#92650a; }
+    .t-n.sel { background:rgba(251,191,36,.85);  border-color:#f59e0b; color:#7a4f00;
+               box-shadow:0 2px 10px rgba(245,158,11,.3); }
+
+    .t-a     { background:rgba(209,250,229,.65); border-color:rgba(52,211,153,.4); color:#065f46; }
+    .t-a.sel { background:rgba(52,211,153,.85);  border-color:#10b981; color:#013929;
+               box-shadow:0 2px 10px rgba(52,211,153,.3); }
+
+    .t-g     { background:rgba(221,214,254,.65); border-color:rgba(167,139,250,.4); color:#4c1d95; }
+    .t-g.sel { background:rgba(167,139,250,.85); border-color:#8b5cf6; color:#2e1065;
+               box-shadow:0 2px 10px rgba(139,92,246,.3); }
+
+    .t-s     { background:rgba(254,205,211,.65); border-color:rgba(251,113,133,.4); color:#9f1239; }
+    .t-s.sel { background:rgba(251,113,133,.85); border-color:#f43f5e; color:#4c0519;
+               box-shadow:0 2px 10px rgba(244,63,94,.3); }
+
+    /* Flash + Ripple — opacity-only, no geometry change */
+    @keyframes tagFlash {
+      0%,100% { opacity:1; }
+      35%     { opacity:.6; }
+    }
+    @keyframes tagRipple {
+      0%,100% { opacity:1; }
+      40%     { opacity:.55; }
+    }
+    .dr-tag.flash  { animation:tagFlash .5s ease-in-out; }
+    .dr-tag.ripple { animation:tagRipple .6s ease-in-out; }
+
+    /* Cowrite hint — subtle AI frosted card */
+    .dr-cowrite {
+      background:linear-gradient(135deg,
+        rgba(224,242,254,.7) 0%,
+        rgba(237,233,254,.7) 100%);
+      border:1px solid rgba(165,180,252,.25);
+      border-radius:12px; padding:11px 13px;
+      font-size:11px; color:#374151; line-height:1.75;
+    }
+    .dr-cowrite strong { color:#2dccba; font-weight:600; }
+
+    /* Chips */
+    .dr-chips { display:none; flex-wrap:wrap; gap:5px; }
+    .dr-chips.show { display:flex; }
+    .dr-chip {
+      font-size:10px;
+      background:linear-gradient(135deg,rgba(209,250,229,.8),rgba(224,242,254,.8));
+      color:#059669; padding:2px 9px; border-radius:10px;
+      border:1px solid rgba(52,211,153,.25);
+    }
+
+    /* ── Rest of review page ── */
+    .rating-section { display:flex; align-items:flex-start; gap:16px; margin-bottom:18px; }
+    .rating-left { flex-shrink:0; }
+    .rating-brand { font-size:12px; color:#aaa; font-weight:600; font-style:italic; }
+    .rating-big-score { font-size:42px; font-weight:900; color:#2dccba; line-height:1; }
+    .rating-count { font-size:12px; color:#aaa; margin-top:4px; }
+    .rating-right { flex:1; }
+    .rating-trend { text-align:right; font-size:12px; color:#aaa; margin-bottom:6px; cursor:pointer; }
+    .rating-bars { display:flex; flex-direction:column; gap:4px; }
+    .rating-bar-row { display:flex; align-items:center; gap:6px; }
+    .rating-stars-sm { font-size:10px; color:#ddd; white-space:nowrap; width:60px; }
+    .rating-bar { flex:1; height:8px; background:#f0f0f0; border-radius:4px; overflow:hidden; }
+    .rating-bar-fill { height:100%; background:#2dccba; border-radius:4px; }
+
+    .ai-review-summary { padding:14px 0; font-size:13px; color:#444; line-height:1.65; }
+    .ai-review-meta { display:flex; align-items:center; gap:12px; margin-top:10px; font-size:12px; color:#bbb; }
+    .ai-review-meta span { display:flex; align-items:center; gap:4px; cursor:pointer; }
+
+    .review-filters { display:flex; align-items:center; justify-content:space-between; padding:14px 0 10px; }
+    .review-title { font-size:16px; font-weight:700; }
+    .review-platform-select { font-size:12px; color:#999; cursor:pointer; }
+    .review-sort-btns { display:flex; }
+    .review-sort-btn { font-size:12px; color:#999; padding:4px 10px; border:1px solid #eee; cursor:pointer; background:#fff; }
+    .review-sort-btn:first-child { border-radius:6px 0 0 6px; }
+    .review-sort-btn:last-child { border-radius:0 6px 6px 0; }
+    .review-sort-btn.active { color:#1a1a1a; background:#f5f5f5; }
+
+    .review-tags { display:flex; gap:8px; flex-wrap:wrap; padding:6px 0 14px; }
+    .review-tag { font-size:12px; color:#888; background:#f5f5f5; padding:4px 10px; border-radius:12px; cursor:pointer; }
+    .review-tag.active { color:#fff; background:#2dccba; }
+
+    .review-item { padding:14px 0; }
+    .review-author-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+    .review-avatar { width:32px; height:32px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg,#ffd93d,#ff6b6b); display:flex; align-items:center; justify-content:center; font-size:14px; }
+    .review-author-name { font-size:13px; font-weight:600; color:#1a1a1a; }
+    .review-badge { width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; }
+    .review-play-status { font-size:12px; color:#aaa; margin-left:auto; }
+    .review-stars-row { display:flex; align-items:center; gap:4px; margin-bottom:6px; }
+    .review-stars { color:#f5a623; font-size:13px; }
+    .review-text { font-size:13px; color:#333; line-height:1.65; }
+    .review-actions { display:flex; align-items:center; gap:14px; margin-top:10px; font-size:12px; color:#bbb; }
+
+    /* ── Image Upload Area ── */
+    .dr-img-upload-area {
+      margin: 8px 0 4px;
+    }
+    .dr-img-upload-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 10px;
+      border: 1.5px dashed #d0d8f0; background: transparent;
+      font-size: 12px; color: #888; cursor: pointer;
+      transition: border-color 0.18s, color 0.18s, background 0.18s;
+    }
+    .dr-img-upload-btn:hover { border-color: #2dccba; color: #2dccba; background: #f0fafa; }
+    .dr-img-upload-btn svg { width:15px; height:15px; flex-shrink:0; }
+    .dr-img-preview-row {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 10px;
+    }
+    .dr-img-thumb {
+      position: relative; width: 72px; height: 72px;
+      border-radius: 10px; overflow: hidden;
+      border: 1.5px solid #e8edf8;
+      flex-shrink: 0;
+    }
+    .dr-img-thumb img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .dr-img-thumb-del {
+      position: absolute; top: 3px; right: 3px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: rgba(0,0,0,0.45); color: #fff;
+      border: none; cursor: pointer; font-size: 11px;
+      display: flex; align-items: center; justify-content: center;
+      line-height: 1; padding: 0;
+      transition: background 0.15s;
+    }
+    .dr-img-thumb-del:hover { background: rgba(220,50,50,0.75); }
+    .dr-img-count { font-size: 11px; color: #bbb; margin-top: 4px; }
+
+    .bottom-bar { position:sticky; bottom:0; background:#fff; padding:8px 0 6px; display:flex; align-items:center; gap:12px; z-index:10; }
+    .bottom-tab { display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; font-size:11px; color:#aaa; min-width:40px; }
+    .bottom-tab.active { color:#2dccba; }
+    .bottom-tab svg { width:20px; height:20px; }
+    .btn-download-full { flex:1; background:#2dccba; color:#fff; border:none; border-radius:24px; padding:12px 0; font-size:16px; font-weight:600; cursor:pointer; text-align:center; }
+    .btn-qr { width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#555; }
+    .bottom-sub { text-align:center; font-size:11px; color:#bbb; padding:4px 0; }
+  </style>
+  <style>
+    /* ══════════════════════════════════════════════
+       方案切换悬浮条
+    ══════════════════════════════════════════════ */
+    .scheme-switcher {
+      position: fixed; top: 68px; right: 18px; z-index: 900;
+      display: flex; align-items: center; gap: 0;
+      background: rgba(255,255,255,0.92);
+      border: 1.5px solid rgba(180,200,240,.3);
+      border-radius: 32px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.10), 0 1px 4px rgba(0,0,0,.06);
+      backdrop-filter: blur(12px);
+      padding: 3px;
+      transition: background .3s, border-color .3s, box-shadow .3s;
+    }
+    .scheme-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 16px; border-radius: 28px;
+      border: none; cursor: pointer; font-size: 12px; font-weight: 600;
+      letter-spacing: .01em; transition: all .25s cubic-bezier(.34,1.56,.64,1);
+      background: transparent; color: #9ca3af;
+      white-space: nowrap;
+    }
+    .scheme-btn .sb-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      transition: background .25s, box-shadow .25s;
+    }
+    .scheme-btn-1 .sb-dot { background: #2dccba; }
+    .scheme-btn-2 .sb-dot { background: #00c8ff; }
+    .scheme-btn.active {
+      color: #1a1a1a;
+      background: #fff;
+      box-shadow: 0 1px 6px rgba(0,0,0,.10);
+    }
+    .scheme-btn.active .sb-dot { box-shadow: 0 0 6px currentColor; }
+  </style>
+
+  <style>
+    /* ══════════════════════════════════════════════
+       方案2 · 引用式共识引擎
+    ══════════════════════════════════════════════ */
+    #consensus-view {
+      position: fixed; inset: 0; z-index: 800;
+      background: #0b0f18;
+      display: none;
+      flex-direction: column;
+    }
+    #consensus-view.active { display: flex; }
+
+    /* ─── 顶部栏 ─── */
+    .ce-topbar {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 20px 10px 18px;
+      background: rgba(255,255,255,.035);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      flex-shrink: 0;
+    }
+    .ce-logo {
+      font-size: 13px; font-weight: 700; color: #e2e8f0;
+      letter-spacing: .03em;
+    }
+    .ce-logo span { color: #00c8ff; }
+    .ce-topbar-sep { flex: 1; }
+    .ce-back-btn {
+      display: flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10);
+      border-radius: 20px; padding: 5px 13px;
+      font-size: 12px; color: #94a3b8; cursor: pointer;
+      transition: all .2s;
+    }
+    .ce-back-btn:hover { background: rgba(255,255,255,.10); color: #e2e8f0; }
+
+    /* ─── 主体双栏 ─── */
+    .ce-body {
+      display: flex; flex: 1; overflow: hidden;
+    }
+
+    /* ─── 左栏：游戏面板 ─── */
+    .ce-left {
+      width: 300px; flex-shrink: 0;
+      padding: 22px 18px;
+      border-right: 1px solid rgba(255,255,255,.07);
+      overflow-y: auto;
+      background: rgba(255,255,255,.015);
+    }
+    .ce-game-hero {
+      border-radius: 14px; overflow: hidden; margin-bottom: 16px;
+      background: linear-gradient(160deg,#1a2a3a 0%,#2d4a6b 50%,#0f1f2e 100%);
+      height: 130px; display: flex; align-items: flex-end;
+      padding: 14px;
+    }
+    .ce-game-hero-title {
+      font-size: 18px; font-weight: 800; color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,.6);
+    }
+    .ce-game-hero-sub { font-size: 11px; color: rgba(255,255,255,.6); margin-top: 2px; }
+    .ce-stat-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 9px; margin-bottom: 16px;
+    }
+    .ce-stat {
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .ce-stat-val {
+      font-size: 20px; font-weight: 800; color: #00c8ff;
+      line-height: 1;
+    }
+    .ce-stat-lbl { font-size: 10px; color: #64748b; margin-top: 3px; }
+    .ce-dist-title {
+      font-size: 11px; color: #64748b; margin-bottom: 8px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+    .ce-dist-row {
+      display: flex; align-items: center; gap: 7px; margin-bottom: 5px;
+    }
+    .ce-dist-lbl { font-size: 11px; color: #94a3b8; width: 42px; }
+    .ce-dist-bar-wrap {
+      flex: 1; height: 5px; border-radius: 3px;
+      background: rgba(255,255,255,.08);
+    }
+    .ce-dist-bar {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg,#00c8ff,#7c3aed);
+    }
+    .ce-dist-pct { font-size: 10px; color: #64748b; width: 28px; text-align: right; }
+
+    .ce-topics-title {
+      font-size: 11px; color: #64748b; margin: 14px 0 8px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+    .ce-topic-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(0,200,255,.08); border: 1px solid rgba(0,200,255,.2);
+      border-radius: 20px; padding: 4px 10px; font-size: 11px; color: #7dd3fc;
+      margin: 0 4px 6px 0; cursor: pointer; transition: all .2s;
+    }
+    .ce-topic-chip:hover {
+      background: rgba(0,200,255,.16); color: #e0f2fe;
+    }
+    .ce-topic-chip.hot { border-color: rgba(251,146,60,.4); background: rgba(251,146,60,.08); color: #fb923c; }
+
+    /* ─── 右栏：AI 对话 ─── */
+    .ce-right {
+      flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    }
+
+    /* 会话流 */
+    .ce-chat {
+      flex: 1; overflow-y: auto; padding: 24px 28px 16px;
+      scroll-behavior: smooth;
+    }
+    .ce-chat::-webkit-scrollbar { width: 5px; }
+    .ce-chat::-webkit-scrollbar-track { background: transparent; }
+    .ce-chat::-webkit-scrollbar-thumb { background: rgba(255,255,255,.10); border-radius: 3px; }
+
+    /* 消息：用户问题 */
+    .ce-msg-user {
+      display: flex; justify-content: flex-end; margin-bottom: 20px;
+    }
+    .ce-msg-user-bubble {
+      background: linear-gradient(135deg,#1d4ed8,#7c3aed);
+      color: #fff; border-radius: 18px 18px 4px 18px;
+      padding: 10px 16px; font-size: 14px; max-width: 70%;
+      box-shadow: 0 4px 14px rgba(124,58,237,.35);
+    }
+
+    /* 消息：AI 回答 */
+    .ce-msg-ai { margin-bottom: 28px; }
+    .ce-msg-ai-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .ce-ai-avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg,#00c8ff,#7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .ce-ai-name { font-size: 12px; font-weight: 600; color: #7dd3fc; }
+    .ce-ai-meta { font-size: 11px; color: #475569; margin-left: 4px; }
+
+    .ce-ai-answer {
+      font-size: 14px; line-height: 1.75; color: #cbd5e1;
+      padding-left: 34px;
+    }
+    .ce-cite {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: 4px;
+      background: rgba(0,200,255,.15); border: 1px solid rgba(0,200,255,.3);
+      font-size: 9px; font-weight: 700; color: #7dd3fc;
+      cursor: pointer; margin: 0 1px; vertical-align: middle;
+      transition: all .15s;
+    }
+    .ce-cite:hover { background: rgba(0,200,255,.3); color: #e0f2fe; }
+
+    /* 来源引用卡片区 */
+    .ce-sources {
+      padding-left: 34px; margin-top: 14px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .ce-source-card {
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
+      border-radius: 10px; padding: 10px 13px;
+      border-left: 3px solid rgba(0,200,255,.35);
+      transition: all .2s; cursor: default;
+    }
+    .ce-source-card:hover {
+      background: rgba(255,255,255,.07); border-left-color: #00c8ff;
+    }
+    .ce-source-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 5px;
+    }
+    .ce-source-num {
+      width: 16px; height: 16px; border-radius: 4px;
+      background: rgba(0,200,255,.2); font-size: 9px; font-weight: 700;
+      color: #7dd3fc; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .ce-source-user { font-size: 11px; font-weight: 600; color: #94a3b8; }
+    .ce-source-stars { font-size: 10px; color: #f59e0b; margin-left: auto; }
+    .ce-source-quote {
+      font-size: 12px; line-height: 1.6; color: #64748b;
+      font-style: italic;
+    }
+    .ce-source-quote em {
+      font-style: normal; color: #a5f3fc;
+      background: rgba(0,200,255,.10); border-radius: 3px;
+      padding: 0 3px;
+    }
+
+    /* 评分一致性条 */
+    .ce-consensus-bar {
+      padding-left: 34px; margin-top: 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .ce-consensus-label { font-size: 11px; color: #64748b; white-space: nowrap; }
+    .ce-consensus-track {
+      flex: 1; height: 6px; border-radius: 3px;
+      background: rgba(255,255,255,.08);
+    }
+    .ce-consensus-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg,#ef4444 0%,#f59e0b 50%,#22c55e 100%);
+      transition: width .6s cubic-bezier(.34,1.2,.64,1);
+    }
+    .ce-consensus-pct { font-size: 11px; color: #22c55e; font-weight: 600; }
+
+    /* ─── 输入区 ─── */
+    .ce-input-area {
+      padding: 14px 22px 18px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      background: rgba(0,0,0,.25);
+    }
+    .ce-quick-chips {
+      display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px;
+    }
+    .ce-quick-chip {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.10);
+      border-radius: 20px; padding: 5px 12px; font-size: 11px;
+      color: #94a3b8; cursor: pointer; transition: all .2s; white-space: nowrap;
+    }
+    .ce-quick-chip:hover {
+      background: rgba(0,200,255,.12); border-color: rgba(0,200,255,.3); color: #7dd3fc;
+    }
+    .ce-input-row {
+      display: flex; gap: 8px; align-items: center;
+    }
+    .ce-input {
+      flex: 1; background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 24px; padding: 10px 18px;
+      font-size: 13px; color: #e2e8f0;
+      outline: none; transition: all .2s;
+    }
+    .ce-input::placeholder { color: #475569; }
+    .ce-input:focus {
+      border-color: rgba(0,200,255,.4);
+      background: rgba(255,255,255,.08);
+      box-shadow: 0 0 0 3px rgba(0,200,255,.08);
+    }
+    .ce-send-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg,#1d4ed8,#7c3aed);
+      border: none; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; transition: all .2s; flex-shrink: 0;
+    }
+    .ce-send-btn:hover { transform: scale(1.08); box-shadow: 0 4px 12px rgba(124,58,237,.4); }
+    .ce-send-btn svg { width: 16px; height: 16px; }
+
+    /* ─── 打字光标动画 ─── */
+    @keyframes ceBlink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .ce-cursor {
+      display: inline-block; width: 2px; height: 14px;
+      background: #00c8ff; margin-left: 2px; vertical-align: middle;
+      animation: ceBlink 1s step-end infinite;
+    }
+
+    /* ─── 加载态 ─── */
+    .ce-thinking {
+      display: flex; align-items: center; gap: 6px;
+      padding-left: 34px; margin-bottom: 16px; color: #475569;
+      font-size: 12px;
+    }
+    .ce-thinking-dots { display: flex; gap: 4px; }
+    .ce-thinking-dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: #334155; animation: cePulse 1.2s ease-in-out infinite;
+    }
+    .ce-thinking-dot:nth-child(2) { animation-delay: .2s; }
+    .ce-thinking-dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes cePulse { 0%,100%{opacity:.3;transform:scale(.8)} 50%{opacity:1;transform:scale(1.1)} }
+  </style>
+</head>
+<body>
+
+<!-- ═══════ DRAWER + BACKDROP ═══════ -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<div class="drawer" id="drawer">
+  <!-- Top bar -->
+  <div class="dr-topbar">
+    <div class="dr-game-icon" style="background:linear-gradient(135deg,#1a2a3a,#2d4a6b);">🎯</div>
+    <div>
+      <div class="dr-game-name">三角洲行动</div>
+      <div class="dr-game-sub">写下你的真实体验，帮助更多玩家</div>
+    </div>
+    <button class="dr-close" id="drClose">✕</button>
+  </div>
+
+  <!-- Body: left write + right AI -->
+  <div class="dr-body">
+
+    <!-- LEFT -->
+    <div class="dr-left">
+
+      <!-- Stars -->
+      <div class="dr-stars-row">
+        <span class="dr-stars-label">打分</span>
+        <div class="dr-stars" id="drStars">
+          <span class="dr-star" data-v="1">★</span>
+          <span class="dr-star" data-v="2">★</span>
+          <span class="dr-star" data-v="3">★</span>
+          <span class="dr-star" data-v="4">★</span>
+          <span class="dr-star" data-v="5">★</span>
+        </div>
+        <span class="dr-star-hint" id="drStarHint"></span>
+      </div>
+
+      <!-- Textarea -->
+      <div class="dr-ta-wrap">
+        <div class="dr-bubble" id="drBubble">
+          <span id="drBubbleText"></span>
+          <button class="dr-bubble-accept" id="drBubbleAccept">加入评价 ✦</button>
+        </div>
+        <textarea class="dr-textarea" id="drText"
+          placeholder="分享你的游戏感受…&#10;&#10;↗ 点击右侧 AI 灵感标签，快速开启写作"></textarea>
+      </div>
+      <div class="dr-char"><span id="drCharCount">0</span> / 500</div>
+
+      <!-- Image upload -->
+      <div class="dr-img-upload-area">
+        <button class="dr-img-upload-btn" id="drImgUploadBtn" type="button">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          添加图片
+        </button>
+        <input type="file" id="drImgInput" accept="image/*" multiple style="display:none">
+        <div class="dr-img-preview-row" id="drImgPreviewRow"></div>
+        <div class="dr-img-count" id="drImgCount"></div>
+      </div>
+
+      <!-- Ambient line -->
+      <div class="dr-pulse-line" id="drPulseLine">
+        <div class="dr-pulse-fill" id="drPulseFill"></div>
+      </div>
+      <div class="dr-pulse-text" id="drPulseText">开始写评价，AI 将实时帮你提升内容质量～</div>
+
+      <!-- Submit -->
+      <div class="dr-submit-row">
+        <button class="dr-btn-cancel" id="drCancelBtn">取消</button>
+        <button class="dr-btn-submit" id="drSubmitBtn">发布评价</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: AI Bento -->
+    <div class="dr-right">
+      <div class="dr-ai-header">
+        <div class="dr-ai-badge"><img src="ai-icon.svg" alt="AI"></div>
+        <div>
+          <div class="dr-ai-title">AI 灵感卡片</div>
+          <div class="dr-ai-sub">点击 → 自动补全引导句</div>
+        </div>
+      </div>
+
+      <div class="dr-gdiv"></div>
+
+      <div class="dr-group">
+        <div class="dr-glabel">硬核体验</div>
+        <div class="dr-tags">
+          <span class="dr-tag t-n" data-text="硬核军事还原">硬核军事还原</span>
+          <span class="dr-tag t-n" data-text="沉浸战场体验">沉浸战场体验</span>
+        </div>
+      </div>
+
+      <div class="dr-gdiv"></div>
+
+      <div class="dr-group">
+        <div class="dr-glabel">战术玩法</div>
+        <div class="dr-tags">
+          <span class="dr-tag t-a" data-text="多兵种协同">多兵种协同</span>
+          <span class="dr-tag t-a" data-text="大地图自由度">大地图自由度</span>
+        </div>
+      </div>
+
+      <div class="dr-gdiv"></div>
+
+      <div class="dr-group">
+        <div class="dr-glabel">画面与音效</div>
+        <div class="dr-tags">
+          <span class="dr-tag t-g" data-text="写实画面风格">写实画面风格</span>
+          <span class="dr-tag t-g" data-text="战场音效震撼">战场音效震撼</span>
+        </div>
+      </div>
+
+      <div class="dr-gdiv"></div>
+
+      <div class="dr-group">
+        <div class="dr-glabel">PVP对抗</div>
+        <div class="dr-tags">
+          <span class="dr-tag t-s" data-text="战术深度极高">战术深度极高</span>
+          <span class="dr-tag t-s" data-text="PVP竞技博弈">PVP竞技博弈</span>
+        </div>
+      </div>
+
+      <div class="dr-gdiv"></div>
+
+      <div class="dr-cowrite" id="drCowrite">
+        点击标签，AI 将插入<strong>引导句式</strong>，帮你快速表达游戏感受 ✦
+      </div>
+
+      <div class="dr-chips" id="drChips"></div>
+    </div>
+
+  </div>
+</div>
+<!-- /DRAWER -->
+
+<!-- ═══════ 方案切换悬浮条 ═══════ -->
+<div class="scheme-switcher" id="schemeSwitcher">
+  <button class="scheme-btn scheme-btn-1 active" id="schemeBtnA" onclick="switchScheme(1)">
+    <span class="sb-dot"></span>方案一
+  </button>
+  <button class="scheme-btn scheme-btn-2" id="schemeBtnB" onclick="switchScheme(2)">
+    <span class="sb-dot"></span>方案二
+  </button>
+</div>
+
+<!-- ═══════ 方案2 · 引用式共识引擎 ═══════ -->
+<div id="consensus-view">
+
+  <!-- 顶部栏 -->
+  <div class="ce-topbar">
+    <div class="ce-logo">TapTap <span>AI</span> · 共识引擎</div>
+    <span style="font-size:11px;color:#334155;">基于 12.4万条玩家评价实时分析</span>
+    <div class="ce-topbar-sep"></div>
+    <button class="ce-back-btn" onclick="switchScheme(1)">
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+      返回方案一
+    </button>
+  </div>
+
+  <!-- 主体双栏 -->
+  <div class="ce-body">
+
+    <!-- 左栏：游戏信息面板 -->
+    <div class="ce-left">
+      <div class="ce-game-hero">
+        <div>
+          <div class="ce-game-hero-title">三角洲行动</div>
+          <div class="ce-game-hero-sub">军事战术 · FPS · 多人</div>
+        </div>
+      </div>
+
+      <div class="ce-stat-grid">
+        <div class="ce-stat">
+          <div class="ce-stat-val">8.9</div>
+          <div class="ce-stat-lbl">综合评分</div>
+        </div>
+        <div class="ce-stat">
+          <div class="ce-stat-val">87%</div>
+          <div class="ce-stat-lbl">好评率</div>
+        </div>
+        <div class="ce-stat">
+          <div class="ce-stat-val">12.4万</div>
+          <div class="ce-stat-lbl">评价总数</div>
+        </div>
+        <div class="ce-stat">
+          <div class="ce-stat-val">94%</div>
+          <div class="ce-stat-lbl">共识置信度</div>
+        </div>
+      </div>
+
+      <div class="ce-dist-title">评分分布</div>
+      <div class="ce-dist-row">
+        <span class="ce-dist-lbl">5星</span>
+        <div class="ce-dist-bar-wrap"><div class="ce-dist-bar" style="width:68%"></div></div>
+        <span class="ce-dist-pct">68%</span>
+      </div>
+      <div class="ce-dist-row">
+        <span class="ce-dist-lbl">4星</span>
+        <div class="ce-dist-bar-wrap"><div class="ce-dist-bar" style="width:19%"></div></div>
+        <span class="ce-dist-pct">19%</span>
+      </div>
+      <div class="ce-dist-row">
+        <span class="ce-dist-lbl">3星</span>
+        <div class="ce-dist-bar-wrap"><div class="ce-dist-bar" style="width:7%"></div></div>
+        <span class="ce-dist-pct">7%</span>
+      </div>
+      <div class="ce-dist-row">
+        <span class="ce-dist-lbl">2星</span>
+        <div class="ce-dist-bar-wrap"><div class="ce-dist-bar" style="width:3%"></div></div>
+        <span class="ce-dist-pct">3%</span>
+      </div>
+      <div class="ce-dist-row">
+        <span class="ce-dist-lbl">1星</span>
+        <div class="ce-dist-bar-wrap"><div class="ce-dist-bar" style="width:3%"></div></div>
+        <span class="ce-dist-pct">3%</span>
+      </div>
+
+      <div class="ce-topics-title">热门话题</div>
+      <div id="ceTopics">
+        <span class="ce-topic-chip hot" data-q="画面画质怎么样？">🔥 画质体验</span>
+        <span class="ce-topic-chip hot" data-q="上手难度高吗？">🔥 上手难度</span>
+        <span class="ce-topic-chip" data-q="PVP平衡性如何？">⚔️ PVP平衡</span>
+        <span class="ce-topic-chip" data-q="有没有付费内容影响游戏体验？">💰 付费体验</span>
+        <span class="ce-topic-chip" data-q="游戏优化和稳定性怎样？">🛠 游戏优化</span>
+        <span class="ce-topic-chip" data-q="多人组队体验如何？">👥 组队体验</span>
+        <span class="ce-topic-chip" data-q="剧情和世界观设定如何？">📖 剧情世界观</span>
+      </div>
+    </div>
+
+    <!-- 右栏：AI 对话流 -->
+    <div class="ce-right">
+      <div class="ce-chat" id="ceChat">
+        <!-- 欢迎消息 -->
+        <div class="ce-msg-ai" id="ceWelcome">
+          <div class="ce-msg-ai-header">
+            <div class="ce-ai-avatar">AI</div>
+            <span class="ce-ai-name">共识引擎</span>
+            <span class="ce-ai-meta">· 综合 12.4万条评价</span>
+          </div>
+          <div class="ce-ai-answer">
+            你好！我已经分析了《三角洲行动》的全部玩家评价。<br><br>
+            你可以直接向我提问，比如「画质怎么样」「值不值得玩」「有没有氪金影响」——我会从真实玩家评价中提取关键观点，并标注来源。<br><br>
+            也可以点击左侧<strong style="color:#7dd3fc">热门话题</strong>快速开始。
+          </div>
+        </div>
+      </div>
+
+      <!-- 输入区 -->
+      <div class="ce-input-area">
+        <div class="ce-quick-chips" id="ceQuickChips">
+          <span class="ce-quick-chip" data-q="这款游戏值得玩吗？">✦ 值得玩吗？</span>
+          <span class="ce-quick-chip" data-q="游戏最大的优点是什么？">✦ 最大优点</span>
+          <span class="ce-quick-chip" data-q="有哪些主要缺点？">✦ 主要缺点</span>
+          <span class="ce-quick-chip" data-q="新手入门有什么建议？">✦ 新手建议</span>
+        </div>
+        <div class="ce-input-row">
+          <input class="ce-input" id="ceInput" placeholder="直接问我关于这款游戏的任何问题…" />
+          <button class="ce-send-btn" id="ceSendBtn">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- /共识引擎 -->
+
+<div class="header-outer">
+<header class="header">
+  <a class="logo" href="index.html">
+    <img src="taptap_logo.svg" alt="TapTap" width="400" />
+  </a>
+  <div class="search-center">
+    <div class="search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#bbb" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="三角洲行动 武器属性对比" />
+      <div class="ai-badge"><img src="ai-icon.svg" alt="Ai" /></div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-app">下载手机 APP</button>
+    <button class="btn-pc">下载 PC 版</button>
+    <div class="header-icon-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M5.25 9a6.75 6.75 0 0 1 13.5 0v.75c0 2.123.8 4.057 2.118 5.52a.75.75 0 0 1-.297 1.206c-1.544.57-3.16.99-4.831 1.243a3.75 3.75 0 1 1-7.48 0 24.585 24.585 0 0 1-4.831-1.244.75.75 0 0 1-.298-1.205A8.217 8.217 0 0 0 5.25 9.75V9zm4.502 8.9a2.25 2.25 0 1 0 4.496 0 25.057 25.057 0 0 1-4.496 0z" clip-rule="evenodd"/></svg></div>
+    <div class="avatar-btn"></div>
+  </div>
+</header>
+</div>
+
+<div class="page-outer">
+<div class="page-layout">
+  <nav class="left-sidebar" id="leftSidebar"></nav>
+
+  <main class="main-content">
+    <div class="sub-nav">
+      <a href="index.html" class="sub-nav-back">‹</a>
+      <a href="detail.html" class="sub-nav-tab"><span class="sub-nav-tab-text">详情</span></a>
+      <a href="review.html" class="sub-nav-tab active"><span class="sub-nav-tab-text">评价</span><sup>4208</sup></a>
+      <a href="strategy.html" class="sub-nav-tab"><span class="sub-nav-tab-text">攻略</span></a>
+      <a href="forum.html" class="sub-nav-tab"><span class="sub-nav-tab-text">论坛</span></a>
+      <span class="sub-nav-more">⋮</span>
+    </div>
+
+    <div class="game-page-header">
+      <div class="game-page-icon" style="background:linear-gradient(135deg,#1a2a3a,#2d4a6b);">🎯</div>
+      <div class="game-page-name">三角洲行动</div>
+    </div>
+
+    <!-- CTA -->
+    <div class="review-cta" id="reviewCta">
+      <div class="review-cta-text">
+        <div class="review-cta-title">Hi, Tapper</div>
+        <div class="review-cta-sub">为游戏体验打分吧~</div>
+      </div>
+      <button class="btn-write-review" id="btnWriteReview">✏️ 写评价</button>
+    </div>
+
+    <!-- Rating -->
+    <div class="rating-section">
+      <div class="rating-left">
+        <div class="rating-brand">TapTap</div>
+        <div class="rating-big-score">7.0</div>
+        <div class="rating-count">19936个评价</div>
+      </div>
+      <div class="rating-right">
+        <div class="rating-trend">近期趋势 ›</div>
+        <div class="rating-bars">
+          <div class="rating-bar-row"><div class="rating-stars-sm">★★★★★</div><div class="rating-bar"><div class="rating-bar-fill" style="width:35%;"></div></div></div>
+          <div class="rating-bar-row"><div class="rating-stars-sm">★★★★☆</div><div class="rating-bar"><div class="rating-bar-fill" style="width:20%;"></div></div></div>
+          <div class="rating-bar-row"><div class="rating-stars-sm">★★★☆☆</div><div class="rating-bar"><div class="rating-bar-fill" style="width:18%;"></div></div></div>
+          <div class="rating-bar-row"><div class="rating-stars-sm">★★☆☆☆</div><div class="rating-bar"><div class="rating-bar-fill" style="width:12%;"></div></div></div>
+          <div class="rating-bar-row"><div class="rating-stars-sm">★☆☆☆☆</div><div class="rating-bar"><div class="rating-bar-fill" style="width:15%;"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Summary -->
+    <div class="ai-review-summary">
+      <span style="font-size:14px;margin-right:4px;">🤖</span>
+      <strong>总结</strong> — 玩家高度认可"硬核战场"体验，不少"军事游戏老兵"因"真实战术还原"持续期待，但对"排队匹配时间"表达了普遍不满。
+    </div>
+    <div class="ai-review-meta">
+      <span>由 AI 总结近期真实评价生成 ⓘ</span>
+      <span>👍 有帮助</span>
+      <span>👎</span>
+    </div>
+
+    <!-- Filters -->
+    <div class="review-filters">
+      <span class="review-title">全部评价</span>
+      <span class="review-platform-select">全部平台 ▾</span>
+      <div class="review-sort-btns">
+        <button class="review-sort-btn active">综合</button>
+        <button class="review-sort-btn">最新</button>
+      </div>
+    </div>
+
+    <div class="review-tags">
+      <span class="review-tag">嘴替发言 1</span>
+      <span class="review-tag">带图 701</span>
+      <span class="review-tag">长评 392</span>
+      <span class="review-tag">游戏时长 1h+</span>
+      <span class="review-tag">好评</span>
+      <span class="review-tag">中评</span>
+      <span class="review-tag">差评</span>
+      <span class="review-tag active">有趣好玩 674</span>
+      <span class="review-tag">画面优秀 253</span>
+      <span class="review-tag">物超所值 203</span>
+      <span class="review-tag">音效动听 83</span>
+    </div>
+
+    <!-- Review -->
+    <div class="review-item">
+      <div class="review-author-row">
+        <div class="review-avatar">🎮</div>
+        <span class="review-author-name">瓦达西是oc人</span>
+        <div style="display:flex;gap:4px;">
+          <span class="review-badge" style="background:#ffd93d;">🏠</span>
+        </div>
+        <span class="review-play-status">玩过</span>
+      </div>
+      <div class="review-stars-row"><span class="review-stars">★★★★★</span></div>
+      <div class="review-text">
+        说句实话，三角洲行动的战场设计和射击手感真的是国产军事游戏里最强的，我是一个军事游戏爱好者，从小就喜欢战争题材，三角洲行动并不是某一类人的专属，任何玩家都可以享受这款游戏，只是受众问题，希望大家创造一个良好的游戏环境，最后谢谢大家的观看，祝三角洲行动越来越🔥
+      </div>
+      <div class="review-actions">
+        <span>❤️ 4.1k</span>
+        <span>💬 256</span>
+        <span>⋮</span>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="bottom-bar">
+      <div class="bottom-tab"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path fill-rule="evenodd" d="M4.804 21.644A6.707 6.707 0 0 0 6 21.75a6.721 6.721 0 0 0 3.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 0 1-.814 1.686.75.75 0 0 0 .44 1.223z" clip-rule="evenodd"/></svg>论坛</div>
+      <div class="bottom-tab active"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M6 3a3 3 0 0 0-3 3v2.25a3 3 0 0 0 3 3h2.25a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3H6zm9.75 0a3 3 0 0 0-3 3v2.25a3 3 0 0 0 3 3H18a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3h-2.25zM6 12.75a3 3 0 0 0-3 3V18a3 3 0 0 0 3 3h2.25a3 3 0 0 0 3-3v-2.25a3 3 0 0 0-3-3H6zm9.75 0a3 3 0 0 0-3 3V18a3 3 0 0 0 3 3H18a3 3 0 0 0 3-3v-2.25a3 3 0 0 0-3-3h-2.25z"/></svg>活动</div>
+      <button class="btn-download-full">免费下载</button>
+      <div class="btn-qr"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11V3h8v8H3zm2-2h4V5H5v4zM3 21v-8h8v8H3zm2-2h4v-4H5v4zm10-8V3h8v8h-8zm2-2h4V5h-4v4zm4 12h2v2h-2zm-6-6h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm-2-2h2v2h-2zm2-2h2v2h-2z"/></svg></div>
+    </div>
+    <div class="bottom-sub">下载 TapTap PC 端免费下载</div>
+  </main>
+
+  <aside class="right-sidebar" id="rightSidebar"></aside>
+</div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// ════════════════════════════════════════════════════════════
+//  AI 评价辅佐系统 — 右侧抽屉版
+// ════════════════════════════════════════════════════════════
+
+const STAR_HINTS = ['不忍卒读','有待改进','还算不错','值得一玩','强烈推荐'];
+
+const COWRITE = {
+  '硬核军事还原':   '作为一个军事游戏爱好者，三角洲行动的真实还原感让我（ ），最触动我的瞬间是...',
+  '沉浸战场体验':   '在战场上的沉浸感（ ），如今在《三角洲行动》里终于（ ），那种感觉...',
+  '多兵种协同':     '在大地图里多兵种协同作战的感觉（ ），尤其当我遇到（ ）战术的时候，让我觉得...',
+  '大地图自由度':   '游戏的大地图自由度（ ），当我第一次进入（ ）战区，感受到...',
+  '写实画面风格':   '游戏整体的写实美术风格（ ），弹痕、烟雾和建筑的渲染质感让我觉得...',
+  '战场音效震撼':   '战场里每一处音效细节（ ），尤其是（ ）场景的枪声，给我的感受是...',
+  '战术深度极高':   '战术体系（ ），让 PVP/PVE 对战变得（ ），策略深度体现在...',
+  'PVP竞技博弈':    '在竞技对战里，我最享受的是（ ），对手用（ ）战术时我会用（ ）来反制，因为...',
+};
+
+const SEMANTIC = [
+  { kw:/画面|渲染|美术|视觉|风格/,   tip:'要不要评价一下战场弹痕和烟雾的渲染质感？',         ins:'战场弹痕和烟雾的渲染质感' },
+  { kw:/武器|枪械|装备|配件/,        tip:'哪把武器手感最好？有让你眼前一亮的瞬间吗？',       ins:'手感最棒的武器体验' },
+  { kw:/战术|协同|配合|兵种/,        tip:'聊聊那次让你印象深刻的团队协作？会更有感染力！',   ins:'印象深刻的团队协作' },
+  { kw:/战斗|对战|PVP|战术|克制/,    tip:'讲一场印象深刻的战场对决，让评价更有说服力！',     ins:'那场印象深刻的战场对决' },
+  { kw:/好玩|有趣|不错|挺好/,        tip:'聊聊那场让你最兴奋的战斗吧，更有说服力！',         ins:'最让我兴奋的战斗瞬间' },
+];
+
+const FLASH_MAP = [
+  { kw:/画面|渲染|美术|视觉/,        tags:['写实画面风格','战场音效震撼'],       type:'flash'  },
+  { kw:/武器|枪械|装备/,             tags:['多兵种协同','大地图自由度'],         type:'ripple' },
+  { kw:/战术|克制|策略|PVP|战斗/,    tags:['战术深度极高','PVP竞技博弈'],        type:'flash'  },
+  { kw:/军事|战场|沉浸|老兵/,        tags:['硬核军事还原','沉浸战场体验'],       type:'flash'  },
+  { kw:/开放|地图|自由|大地图/,      tags:['大地图自由度','写实画面风格'],       type:'flash'  },
+];
+
+let selTags  = new Set();
+let starVal  = 0;
+let bubTmr   = null;
+let flashTmr = null;
+
+const drawer   = document.getElementById('drawer');
+const backdrop = document.getElementById('drawerBackdrop');
+const drText   = document.getElementById('drText');
+
+function openDrawer() {
+  backdrop.classList.add('open');
+  drawer.classList.add('open');
+  setTimeout(() => drText.focus(), 300);
+}
+function closeDrawer() {
+  drawer.classList.remove('open');
+  backdrop.classList.remove('open');
+  // Reset state
+  selTags.clear(); starVal = 0;
+  drText.value = '';
+  document.querySelectorAll('.dr-tag.sel').forEach(t => t.classList.remove('sel'));
+  renderChips(); updateChar(); updatePulse();
+  document.getElementById('drStarHint').textContent = '';
+  document.querySelectorAll('.dr-star').forEach(s => s.classList.remove('on'));
+  document.getElementById('drCowrite').innerHTML =
+    '点击标签，AI 将插入<strong>引导句式</strong>，帮你快速表达游戏感受 ✦';
+  // Reset images
+  uploadedFiles = [];
+  renderImgPreviews();
+}
+
+document.getElementById('btnWriteReview').addEventListener('click', e => { e.stopPropagation(); openDrawer(); });
+document.getElementById('reviewCta').addEventListener('click', openDrawer);
+document.getElementById('drClose').addEventListener('click', closeDrawer);
+document.getElementById('drCancelBtn').addEventListener('click', closeDrawer);
+backdrop.addEventListener('click', closeDrawer);
+
+// Escape key
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+// ── Stars ──────────────────────────────────────────────────
+const starsEl = document.getElementById('drStars');
+starsEl.addEventListener('click', e => {
+  if (!e.target.classList.contains('dr-star')) return;
+  starVal = +e.target.dataset.v; renderStars(starVal);
+});
+starsEl.addEventListener('mouseover', e => {
+  if (!e.target.classList.contains('dr-star')) return;
+  renderStars(+e.target.dataset.v);
+});
+starsEl.addEventListener('mouseleave', () => renderStars(starVal));
+function renderStars(v) {
+  document.querySelectorAll('.dr-star').forEach(s => s.classList.toggle('on', +s.dataset.v <= v));
+  document.getElementById('drStarHint').textContent = v > 0 ? STAR_HINTS[v-1] : '';
+}
+
+// ── Smart Tags → Auto-complete ─────────────────────────────
+document.querySelectorAll('.dr-tag').forEach(tag => {
+  tag.addEventListener('click', function() {
+    const txt = this.dataset.text;
+    this.classList.toggle('sel');
+    if (this.classList.contains('sel')) {
+      selTags.add(txt);
+      const tmpl = COWRITE[txt];
+      if (tmpl) {
+        const cur = drText.value;
+        drText.value = cur + (cur && !cur.endsWith('\n') ? '\n' : '') + tmpl;
+        updateChar(); updatePulse();
+        document.getElementById('drCowrite').innerHTML =
+          `✦ 已插入 <strong>${txt}</strong> 的引导句，填入括号即可完成！`;
+      }
+    } else {
+      selTags.delete(txt);
+      if (selTags.size === 0) {
+        document.getElementById('drCowrite').innerHTML =
+          '点击标签，AI 将插入<strong>引导句式</strong>，帮你快速表达游戏感受 ✦';
+      }
+    }
+    renderChips();
+    // gentle fade instead of spring bounce
+    this.style.opacity = '0.6';
+    setTimeout(() => { this.style.opacity = ''; }, 200);
+  });
+});
+
+function renderChips() {
+  const el = document.getElementById('drChips');
+  if (selTags.size === 0) { el.classList.remove('show'); return; }
+  el.classList.add('show');
+  el.innerHTML = [...selTags].map(t => `<span class="dr-chip">${t}</span>`).join('');
+}
+
+// ── Textarea ───────────────────────────────────────────────
+drText.addEventListener('input', () => {
+  updateChar(); updatePulse(); triggerBubble(); triggerFlash();
+});
+
+function updateChar() {
+  document.getElementById('drCharCount').textContent = drText.value.length;
+}
+
+function updatePulse() {
+  const text = drText.value.trim(), len = text.length;
+  const line = document.getElementById('drPulseLine');
+  const fill = document.getElementById('drPulseFill');
+  const ptxt = document.getElementById('drPulseText');
+  let w = 4, good = false, msg = '';
+
+  if (len === 0) {
+    w = 4; msg = '开始写评价，AI 将实时帮你提升内容质量～';
+  } else if (len <= 10 && /好玩|有趣|不错|好|差/.test(text)) {
+    w = 18; msg = '你已经玩了很久了，聊聊那场印象深刻的精灵战斗吧，会让评价更有说服力！';
+  } else if (len < 30) {
+    w = Math.min(38, len * 1.2); msg = '再多说一点吧～聊聊你最难忘的一个游戏瞬间？';
+  } else if (len < 80) {
+    w = Math.min(65, 38 + len * 0.35); msg = '内容正在丰富！加入具体的精灵名字或场景，会更有说服力哦～';
+  } else {
+    w = 100; good = true; msg = '✦ 这条评价很有参考价值，相信会帮助很多玩家！';
+  }
+  fill.style.width = w + '%';
+  line.classList.toggle('full', good);
+  ptxt.textContent = msg;
+  ptxt.classList.toggle('good', good);
+}
+
+function triggerBubble() {
+  clearTimeout(bubTmr);
+  const text = drText.value, bubble = document.getElementById('drBubble');
+  let matched = null;
+  for (const r of SEMANTIC) { if (r.kw.test(text)) { matched = r; break; } }
+  if (!matched) { bubble.classList.remove('show'); return; }
+  bubTmr = setTimeout(() => {
+    document.getElementById('drBubbleText').textContent = matched.tip;
+    bubble.classList.add('show');
+    document.getElementById('drBubbleAccept').onclick = () => {
+      drText.value += (drText.value.endsWith(' ') ? '' : ' ') + matched.ins;
+      bubble.classList.remove('show'); updateChar(); updatePulse();
+    };
+    setTimeout(() => bubble.classList.remove('show'), 5000);
+  }, 800);
+}
+
+function triggerFlash() {
+  clearTimeout(flashTmr);
+  flashTmr = setTimeout(() => {
+    const text = drText.value;
+    const toAnimate = new Map();
+    for (const r of FLASH_MAP) {
+      if (r.kw.test(text)) r.tags.forEach(t => {
+        if (!toAnimate.has(t) || r.type === 'ripple') toAnimate.set(t, r.type);
+      });
+    }
+    document.querySelectorAll('.dr-tag').forEach(tag => {
+      const ac = toAnimate.get(tag.dataset.text);
+      if (ac && !tag.classList.contains('sel')) {
+        tag.classList.remove('flash','ripple');
+        void tag.offsetWidth;
+        tag.classList.add(ac);
+        tag.addEventListener('animationend', () => tag.classList.remove('flash','ripple'), { once:true });
+      }
+    });
+  }, 400);
+}
+
+// ── Submit ─────────────────────────────────────────────────
+document.getElementById('drSubmitBtn').addEventListener('click', () => {
+  if (starVal === 0)                    { alert('请先打分～'); return; }
+  if (drText.value.trim().length < 5)  { alert('评价太短了，多说几句吧～'); return; }
+  closeDrawer();
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 22px;border-radius:12px;font-size:13px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.18);transition:opacity .4s;';
+  toast.textContent = '✓ 评价已发布，感谢你的分享！';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.style.opacity = '0', 2200);
+  setTimeout(() => toast.remove(), 2700);
+});
+
+// ── Image Upload ────────────────────────────────────────────
+let uploadedFiles = [];
+const MAX_IMGS = 9;
+
+const drImgUploadBtn  = document.getElementById('drImgUploadBtn');
+const drImgInput      = document.getElementById('drImgInput');
+const drImgPreviewRow = document.getElementById('drImgPreviewRow');
+const drImgCount      = document.getElementById('drImgCount');
+
+drImgUploadBtn.addEventListener('click', () => {
+  if (uploadedFiles.length >= MAX_IMGS) return;
+  drImgInput.value = '';
+  drImgInput.click();
+});
+
+drImgInput.addEventListener('change', () => {
+  const files = Array.from(drImgInput.files);
+  const remaining = MAX_IMGS - uploadedFiles.length;
+  files.slice(0, remaining).forEach(file => {
+    if (!file.type.startsWith('image/')) return;
+    uploadedFiles.push({ file, url: URL.createObjectURL(file) });
+  });
+  renderImgPreviews();
+});
+
+function renderImgPreviews() {
+  drImgPreviewRow.innerHTML = '';
+  uploadedFiles.forEach((item, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'dr-img-thumb';
+    const img = document.createElement('img');
+    img.src = item.url;
+    const del = document.createElement('button');
+    del.className = 'dr-img-thumb-del';
+    del.textContent = '✕';
+    del.title = '删除';
+    del.addEventListener('click', () => {
+      URL.revokeObjectURL(item.url);
+      uploadedFiles.splice(idx, 1);
+      renderImgPreviews();
+    });
+    wrap.appendChild(img);
+    wrap.appendChild(del);
+    drImgPreviewRow.appendChild(wrap);
+  });
+  const count = uploadedFiles.length;
+  drImgCount.textContent = count > 0 ? `已选 ${count} / ${MAX_IMGS} 张` : '';
+  drImgUploadBtn.style.opacity = count >= MAX_IMGS ? '0.45' : '1';
+}
+
+// ══════════════════════════════════════════════
+//  方案切换 · 引用式共识引擎
+// ══════════════════════════════════════════════
+
+function switchScheme(n) {
+  document.getElementById('schemeBtnA').classList.toggle('active', n === 1);
+  document.getElementById('schemeBtnB').classList.toggle('active', n === 2);
+  const cv = document.getElementById('consensus-view');
+  if (n === 2) {
+    cv.classList.add('active');
+    ceInit();
+  } else {
+    cv.classList.remove('active');
+  }
+  localStorage.setItem('taptap_scheme', n);
+}
+
+// ── 共识引擎初始化 ──────────────────────────────
+let ceInitialized = false;
+function ceInit() {
+  if (ceInitialized) return;
+  ceInitialized = true;
+
+  document.querySelectorAll('#ceQuickChips .ce-quick-chip').forEach(c => {
+    c.addEventListener('click', () => ceAsk(c.dataset.q));
+  });
+  document.querySelectorAll('#ceTopics .ce-topic-chip').forEach(c => {
+    c.addEventListener('click', () => ceAsk(c.dataset.q));
+  });
+  document.getElementById('ceSendBtn').addEventListener('click', ceSend);
+  document.getElementById('ceInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ceSend(); }
+  });
+}
+
+function ceSend() {
+  const inp = document.getElementById('ceInput');
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = '';
+  ceAsk(q);
+}
+
+// ── 预设的 AI 回答数据库 ───────────────────────────
+const CE_DB = {
+  default: {
+    answer: '根据对 <strong>12.4万条</strong> 玩家评价的分析，以下是玩家社区的主要共识观点：',
+    consensus: 82,
+    sources: [
+      { user: '战场老兵_Z', stars: '★★★★★', quote: '这款游戏让我找到了那种久违的军事沉浸感，<em>每一枪都有真实的重量</em>，和市面上的同类游戏完全不一样。' },
+      { user: '佛系玩家小明', stars: '★★★★☆', quote: '玩了三个月，<em>战术深度确实超出预期</em>，不只是无脑突突，需要动脑子配合队友。' },
+      { user: '图形党007', stars: '★★★★★', quote: '手机游戏能做到这个画质我已经很满足了，<em>光影效果非常出色</em>，值得一玩。' }
+    ]
+  },
+  '画质': {
+    answer: '<strong>87%</strong> 的玩家对画质表示满意，认为是同类手游顶尖水准。玩家普遍认为<em>写实光影</em>和<em>爆炸特效</em>尤为出色，但部分中低端机型会有掉帧问题。',
+    consensus: 87,
+    sources: [
+      { user: '图形党007', stars: '★★★★★', quote: '<em>光影效果在手游里真的顶级</em>，烟雾弹扔出去之后那个扩散效果太真实了，第一次玩直接震惊。' },
+      { user: '骁龙888用户', stars: '★★★★☆', quote: '旗舰机开最高画质确实漂亮，<em>战场氛围感十足</em>，但中端机建议开中等画质不然发烫明显。' },
+      { user: '挑剔的眼睛', stars: '★★★★☆', quote: '和PC端主机游戏没法比，但<em>作为手游已经超出我的预期</em>，角色模型细节做得很好。' }
+    ]
+  },
+  '上手': {
+    answer: '上手难度评价两极分化明显。<strong>45%</strong> 玩家认为"略有门槛但值得坚持"，<strong>31%</strong> 认为"新手引导足够"，<strong>24%</strong> 认为"初期体验较难"。建议新手先玩教程模式。',
+    consensus: 61,
+    sources: [
+      { user: '从零开始小白', stars: '★★★★☆', quote: '<em>头两天确实懵</em>，不知道战术怎么用，但官方教程其实挺完整的，坚持一周就上手了。' },
+      { user: '老FPS玩家', stars: '★★★★★', quote: '对有FPS基础的玩家来说<em>完全没有门槛</em>，上来就能找到感觉，新手建议多看几场观战。' },
+      { user: '休闲党玩家', stars: '★★★☆☆', quote: '和朋友一起玩没什么问题，<em>单排比较难受</em>，队友配合很关键，solo不推荐。' }
+    ]
+  },
+  'PVP': {
+    answer: '玩家对 PVP 平衡性整体评价正面，<strong>79%</strong> 认为平衡性"较好"或"非常好"。枪械强度平衡、不存在明显的"压制性武器"是核心优势，但排位匹配速度较慢。',
+    consensus: 79,
+    sources: [
+      { user: '竞技玩家A', stars: '★★★★★', quote: '开发组的武器调平做得很认真，<em>没有哪把枪一枝独秀</em>，不同武器各有所长，这点比很多同类游戏强太多。' },
+      { user: '排位苦手B', stars: '★★★★☆', quote: '<em>武器平衡我觉得还不错</em>，就是有时候匹配到大神被虐得很惨，希望匹配机制再优化一下。' },
+      { user: '资深对局玩家', stars: '★★★★★', quote: '玩了500小时，<em>每个赛季都有版本特色</em>，不会一直是同一套打法走天下，这是我留下来的原因。' }
+    ]
+  },
+  '付费': {
+    answer: '付费模式总体口碑良好。<strong>83%</strong> 的玩家认为"不氪金也能正常游戏"，战斗pass和皮肤均为外观类，<strong>无数值付费</strong>是玩家最认可的一点。',
+    consensus: 83,
+    sources: [
+      { user: '0氪党代表', stars: '★★★★★', quote: '我不花钱玩了半年，<em>战斗力和充钱的没什么区别</em>，皮肤是买不起，但完全不影响输赢。' },
+      { user: '适度氪金玩家', stars: '★★★★☆', quote: '买了个战令觉得很值，<em>皮肤设计好看</em>，关键是没有数值溢出，良心之作。' },
+      { user: '分析师小C', stars: '★★★★☆', quote: '仔细看了下商城，<em>所有付费内容都是外观</em>，这在手游里已经很难得了，支持这种商业模式。' }
+    ]
+  },
+  '优化': {
+    answer: '游戏优化是玩家反映的主要痛点之一，<strong>61%</strong> 的低分评价提到了发热/卡顿问题。旗舰机型体验较好，中端机在高画质下存在明显发热。开发组已多次推送优化更新。',
+    consensus: 55,
+    sources: [
+      { user: '红米Note用户', stars: '★★★☆☆', quote: '中端机开高画质<em>发热和卡顿比较明显</em>，调成中等画质好多了，但视觉体验打了折扣。' },
+      { user: '苹果15Pro用户', stars: '★★★★★', quote: '旗舰机体验没问题，<em>全程高帧流畅</em>，发热在可接受范围，应该是优化到位了。' },
+      { user: '等更新的玩家', stars: '★★★★☆', quote: '最近一个版本后<em>优化明显改善了</em>，之前发热的问题好了很多，开发组一直在更新这点加分。' }
+    ]
+  },
+  '组队': {
+    answer: '组队体验是这款游戏的核心亮点之一，<strong>91%</strong> 的五星玩家提到了"和朋友一起玩"的体验极佳。语音系统完善，战术协同玩法深度足。',
+    consensus: 91,
+    sources: [
+      { user: '固定五人组', stars: '★★★★★', quote: '我们宿舍五个人一起玩，<em>每天都能玩到很晚</em>，语音配合作战比任何游戏都过瘾。' },
+      { user: '随机组队玩家', stars: '★★★★☆', quote: '即使和随机玩家组队，<em>游戏内的信号系统做得很好</em>，不用语音也能基本沟通战术意图。' },
+      { user: '社交型玩家', stars: '★★★★★', quote: '游戏让我认识了很多新朋友，<em>队内氛围很好</em>，这种社交粘性是我持续玩下去的主要动力。' }
+    ]
+  },
+  '剧情': {
+    answer: '剧情和世界观是玩家评分中的<strong>分化项</strong>。重视剧情的玩家（约32%）认为世界观宏大但叙事碎片化；多数玩家（68%）表示"不影响玩法体验"。',
+    consensus: 58,
+    sources: [
+      { user: '剧情党玩家', stars: '★★★★☆', quote: '<em>世界观设定很宏大</em>，但故事主线感觉太碎了，需要自己拼凑，喜欢沉浸叙事的玩家可能会有点失望。' },
+      { user: '玩法优先派', stars: '★★★★★', quote: '我玩射击游戏不看剧情，<em>战斗系统才是核心</em>，这方面给满分，剧情不影响我的评价。' },
+      { user: '中立观察者', stars: '★★★★☆', quote: '世界观有自己的特色，<em>随着版本更新剧情在慢慢完善</em>，期待后续有更完整的主线叙事。' }
+    ]
+  },
+  '值得': {
+    answer: '综合 12.4万条评价，玩家整体推荐率为 <strong>87%</strong>。五星好评集中在"画质"、"战术深度"、"组队体验"三个维度；差评主要集中在"优化问题"和"初期上手门槛"。对军事FPS爱好者而言，<em>强烈推荐</em>。',
+    consensus: 87,
+    sources: [
+      { user: '综合测评玩家', stars: '★★★★★', quote: '玩过很多同类游戏，这款在<em>战术深度和沉浸感上做到了我理想中的水准</em>，新手建议坚持过初期学习曲线。' },
+      { user: '半年老玩家', stars: '★★★★★', quote: '从公测玩到现在没删，<em>游戏一直在更新优化</em>，开发组态度认真，值得长期投入。' },
+      { user: '理性分析师', stars: '★★★★☆', quote: '<em>优点远大于缺点</em>，优化问题在持续改进，对FPS爱好者来说目前手游市场找不到更好的选择。' }
+    ]
+  }
+};
+
+function ceMatchDB(q) {
+  const keywords = {
+    '画质': ['画质','画面','画风','图形','特效','画面质量','视觉'],
+    '上手': ['上手','难度','新手','入门','学习','复杂','简单'],
+    'PVP':  ['pvp','PVP','平衡','竞技','对战','多人','排位'],
+    '付费': ['付费','氪金','充值','花钱','买','商城','皮肤'],
+    '优化': ['优化','卡顿','发热','掉帧','流畅','稳定','性能'],
+    '组队': ['组队','多人','朋友','社交','队伍','团队','语音'],
+    '剧情': ['剧情','故事','世界观','背景','叙事','情节'],
+    '值得': ['值得','推荐','好不好','应该','要不要','玩吗']
+  };
+  for (const [key, words] of Object.entries(keywords)) {
+    if (words.some(w => q.includes(w))) return CE_DB[key];
+  }
+  return CE_DB['default'];
+}
+
+// ── 发问与渲染 ───────────────────────────────────
+function ceAsk(question) {
+  const chat = document.getElementById('ceChat');
+
+  // 用户气泡
+  const userEl = document.createElement('div');
+  userEl.className = 'ce-msg-user';
+  userEl.innerHTML = `<div class="ce-msg-user-bubble">${question}</div>`;
+  chat.appendChild(userEl);
+
+  // 思考动画
+  const thinkEl = document.createElement('div');
+  thinkEl.className = 'ce-thinking';
+  thinkEl.innerHTML = `
+    <div class="ce-ai-avatar" style="width:22px;height:22px;font-size:10px">AI</div>
+    正在检索评价数据库
+    <div class="ce-thinking-dots">
+      <div class="ce-thinking-dot"></div>
+      <div class="ce-thinking-dot"></div>
+      <div class="ce-thinking-dot"></div>
+    </div>`;
+  chat.appendChild(thinkEl);
+  chat.scrollTop = chat.scrollHeight;
+
+  const data = ceMatchDB(question);
+  setTimeout(() => {
+    thinkEl.remove();
+    ceRenderAnswer(chat, data);
+  }, 900 + Math.random() * 400);
+}
+
+function ceRenderAnswer(chat, data) {
+  const aiEl = document.createElement('div');
+  aiEl.className = 'ce-msg-ai';
+
+  const cites = data.sources.map((_, i) =>
+    `<span class="ce-cite" title="来源 ${i+1}">${i+1}</span>`
+  ).join(' ');
+
+  const sourcesHtml = data.sources.map((s, i) => `
+    <div class="ce-source-card">
+      <div class="ce-source-header">
+        <div class="ce-source-num">${i+1}</div>
+        <span class="ce-source-user">${s.user}</span>
+        <span class="ce-source-stars">${s.stars}</span>
+      </div>
+      <div class="ce-source-quote">「${s.quote}」</div>
+    </div>
+  `).join('');
+
+  aiEl.innerHTML = `
+    <div class="ce-msg-ai-header">
+      <div class="ce-ai-avatar">AI</div>
+      <span class="ce-ai-name">共识引擎</span>
+      <span class="ce-ai-meta">· 来自 ${data.sources.length} 条代表评价</span>
+    </div>
+    <div class="ce-ai-answer">${data.answer} ${cites}</div>
+    <div class="ce-sources">${sourcesHtml}</div>
+    <div class="ce-consensus-bar">
+      <span class="ce-consensus-label">玩家共识度</span>
+      <div class="ce-consensus-track">
+        <div class="ce-consensus-fill" style="width:0%"></div>
+      </div>
+      <span class="ce-consensus-pct">${data.consensus}%</span>
+    </div>
+  `;
+  chat.appendChild(aiEl);
+  chat.scrollTop = chat.scrollHeight;
+
+  // 共识条动画
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const fill = aiEl.querySelector('.ce-consensus-fill');
+      if (fill) fill.style.width = data.consensus + '%';
+    }, 100);
+  });
+}
+
+// ── 页面加载时读取持久化方案 ───────────────────────
+(function() {
+  const s = parseInt(localStorage.getItem('taptap_scheme') || '1', 10);
+  const btnA = document.getElementById('schemeBtnA');
+  const btnB = document.getElementById('schemeBtnB');
+  if (btnA) btnA.classList.toggle('active', s === 1);
+  if (btnB) btnB.classList.toggle('active', s === 2);
+  if (s === 2) {
+    const cv = document.getElementById('consensus-view');
+    if (cv) { cv.classList.add('active'); ceInit(); }
+  }
+})();
+</script>
+</body>
+</html>

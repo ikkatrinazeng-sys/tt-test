@@ -778,7 +778,9 @@
     }
     .game-tag-chip:hover { background: #e8faf8; color: #2dccba; }
   </style>
-  <style>
+      <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@100;300;400;500;700&display=swap');
+
     /* ══════════════════════════════════════════════
        方案切换悬浮条（三页共用样式）
     ══════════════════════════════════════════════ */
@@ -808,324 +810,439 @@
     .scheme-btn.active { color: #1a1a1a; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.10); }
     .scheme-btn.active .sb-dot { box-shadow: 0 0 6px currentColor; }
 
-    /* ══════════════════════════════════════════════
-       方案2 — 热门游戏星图
-    ══════════════════════════════════════════════ */
-    #cosmos-view {
-      display: none;
-      position: fixed; inset: 0; z-index: 100;
-      background: #0b0d10;
-      flex-direction: column;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif;
+    /* 方案2激活时：切换条改为深色星空风格 */
+    body.scheme2 .scheme-switcher {
+      background: rgba(3, 3, 5, 0.88);
+      border-color: rgba(255,255,255,0.15);
+      box-shadow: 0 0 20px rgba(0,0,0,0.6), 0 0 1px rgba(255,255,255,0.1);
     }
-    #cosmos-view.active { display: flex; }
+    body.scheme2 .scheme-btn {
+      color: rgba(255,255,255,0.35);
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: .06em;
+      font-size: 11px;
+    }
+    body.scheme2 .scheme-btn:hover {
+      color: rgba(255,255,255,0.75);
+    }
+    body.scheme2 .scheme-btn.active {
+      color: #f0f0f4;
+      background: rgba(255,255,255,0.08);
+      box-shadow: none;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    body.scheme2 .scheme-btn.active .sb-dot {
+      box-shadow: 0 0 8px currentColor;
+    }
+    body.scheme2 .scheme-btn-1 .sb-dot { background: #2dccba; }
+    body.scheme2 .scheme-btn-2 .sb-dot { background: #a64dff; }
 
-    /* 方案2激活时，主 header 同步深色 */
+    /* 方案2激活时：顶部导航栏改为深色星空风格，与 cosmos 背景融合 */
+    body.scheme2 {
+      overflow: hidden;
+    }
     body.scheme2 .header-outer {
-      background: #0b0d10;
-      border-bottom-color: rgba(255,255,255,.06);
+      background: #0d0d10 !important;
+      box-shadow: none !important;
+      border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+      position: fixed !important;
+      top: 0; left: 0; right: 0;
+      z-index: 200 !important;
+    }
+    /* cosmos-view 顶部留出 header 高度 */
+    body.scheme2 #cosmos-view {
+      top: 54px !important;
+    }
+    /* 隐藏方案1的页面主体内容，避免白色区域露出 */
+    body.scheme2 .page-outer {
+      display: none !important;
     }
     body.scheme2 .header {
-      background: #0b0d10;
+      background: transparent !important;
+      box-shadow: none !important;
     }
+    /* 搜索框深色化 */
     body.scheme2 .search-wrap {
-      background: rgba(255,255,255,.07);
-      border-color: rgba(255,255,255,.1);
+      background: rgba(255,255,255,0.06) !important;
+      border: 1px solid rgba(255,255,255,0.12) !important;
+      color: #e0e0e8 !important;
     }
-    body.scheme2 .search-wrap input,
-    body.scheme2 .search-wrap input::placeholder { color: #9ca3af; }
-    body.scheme2 .search-wrap svg { color: #9ca3af; }
-    body.scheme2 .header-actions .btn-download { background: #1dbf94; color: #fff; }
-    body.scheme2 .scheme-switcher {
-      background: rgba(20,22,28,.92);
-      border-color: rgba(255,255,255,.08);
+    body.scheme2 .search-wrap input {
+      color: #e0e0e8 !important;
+      background: transparent !important;
     }
-    body.scheme2 .scheme-btn { color: #9ca3af; }
-    body.scheme2 .scheme-btn.active { color: #e4e6ea; background: rgba(255,255,255,.08); }
+    body.scheme2 .search-wrap input::placeholder { color: rgba(255,255,255,0.35) !important; }
+    body.scheme2 .search-wrap svg { stroke: rgba(255,255,255,0.4) !important; }
+    /* 下载按钮深色化 */
+    body.scheme2 .btn-app {
+      background: transparent !important;
+      border: 1.5px solid #2dccba !important;
+      color: #2dccba !important;
+    }
+    body.scheme2 .btn-pc {
+      background: transparent !important;
+      border: 1.5px solid #2dccba !important;
+      color: #2dccba !important;
+    }
+    body.scheme2 .btn-app:hover { background: #2dccba !important; color: #000 !important; }
+    body.scheme2 .btn-pc:hover  { background: #2dccba !important; color: #000 !important; }
+    /* 铃铛和头像颜色 */
+    body.scheme2 .header-icon-btn { color: rgba(255,255,255,0.6) !important; }
+    body.scheme2 .header-icon-btn:hover { color: #fff !important; }
 
-    /* ─── 顶部栏（仿 TapTap App 风格）─── */
-    .cv-header {
-      display: flex; align-items: center; gap: 16px;
-      padding: 0 24px; height: 60px;
-      background: #0b0d10;
-      border-bottom: 1px solid rgba(255,255,255,.05);
-      flex-shrink: 0; z-index: 20;
+    /* ══════════════════════════════════════════════
+       方案2 — 星系图谱 UI（作用域限定在 #cosmos-view）
+    ══════════════════════════════════════════════ */
+    @keyframes cv-float {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+      50% { transform: translate(-50%, -50%) translateY(-8px); }
     }
-    .cv-logo {
-      font-size: 20px; font-weight: 800; color: #fff;
-      letter-spacing: -.02em; white-space: nowrap;
-      cursor: pointer;
+    @keyframes cv-pulse {
+      0%, 100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.1); }
     }
-    .cv-logo span { color: #1dbf94; }
-    .cv-search-wrap {
-      flex: 1; max-width: 680px;
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(255,255,255,.07);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 24px; padding: 0 16px; height: 38px;
+    @keyframes cv-slowRotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
-    .cv-search-wrap svg { opacity: .4; flex-shrink: 0; }
-    .cv-search-wrap input {
-      flex: 1; background: none; border: none; outline: none;
-      font-size: 13px; color: #e4e6ea;
+    @keyframes cv-clusterPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); box-shadow: 0 0 20px var(--cv-cat-color), 0 0 40px var(--cv-cat-color); }
+      50% { transform: translate(-50%, -50%) scale(1.05); box-shadow: 0 0 30px var(--cv-cat-color), 0 0 60px var(--cv-cat-color); }
     }
-    .cv-search-wrap input::placeholder { color: #4b5563; }
-    .cv-header-spacer { flex: 1; }
-    .cv-dl-btn {
-      background: #1dbf94; color: #fff;
-      border: none; border-radius: 20px;
-      padding: 8px 20px; font-size: 13px; font-weight: 600;
-      cursor: pointer; white-space: nowrap; transition: opacity .15s;
+    @keyframes cv-connectionFlow {
+      0% { stroke-dashoffset: 100; }
+      100% { stroke-dashoffset: 0; }
     }
-    .cv-dl-btn:hover { opacity: .88; }
+    @keyframes cv-dataStream {
+      0% { transform: translateY(-100%); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+    @keyframes cv-scrollTicker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes cv-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    @keyframes cv-nodeClickPulse {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.3); filter: brightness(2); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes cv-rippleExpand {
+      0% { width: 10px; height: 10px; opacity: 1; }
+      100% { width: 100px; height: 100px; opacity: 0; }
+    }
 
-    /* ─── 筛选栏 ─── */
-    .cv-filterbar {
-      display: flex; align-items: center;
-      padding: 0 24px; height: 46px;
-      background: #0b0d10;
-      border-bottom: 1px solid rgba(255,255,255,.04);
-      flex-shrink: 0; gap: 0;
-      overflow-x: auto;
-    }
-    .cv-filterbar::-webkit-scrollbar { display: none; }
-    .cv-cat-tabs { display: flex; gap: 2px; }
-    .cv-cat-tab {
-      display: flex; align-items: center; gap: 5px;
-      padding: 5px 14px; border-radius: 20px;
-      border: 1px solid transparent;
-      font-size: 13px; font-weight: 500; color: #6b7280;
-      cursor: pointer; white-space: nowrap; background: none;
-      transition: all .18s;
-    }
-    .cv-cat-tab:hover { color: #9ca3af; }
-    .cv-cat-tab.active {
-      color: #1dbf94;
-      background: rgba(29,191,148,.08);
-      border-color: rgba(29,191,148,.2);
-    }
-    .cv-cat-dot { width: 7px; height: 7px; border-radius: 50%; opacity: .8; }
-    .cv-filter-sep {
-      width: 1px; height: 18px; background: rgba(255,255,255,.06);
-      margin: 0 14px; flex-shrink: 0;
-    }
-    .cv-sort-tabs { display: flex; gap: 2px; }
-    .cv-sort-tab {
-      padding: 5px 10px; border-radius: 7px;
-      font-size: 12px; font-weight: 500; color: #4b5563;
-      cursor: pointer; background: none; border: none;
-      transition: all .15s; white-space: nowrap;
-    }
-    .cv-sort-tab:hover { color: #9ca3af; }
-    .cv-sort-tab.active { color: #e4e6ea; background: rgba(255,255,255,.08); }
-    .cv-view-toggle {
-      display: flex; gap: 1px; margin-left: auto;
-      background: rgba(255,255,255,.05);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 8px; padding: 3px; flex-shrink: 0;
-    }
-    .cv-view-btn {
-      width: 48px; height: 28px; border-radius: 6px;
-      border: none; background: none; cursor: pointer;
-      color: #6b7280; font-size: 11px; font-weight: 600;
-      transition: all .15s; white-space: nowrap;
-    }
-    .cv-view-btn.active { background: rgba(255,255,255,.10); color: #e4e6ea; }
-
-    /* ─── 主内容 ─── */
-    .cv-main { flex: 1; position: relative; overflow: hidden; }
-    #cvStarCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
-
-    /* ─── 节点悬浮卡片 ─── */
-    .cv-node-card {
-      position: absolute; z-index: 30; pointer-events: none;
-      background: rgba(18,20,26,.96);
-      border: 1px solid rgba(255,255,255,.10);
-      border-radius: 12px; padding: 14px 16px;
-      min-width: 210px; max-width: 240px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 8px 24px rgba(0,0,0,.5);
-      opacity: 0; transform: translateY(8px);
-      transition: opacity .18s, transform .18s;
-    }
-    .cv-node-card.show { opacity: 1; transform: translateY(0); pointer-events: all; }
-    .cv-card-header { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
-    .cv-card-emoji {
-      width: 38px; height: 38px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 700; color: #fff;
-      flex-shrink: 0; letter-spacing: -.02em;
-    }
-    .cv-card-name { font-size: 14px; font-weight: 650; color: #e4e6ea; line-height: 1.2; }
-    .cv-card-genre { font-size: 11px; color: #6b7280; margin-top: 2px; }
-    .cv-card-stats { display: flex; gap: 16px; margin-bottom: 10px; }
-    .cv-card-stat { display: flex; flex-direction: column; gap: 2px; }
-    .cv-card-stat-val { font-size: 18px; font-weight: 700; color: #e4e6ea; line-height: 1; }
-    .cv-card-stat-lbl { font-size: 10px; color: #4b5563; }
-    .cv-card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
-    .cv-card-tag {
-      display: inline-block; padding: 2px 7px; border-radius: 4px;
-      font-size: 10px; background: rgba(255,255,255,.06);
-      border: 1px solid rgba(255,255,255,.08); color: #9ca3af;
-    }
-    .cv-card-desc { font-size: 11px; line-height: 1.55; color: #6b7280; margin-bottom: 12px; }
-    .cv-card-btn {
-      display: flex; align-items: center; justify-content: center;
-      width: 100%; height: 32px; border-radius: 7px;
-      background: rgba(29,191,148,.12); border: 1px solid rgba(29,191,148,.25);
-      color: #1dbf94; font-size: 12px; font-weight: 600;
-      cursor: pointer; transition: all .15s; pointer-events: all;
-    }
-    .cv-card-btn:hover { background: rgba(29,191,148,.2); }
-
-    /* ─── 列表视图 ─── */
-    .cv-list-view {
-      position: absolute; inset: 0; overflow-y: auto;
-      padding: 20px 24px; display: none;
-    }
-    .cv-list-view.active { display: block; }
-    .cv-list-view::-webkit-scrollbar { width: 4px; }
-    .cv-list-view::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 2px; }
-    .cv-list-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 8px;
-    }
-    .cv-list-item {
-      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
-      border-radius: 10px; padding: 12px; cursor: pointer;
-      transition: all .18s; position: relative; overflow: hidden;
-    }
-    .cv-list-item:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); }
-    .cv-list-item.selected { border-color: rgba(29,191,148,.3); background: rgba(29,191,148,.06); }
-    .cv-list-rank { position: absolute; top: 8px; right: 10px; font-size: 10px; font-weight: 700; color: #4b5563; }
-    .cv-list-top3 { color: #1dbf94; }
-    .cv-list-abbr {
-      width: 42px; height: 42px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 800; color: #fff;
-      margin-bottom: 8px; letter-spacing: -.02em;
-    }
-    .cv-list-name { font-size: 12px; font-weight: 600; color: #e4e6ea; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .cv-list-genre { font-size: 10px; color: #6b7280; margin-bottom: 8px; }
-    .cv-list-footer { display: flex; align-items: center; justify-content: space-between; }
-    .cv-list-score { font-size: 14px; font-weight: 700; color: #e4e6ea; }
-    .cv-list-hot { font-size: 10px; color: #f59e0b; }
-
-    /* ─── 底部状态栏 ─── */
-    .cv-statusbar {
-      display: flex; align-items: center; gap: 12px;
-      padding: 0 20px; height: 34px;
-      background: #0b0d10;
-      border-top: 1px solid rgba(255,255,255,.04);
-      flex-shrink: 0;
-    }
-    .cv-status-dot {
-      width: 5px; height: 5px; border-radius: 50%;
-      background: #1dbf94; animation: cvPulse 2.5s ease-in-out infinite;
-    }
-    @keyframes cvPulse { 0%,100%{opacity:.4} 50%{opacity:1} }
-    .cv-status-text { font-size: 11px; color: #374151; }
-    .cv-status-count { font-size: 11px; color: #4b5563; margin-left: auto; }
-  
-    /* ── CSS 太阳系公转动画 ─────────────────────────────────────── */
-    #cvOrbitContainer {
-      position: absolute; inset: 0; overflow: hidden;
-    }
-    #cvStarCanvas {
-      position: absolute; inset: 0; pointer-events: none;
-    }
-    .cv-system {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
-    .cv-orbit-ring {
-      position: absolute;
-      border-radius: 50%;
-      border: 0.4px dashed rgba(255,255,255,0.09);
-      transform: translate(-50%, -50%);
-      top: 50%; left: 50%;
-      pointer-events: none;
-    }
-    .cv-sun {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      color: inherit;
-      font-weight: 700; text-align: center; line-height: 1.2;
-      cursor: pointer; z-index: 2;
-      transition: transform 0.2s;
-      pointer-events: all;
-    }
-    .cv-sun:hover { transform: translate(-50%,-50%) scale(1.14) !important; }
-    .cv-sun::before {
+    /* 星空背景额外星点层 */
+    #cosmos-view::before {
       content: '';
-      position: absolute; inset: -60%;
-      border-radius: 50%;
-      background: radial-gradient(circle, var(--cv-glow) 0%, transparent 70%);
-      pointer-events: none;
-      animation: cvPulse 4s ease-in-out infinite;
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.9) 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 42%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 38% 8%, rgba(255,255,255,0.85) 0%, transparent 100%),
+        radial-gradient(1px 1px at 52% 72%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 65% 30%, rgba(255,255,255,0.8) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 78% 55%, rgba(255,255,255,0.75) 0%, transparent 100%),
+        radial-gradient(1px 1px at 88% 18%, rgba(255,255,255,0.9) 0%, transparent 100%),
+        radial-gradient(1px 1px at 5% 68%, rgba(255,255,255,0.65) 0%, transparent 100%),
+        radial-gradient(1px 1px at 18% 85%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 42% 55%, rgba(255,255,255,0.8) 0%, transparent 100%),
+        radial-gradient(1px 1px at 58% 92%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 72% 78%, rgba(255,255,255,0.75) 0%, transparent 100%),
+        radial-gradient(1px 1px at 92% 45%, rgba(255,255,255,0.85) 0%, transparent 100%),
+        radial-gradient(2px 2px at 35% 25%, rgba(180,160,255,0.6) 0%, transparent 100%),
+        radial-gradient(2px 2px at 82% 12%, rgba(160,200,255,0.5) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 48% 38%, rgba(255,220,180,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 15% 52%, rgba(255,255,255,0.55) 0%, transparent 100%),
+        radial-gradient(1px 1px at 95% 80%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 30% 95%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 5%, rgba(255,255,255,0.8) 0%, transparent 100%);
+      animation: cv-twinkle 8s ease-in-out infinite alternate;
     }
-    @keyframes cvPulse {
-      0%, 100% { opacity: 0.45; transform: scale(1); }
-      50%       { opacity: 0.88; transform: scale(1.16); }
+    @keyframes cv-twinkle {
+      0%   { opacity: 0.6; }
+      50%  { opacity: 1; }
+      100% { opacity: 0.7; }
     }
-    .cv-arm {
-      position: absolute;
-      top: 50%; left: 50%;
-      height: 0;
-      transform-origin: 0 0;
-      animation: cvOrbitSpin linear infinite;
-      animation-duration: var(--cv-dur);
-      animation-delay: var(--cv-delay);
-      pointer-events: none;
+    #cosmos-view {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      overflow: hidden; cursor: crosshair;
+      background-color: #020204;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 20% 30%, rgba(60,20,120,0.22) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 35% at 80% 70%, rgba(10,60,120,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 30% at 60% 15%, rgba(80,30,160,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse 70% 50% at 50% 90%, rgba(0,20,60,0.30) 0%, transparent 60%),
+        radial-gradient(circle at 50% 50%, #0d0d14 0%, #020204 70%);
+      color: #f0f0f4; font-family: 'JetBrains Mono', monospace;
+      --cv-bg-void: #030305;
+      --cv-line-faint: rgba(255,255,255,0.05);
+      --cv-line-light: rgba(255,255,255,0.15);
+      --cv-line-solid: rgba(255,255,255,0.4);
+      --cv-text-main: #f0f0f4;
+      --cv-text-dim: #7a7a8c;
+      --cv-text-dark: #40404f;
+      --cv-sys-red: #d92626;
+      --cv-cat-action: #ff3333;
+      --cv-cat-rpg: #a64dff;
+      --cv-cat-sports: #00cc99;
+      --cv-cat-openworld: #ffcc00;
+      --cv-cat-rhythm: #33ccff;
+      --cv-cat-healing: #ff66b2;
     }
-    @keyframes cvOrbitSpin {
-      from { transform: rotate(var(--cv-start)); }
-      to   { transform: rotate(calc(var(--cv-start) + 360deg)); }
+    #cosmos-view.active { display: block; }
+
+    #cosmos-view .cv-scanline {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.02) 10%, transparent 10.1%);
+      background-size: 100% 8px; z-index: 100; pointer-events: none; opacity: 0.6;
     }
-    .cv-planet {
-      position: absolute;
-      right: 0; top: 50%;
-      transform: translate(50%, -50%);
-      border-radius: 50%;
+    #cosmos-view .map-container {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center; z-index: 0;
+    }
+    #cosmos-view .svg-canvas {
+      width: 120vmax; height: 120vmax; position: absolute;
+      animation: cv-slowRotate 240s linear infinite;
+    }
+    #cosmos-view.cluster-view .node-container {
+      animation: cv-clusterPulse 3s ease-in-out infinite !important;
+      animation-delay: calc(var(--cluster-index, 0) * 0.2s);
+    }
+    #cosmos-view.cluster-view .svg-canvas { animation: none; }
+    #cosmos-view .cluster-connection {
+      stroke: var(--cv-cat-color, #fff); stroke-width: 1; stroke-dasharray: 5 5;
+      animation: cv-connectionFlow 2s linear infinite; opacity: 0.6;
+    }
+    #cosmos-view .cluster-zone {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, var(--cv-cat-color, #fff) 0%, transparent 70%);
+      opacity: 0.1; pointer-events: none; animation: cv-pulse 4s ease-in-out infinite;
+    }
+    #cosmos-view .floating-particles {
+      position: absolute; width: 100%; height: 100%; pointer-events: none; z-index: 1;
+    }
+    #cosmos-view .particle {
+      position: absolute; width: 2px; height: 2px;
+      background: rgba(255,255,255,0.3); border-radius: 50%;
+      animation: cv-dataStream 8s linear infinite;
+    }
+    #cosmos-view .node-container {
+      position: absolute; pointer-events: auto;
+      transform: translate(-50%, -50%);
       display: flex; align-items: center; justify-content: center;
-      color: inherit;
-      font-weight: 700; text-align: center;
-      cursor: pointer;
-      animation: cvCounterSpin linear infinite;
-      animation-duration: var(--cv-dur);
-      animation-delay: var(--cv-delay);
-      transition: box-shadow 0.2s, filter 0.2s;
-      pointer-events: all;
-      will-change: transform;
-      /* 体积 shading 由 JS radial-gradient 控制 */
+      cursor: pointer; z-index: 5;
+      animation: cv-float 4s ease-in-out infinite;
+      animation-delay: calc(var(--float-delay, 0) * 1s);
     }
-    /* 外层 halo 光晕环 */
-    .cv-planet::before {
-      content: '';
+    #cosmos-view .node-container.size-lg { --float-delay: 0; }
+    #cosmos-view .node-core {
+      width: 4px; height: 4px; background: #fff; border-radius: 50%;
+      box-shadow: 0 0 15px 2px var(--cv-cat-color, #fff), 0 0 30px 5px var(--cv-cat-color, #fff);
+      transition: all 0.3s;
+    }
+    #cosmos-view .node-ring {
+      position: absolute; border-radius: 50%;
+      border: 1px solid var(--cv-line-light); pointer-events: none;
+      opacity: 0.5; transition: all 0.3s;
+    }
+    #cosmos-view .node-ring.inner {
+      width: 24px; height: 24px; border-style: dashed;
+      animation: cv-slowRotate 10s linear infinite reverse;
+    }
+    #cosmos-view .node-ring.outer {
+      width: 40px; height: 40px;
+      border: 1px solid var(--cv-line-faint);
+      border-top: 1px solid var(--cv-line-solid);
+      border-bottom: 1px solid var(--cv-line-solid);
+      animation: cv-slowRotate 20s linear infinite;
+    }
+    #cosmos-view .node-label {
+      position: absolute; left: 25px; top: -10px;
+      font-size: 9px; color: var(--cv-text-dim); letter-spacing: 1px;
+      white-space: nowrap; pointer-events: none; transition: color 0.3s;
+      text-shadow: 0 0 4px var(--cv-bg-void);
+    }
+    #cosmos-view .node-coords {
+      position: absolute; left: 25px; top: 2px;
+      font-size: 7px; color: var(--cv-text-dark); pointer-events: none;
+    }
+    #cosmos-view .node-container:hover .node-core {
+      transform: scale(1.5); background: var(--cv-cat-color, #fff);
+      box-shadow: 0 0 20px 5px var(--cv-cat-color, #fff);
+    }
+    #cosmos-view .node-container:hover .node-ring { opacity: 1; border-color: var(--cv-text-main); }
+    #cosmos-view .node-container:hover .node-label { color: var(--cv-text-main); }
+    #cosmos-view .node-container:hover .node-ring.inner { border-color: var(--cv-cat-color, #fff); }
+    #cosmos-view .node-container:hover::before,
+    #cosmos-view .node-container:hover::after { opacity: 0.3; }
+    #cosmos-view .node-container.clicked { animation: cv-nodeClickPulse 0.6s ease-out; }
+    #cosmos-view .node-container::before, #cosmos-view .node-container::after {
+      content: ''; position: absolute; background: var(--cv-line-solid);
+      opacity: 0; transition: opacity 0.2s; pointer-events: none;
+    }
+    #cosmos-view .node-container::before { width: 60px; height: 1px; }
+    #cosmos-view .node-container::after { width: 1px; height: 60px; }
+    #cosmos-view .size-lg .node-core { width: 8px; height: 8px; }
+    #cosmos-view .size-lg .node-ring.inner { width: 36px; height: 36px; }
+    #cosmos-view .size-lg .node-ring.outer { width: 56px; height: 56px; }
+    #cosmos-view .size-lg .node-label { font-size: 11px; left: 35px; color: var(--cv-text-main); }
+    #cosmos-view .size-sm .node-core { width: 2px; height: 2px; box-shadow: 0 0 5px var(--cv-cat-color, #fff); }
+    #cosmos-view .size-sm .node-ring { display: none; }
+    #cosmos-view .size-sm .node-label { font-size: 8px; left: 10px; opacity: 0.5; }
+    #cosmos-view .node-ripple {
+      position: absolute; border-radius: 50%;
+      border: 2px solid var(--cv-cat-color, #fff); opacity: 0; pointer-events: none;
+      animation: cv-rippleExpand 1s ease-out;
+    }
+    #cosmos-view .ui-layer {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 10; pointer-events: none; display: grid;
+      grid-template-columns: 220px 1fr 360px;
+      grid-template-rows: auto 1fr auto; padding: 80px 30px 30px;
+    }
+    #cosmos-view .ui-panel {
+      pointer-events: auto; background: rgba(3,3,5,0.4);
+      backdrop-filter: blur(4px); border: 1px solid var(--cv-line-light); position: relative;
+    }
+    #cosmos-view .ui-panel::before, #cosmos-view .ui-panel::after {
+      content: ''; position: absolute; width: 6px; height: 6px; border: 1px solid var(--cv-text-main);
+    }
+    #cosmos-view .ui-panel::before { top: -1px; left: -1px; border-right: none; border-bottom: none; }
+    #cosmos-view .ui-panel::after { bottom: -1px; right: -1px; border-left: none; border-top: none; }
+    #cosmos-view .top-left { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 20px; }
+    #cosmos-view .branding { border-bottom: 1px solid var(--cv-line-light); padding-bottom: 15px; position: relative; }
+    #cosmos-view .branding h1 { font-size: 16px; font-weight: 500; letter-spacing: 4px; margin-bottom: 4px; }
+    #cosmos-view .branding .subtitle { font-size: 9px; color: var(--cv-text-dim); letter-spacing: 2px; }
+    #cosmos-view .control-group { display: flex; flex-direction: column; gap: 8px; }
+    #cosmos-view .control-label { font-size: 9px; color: var(--cv-text-dim); letter-spacing: 1px; }
+    #cosmos-view .filter-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    #cosmos-view .filter-item {
+      font-size: 11px; color: var(--cv-text-dim); padding: 6px 0;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px;
+    }
+    #cosmos-view .filter-item:hover, #cosmos-view .filter-item.active { color: var(--cv-text-main); padding-left: 10px; }
+    #cosmos-view .filter-item::before { content: '>'; opacity: 0; transition: opacity 0.2s; font-size: 10px; color: var(--cv-sys-red); }
+    #cosmos-view .filter-item.active::before { opacity: 1; }
+    #cosmos-view .cat-dot { width: 4px; height: 4px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+    #cosmos-view .sort-row { display: flex; gap: 15px; margin-top: 10px; border-top: 1px dashed var(--cv-line-light); padding-top: 15px; }
+    #cosmos-view .sort-btn {
+      background: none; border: none; color: var(--cv-text-dim);
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+    }
+    #cosmos-view .sort-btn.active { color: var(--cv-text-main); border-bottom: 1px solid var(--cv-text-main); }
+    #cosmos-view .top-right { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; align-items: flex-end; gap: 15px; }
+    #cosmos-view .view-toggle { display: flex; border: 1px solid var(--cv-line-solid); padding: 2px; }
+    #cosmos-view .view-btn {
+      background: none; border: none; color: var(--cv-text-dim);
+      font-family: 'JetBrains Mono', monospace; font-size: 9px;
+      padding: 4px 12px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+    }
+    #cosmos-view .view-btn.active { background: var(--cv-text-main); color: var(--cv-bg-void); font-weight: 700; }
+    #cosmos-view .sys-stats { text-align: right; font-size: 9px; color: var(--cv-text-dim); line-height: 1.6; letter-spacing: 1px; }
+    #cosmos-view .target-panel {
       position: absolute;
-      inset: -50%;
-      border-radius: 50%;
-      background: radial-gradient(circle, var(--cv-glow, rgba(255,255,255,0.15)) 0%, transparent 68%);
-      pointer-events: none;
-      z-index: -1;
-      opacity: 0.7;
+      right: 30px;
+      top: 80px;
+      width: 360px;
+      height: auto;
+      max-height: calc(100% - 150px);
+      overflow-y: auto;
+      padding: 20px; display: flex; flex-direction: column;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+      opacity: 0.2; transition: opacity 0.3s;
+      z-index: 15;
     }
-    .cv-planet:hover::before {
-      opacity: 1;
+    #cosmos-view .target-panel::-webkit-scrollbar { width: 3px; }
+    #cosmos-view .target-panel::-webkit-scrollbar-track { background: transparent; }
+    #cosmos-view .target-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+    #cosmos-view .target-panel.active {
+      opacity: 1; background: rgba(10,10,15,0.85);
+      border-color: var(--cv-line-solid);
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.02);
     }
-    @keyframes cvCounterSpin {
-      from { transform: translate(50%,-50%) rotate(calc(0deg - var(--cv-start))); }
-      to   { transform: translate(50%,-50%) rotate(calc(-360deg - var(--cv-start))); }
+    #cosmos-view .target-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      border-bottom: 1px solid var(--cv-line-solid); padding-bottom: 15px; margin-bottom: 15px;
     }
-    .cv-planet:hover { z-index: 10; }
-    .cv-planet.selected { z-index: 11; outline: 2px solid rgba(255,255,255,.4); }
-    /* ─────────────────────────────────────────────────────────── */
-</style>
+    #cosmos-view .target-status { font-size: 8px; color: var(--cv-sys-red); letter-spacing: 2px; animation: cv-blink 2s infinite; }
+    #cosmos-view .game-title { font-size: 20px; font-weight: 400; letter-spacing: 1px; margin-top: 5px; text-transform: uppercase; }
+    #cosmos-view .game-rating-box { text-align: right; }
+    #cosmos-view .rating-label { font-size: 8px; color: var(--cv-text-dim); }
+    #cosmos-view .rating-val { font-size: 24px; font-weight: 300; color: #fff; }
+    #cosmos-view .metric-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 10px; }
+    #cosmos-view .heat-bar-container { flex-grow: 1; height: 4px; background: var(--cv-line-light); margin: 0 15px; position: relative; }
+    #cosmos-view .heat-bar-fill { height: 100%; background: var(--cv-text-main); width: 0%; box-shadow: 0 0 8px rgba(255,255,255,0.5); }
+    #cosmos-view .tags-container { display: flex; flex-wrap: wrap; gap: 6px; margin: 15px 0; }
+    #cosmos-view .tag { font-size: 9px; border: 1px solid var(--cv-line-solid); padding: 3px 6px; color: var(--cv-text-dim); letter-spacing: 1px; text-transform: uppercase; }
+    #cosmos-view .game-desc { font-family: 'Inter', sans-serif; font-size: 12px; line-height: 1.6; color: var(--cv-text-dim); margin-bottom: 20px; flex-grow: 1; }
+    #cosmos-view .action-btn {
+      display: block; width: 100%; padding: 12px; background: transparent;
+      border: 1px solid var(--cv-text-main); color: var(--cv-text-main);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 2px; cursor: pointer;
+      position: relative; overflow: hidden; transition: all 0.3s;
+    }
+    #cosmos-view .action-btn:hover { background: var(--cv-text-main); color: var(--cv-bg-void); }
+    #cosmos-view .bottom-board {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      border-top: 1px solid var(--cv-line-light);
+      padding: 12px 30px 14px; display: flex; align-items: center; gap: 20px;
+      background: rgba(3,3,5,0.4);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 20;
+    }
+    #cosmos-view .board-title { font-size: 9px; color: var(--cv-sys-red); letter-spacing: 2px; white-space: nowrap; }
+    #cosmos-view .ticker-container { flex-grow: 1; display: flex; gap: 20px; overflow: hidden; position: relative; }
+    #cosmos-view .ticker-container::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 50px;
+      background: linear-gradient(to right, var(--cv-bg-void), transparent); z-index: 2;
+    }
+    #cosmos-view .ticker-track { display: flex; gap: 30px; animation: cv-scrollTicker 30s linear infinite; }
+    #cosmos-view .board-item { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; cursor: pointer; transition: opacity 0.2s; }
+    #cosmos-view .board-item:hover { opacity: 0.7; }
+    #cosmos-view .board-item:hover .board-name { color: var(--cv-text-main); }
+    #cosmos-view .board-rank { font-size: 10px; color: var(--cv-text-dark); }
+    #cosmos-view .board-name { font-size: 12px; font-weight: 500; transition: color 0.2s; }
+    #cosmos-view .board-heat { font-size: 10px; color: var(--cv-text-dim); }
+    /* 跟随鼠标的浮动游戏卡片 */
+    #cv-float-card {
+      position: fixed; z-index: 9999; pointer-events: none;
+      width: 260px; padding: 16px;
+      background: rgba(3,3,5,0.92);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.15);
+      font-family: 'JetBrains Mono', monospace;
+      color: #d0d0d8; font-size: 11px;
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    #cv-float-card.visible { opacity: 1; transform: translateY(0); }
+    #cv-float-card .fc-status { font-size: 8px; letter-spacing: 2px; margin-bottom: 6px; }
+    #cv-float-card .fc-title { font-size: 16px; font-weight: 500; letter-spacing: 1px; margin-bottom: 8px; }
+    #cv-float-card .fc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+    #cv-float-card .fc-tag { font-size: 8px; border: 1px solid rgba(255,255,255,0.2); padding: 2px 5px; letter-spacing: 1px; }
+    #cv-float-card .fc-meta { display: flex; justify-content: space-between; font-size: 9px; color: rgba(255,255,255,0.4); margin-bottom: 8px; }
+    #cv-float-card .fc-rating { font-size: 20px; font-weight: 300; color: #fff; }
+    #cv-float-card .fc-desc { font-size: 10px; line-height: 1.6; color: rgba(255,255,255,0.45); font-family: 'Inter', sans-serif; }
+
+    #cosmos-view .cv-back-btn {
+      position: fixed; top: 18px; right: 220px; z-index: 1000;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.10);
+      border-radius: 20px; padding: 7px 14px; font-size: 12px; color: #6b7280;
+      cursor: pointer; transition: all .2s; font-family: 'JetBrains Mono', monospace;
+    }
+    #cosmos-view .cv-back-btn:hover { color: #fff; background: rgba(255,255,255,.12); }
+
+  </style>
+</head>
+</head>
 </head>
 <body>
 
@@ -1141,76 +1258,259 @@
 
 <!-- ═══ 方案2：热门游戏星图 ═══ -->
 <div id="cosmos-view">
+  <button class="cv-back-btn" onclick="switchScheme(1)">← 方案一</button>
+  <div class="cv-scanline"></div>
 
-  <!-- 顶部栏 -->
-  <div class="cv-header">
-    <div class="cv-logo">Tap<span>Tap</span></div>
-    <div class="cv-search-wrap">
-      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m21 21-4.35-4.35"/></svg>
-      <input type="text" placeholder="搜索游戏、攻略、帖子…" />
-    </div>
-    <div class="cv-header-spacer"></div>
-    <button class="cv-dl-btn">下载 App</button>
-    <button class="cv-back-btn" onclick="switchScheme(1)" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:20px;padding:7px 14px;font-size:12px;color:#6b7280;cursor:pointer;transition:all .2s;margin-left:8px;">← 方案一</button>
-  </div>
+  <div class="map-container" id="cv-map-container">
+    <svg class="svg-canvas" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <pattern id="cv-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="rgba(255,255,255,0.03)"></circle>
+        </pattern>
+        <filter id="cv-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="2" result="blur"></feGaussianBlur>
+          <feComposite in="SourceGraphic" in2="blur" operator="over"></feComposite>
+        </filter>
+      </defs>
+      <rect width="1000" height="1000" fill="url(#cv-grid)"></rect>
+      <g stroke="rgba(255,255,255,0.08)" fill="none" stroke-width="1">
+        <circle cx="500" cy="500" r="40" stroke="rgba(255,255,255,0.2)" stroke-dasharray="2 4"></circle>
+        <circle cx="500" cy="500" r="80"></circle>
+        <circle cx="500" cy="500" r="150" stroke-dasharray="1 10" stroke-width="2"></circle>
+        <circle cx="500" cy="500" r="220"></circle>
+        <circle cx="500" cy="500" r="230" stroke="rgba(255,255,255,0.03)" stroke-width="10"></circle>
+        <circle cx="500" cy="500" r="320" stroke-dasharray="4 2 1 2"></circle>
+        <circle cx="500" cy="500" r="450" stroke="rgba(255,255,255,0.15)" stroke-width="0.5"></circle>
+        <circle cx="500" cy="500" r="460" stroke-dasharray="1 5" stroke="rgba(255,38,38,0.3)"></circle>
+      </g>
+      <g stroke="rgba(255,255,255,0.15)" stroke-width="0.5" fill="none">
+        <line x1="500" y1="500" x2="350" y2="280" stroke-dasharray="2 2"></line>
+        <line x1="350" y1="280" x2="280" y2="200"></line>
+        <line x1="350" y1="280" x2="400" y2="180"></line>
+        <line x1="500" y1="500" x2="700" y2="600" stroke-dasharray="2 2"></line>
+        <line x1="700" y1="600" x2="820" y2="550"></line>
+        <line x1="100" y1="500" x2="900" y2="500" stroke="rgba(255,255,255,0.03)" stroke-width="1"></line>
+        <line x1="500" y1="100" x2="500" y2="900" stroke="rgba(255,255,255,0.03)" stroke-width="1"></line>
+      </g>
+      <g stroke="rgba(255,255,255,0.2)" stroke-width="1">
+        <line x1="500" y1="50" x2="500" y2="40"></line>
+        <line x1="500" y1="950" x2="500" y2="960"></line>
+        <line x1="50" y1="500" x2="40" y2="500"></line>
+        <line x1="950" y1="500" x2="960" y2="500"></line>
+      </g>
+    </svg>
 
-  <!-- 筛选栏 -->
-  <div class="cv-filterbar">
-    <div class="cv-cat-tabs" id="cvCatTabs">
-      <button class="cv-cat-tab active" data-cat="all">全部</button>
-      <button class="cv-cat-tab" data-cat="action"><span class="cv-cat-dot" style="background:#e5784a"></span>动作</button>
-      <button class="cv-cat-tab" data-cat="rhythm"><span class="cv-cat-dot" style="background:#9d84f5"></span>音游</button>
-      <button class="cv-cat-tab" data-cat="casual"><span class="cv-cat-dot" style="background:#3dba8b"></span>治愈</button>
-      <button class="cv-cat-tab" data-cat="open"><span class="cv-cat-dot" style="background:#4fa8d4"></span>开放</button>
-      <button class="cv-cat-tab" data-cat="rpg"><span class="cv-cat-dot" style="background:#d47fa0"></span>RPG</button>
-    </div>
-    <div class="cv-filter-sep"></div>
-    <div class="cv-sort-tabs" id="cvSortTabs">
-      <button class="cv-sort-tab active" data-sort="hot">热度</button>
-      <button class="cv-sort-tab" data-sort="score">评分</button>
-      <button class="cv-sort-tab" data-sort="new">新品</button>
-    </div>
-    <div class="cv-view-toggle">
-      <button class="cv-view-btn active" id="cvBtnMap" onclick="cvSetView('map')">星图</button>
-      <button class="cv-view-btn" id="cvBtnList" onclick="cvSetView('list')">列表</button>
-    </div>
-  </div>
+    <svg id="cv-cluster-svg" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;display:none;">
+      <line x1="28%" y1="12%" x2="38%" y2="8%" class="cluster-connection" style="--cv-cat-color:var(--cv-cat-rpg)"></line>
+      <line x1="28%" y1="12%" x2="18%" y2="22%" class="cluster-connection" style="--cv-cat-color:var(--cv-cat-rpg)"></line>
+      <line x1="75%" y1="72%" x2="70%" y2="85%" class="cluster-connection" style="--cv-cat-color:var(--cv-cat-action)"></line>
+      <line x1="75%" y1="72%" x2="60%" y2="78%" class="cluster-connection" style="--cv-cat-color:var(--cv-cat-action)"></line>
+      <line x1="65%" y1="15%" x2="72%" y2="8%" class="cluster-connection" style="--cv-cat-color:var(--cv-cat-openworld)"></line>
+      <line x1="65%" y1="15%" x2="75%" y2="25%" class="cluster-connection" style="--cv-cat-color:var(--cv-cat-openworld)"></line>
+    </svg>
 
-  <!-- 主内容区 -->
-  <div class="cv-main" id="cvMain">
-    <canvas id="cvStarCanvas"></canvas>
-    <div id="cvOrbitContainer"></div>
-    <div class="cv-list-view" id="cvListView"></div>
-    <div class="cv-node-card" id="cvCard">
-      <div class="cv-card-header">
-        <div class="cv-card-emoji" id="cvCardEmoji"></div>
-        <div>
-          <div class="cv-card-name" id="cvCardName"></div>
-          <div class="cv-card-genre" id="cvCardGenre"></div>
+    <div class="floating-particles" id="cv-particles"></div>
+
+    <!-- 中心节点 -->
+    <div class="node-container" style="top:50%;left:50%;--cv-cat-color:#ffffff;">
+      <div class="node-core"></div>
+      <div class="node-label" style="top:10px;left:10px;">中心区域</div>
+    </div>
+
+    <!-- RPG 轨道 - 紫色系 -->
+    <div class="node-container size-lg" style="top:25%;left:35%;--cv-cat-color:var(--cv-cat-rpg);" data-name="原神" data-rating="8.4" data-heat="98" data-tags="开放世界, RPG, 动漫" data-desc="踏入提瓦特，这片充满生机与元素能量的广袤世界。你与血亲从其他世界旅行至此，被未知的神明分离、被剥夺力量、坠入沉睡，如今你苏醒过来，面对的是与初来时截然不同的世界。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">原神</div><div class="node-coords">X: -150 Y: -250</div></div>
+
+    <div class="node-container size-lg" style="top:12%;left:28%;--cv-cat-color:var(--cv-cat-rpg);" data-name="崩坏：星穹铁道" data-rating="8.7" data-heat="89" data-tags="RPG, 回合制, 太空" data-desc="穿越银河的冒险之旅。登上星穹列车，与同伴一起穿越万象世界，解救「星核」引发的种种危机，对抗「星神」践踏文明的意图。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">星穹铁道</div><div class="node-coords">X: -220 Y: -380</div></div>
+
+    <div class="node-container" style="top:8%;left:38%;--cv-cat-color:var(--cv-cat-rpg);" data-name="明日方舟" data-rating="8.5" data-heat="87" data-tags="塔防, RPG, 策略" data-desc="战术策略手游。作为罗德岛的指挥官，带领干员们救助受难人群、处理矿石争端、对抗整合运动，在末日世界中寻找希望。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">明日方舟</div><div class="node-coords">X: -120 Y: -420</div></div>
+
+    <div class="node-container" style="top:22%;left:18%;--cv-cat-color:var(--cv-cat-rpg);" data-name="战双帕弥什" data-rating="8.2" data-heat="76" data-tags="ARPG, 科幻, 动作" data-desc="末世科幻题材的3D动作手游。在病毒肆虐的末日世界中，指挥构造体与人类意识的复苏，为了人类的未来而战。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">战双帕弥什</div><div class="node-coords">X: -320 Y: -280</div></div>
+
+    <div class="node-container size-sm" style="top:5%;left:22%;--cv-cat-color:var(--cv-cat-rpg);" data-name="FGO" data-rating="8.0" data-heat="72" data-tags="卡牌, RPG, 剧情" data-desc="TYPE-MOON推出的智能手机专用角色扮演游戏。穿越时空，修正人类历史的特异点，与英灵们一同守护人类的未来。"><div class="node-core"></div><div class="node-label">FGO</div><div class="node-coords">X: -280 Y: -450</div></div>
+
+    <div class="node-container size-sm" style="top:28%;left:12%;--cv-cat-color:var(--cv-cat-rpg);" data-name="阴阳师" data-rating="7.8" data-heat="68" data-tags="回合制, RPG, 和风" data-desc="网易3D日式和风手游。身为阴阳师，收集各式式神，探索充满神秘色彩的平安京，解开一个个奇幻诡异的案件。"><div class="node-core"></div><div class="node-label">阴阳师</div><div class="node-coords">X: -380 Y: -220</div></div>
+
+    <div class="node-container size-sm" style="top:15%;left:15%;--cv-cat-color:var(--cv-cat-rpg);" data-name="碧蓝航线" data-rating="8.1" data-heat="70" data-tags="弹幕, RPG, 养成" data-desc="即时海战手游。化身指挥官，与超过300位性格各异的舰娘少女一起，在波澜壮阔的海面上展开史诗般的战斗。"><div class="node-core"></div><div class="node-label">碧蓝航线</div><div class="node-coords">X: -350 Y: -350</div></div>
+
+    <div class="node-container size-sm" style="top:32%;left:22%;--cv-cat-color:var(--cv-cat-rpg);" data-name="幻塔" data-rating="7.5" data-heat="65" data-tags="开放世界, RPG, 科幻" data-desc="完美世界游戏旗下Hotta Studio自主研发的轻科幻开放世界手游。在艾达星的无缝大世界中自由探索，解谜战斗。"><div class="node-core"></div><div class="node-label">幻塔</div><div class="node-coords">X: -280 Y: -180</div></div>
+
+    <div class="node-container size-sm" style="top:6%;left:45%;--cv-cat-color:var(--cv-cat-rpg);" data-name="公主连结" data-rating="8.4" data-heat="78" data-tags="RPG, 动画, 剧情" data-desc="Cygames出品的异世界幻想番剧手游。与超过50位性格各异的超萌少女们一起，在阿斯特莱亚大陆展开梦幻冒险。"><div class="node-core"></div><div class="node-label">公主连结</div><div class="node-coords">X: -50 Y: -440</div></div>
+
+    <div class="node-container size-sm" style="top:18%;left:8%;--cv-cat-color:var(--cv-cat-rpg);" data-name="火影忍者" data-rating="7.6" data-heat="71" data-tags="动作, RPG, 格斗" data-desc="正版火影忍者格斗手游。重温火影经典剧情，收集忍者，体验酣畅淋漓的忍术格斗连打和全屏奥义大招。"><div class="node-core"></div><div class="node-label">火影忍者</div><div class="node-coords">X: -420 Y: -320</div></div>
+
+    <div class="node-container size-sm" style="top:4%;left:32%;--cv-cat-color:var(--cv-cat-rpg);" data-name="少女前线" data-rating="7.9" data-heat="64" data-tags="策略, RPG, 养成" data-desc="战术策略养成手游。扮演格里芬军事承包商的指挥官，指挥战术少女完成维护世界稳定的任务。"><div class="node-core"></div><div class="node-label">少女前线</div><div class="node-coords">X: -180 Y: -460</div></div>
+
+    <!-- ACTION 轨道 - 红色系 -->
+    <div class="node-container size-lg" style="top:65%;left:70%;--cv-cat-color:var(--cv-cat-action);" data-name="和平精英" data-rating="7.9" data-heat="95" data-tags="射击, 战术, 竞技" data-desc="腾讯光子工作室群自研打造的反恐军事竞赛体验手游。虚幻引擎4研发，次世代完美画质，极致视听感受。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">和平精英</div><div class="node-coords">X: +200 Y: +150</div></div>
+
+    <div class="node-container size-lg" style="top:72%;left:75%;--cv-cat-color:var(--cv-cat-action);" data-name="使命召唤手游" data-rating="8.0" data-heat="85" data-tags="FPS, 射击, 竞技" data-desc="动视与腾讯联合推出的大型多人在线第一人称射击手游。主机级画质，经典地图与模式，完美还原COD体验。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">使命召唤手游</div><div class="node-coords">X: +250 Y: +220</div></div>
+
+    <div class="node-container" style="top:85%;left:70%;--cv-cat-color:var(--cv-cat-action);" data-name="荒野行动" data-rating="7.4" data-heat="78" data-tags="射击, 生存, 战术" data-desc="网易出品的百人竞技手游。空降荒野，搜寻装备，在不断缩小的安全区内生存到最后。多种创新玩法等你体验。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">荒野行动</div><div class="node-coords">X: +200 Y: +350</div></div>
+
+    <div class="node-container" style="top:78%;left:60%;--cv-cat-color:var(--cv-cat-action);" data-name="穿越火线" data-rating="7.6" data-heat="82" data-tags="FPS, 射击, 经典" data-desc="国民级枪战手游。经典地图、经典玩法完美还原，爆破、团队、个人竞技等多样模式，随时随地畅享枪战快感。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">穿越火线</div><div class="node-coords">X: +100 Y: +280</div></div>
+
+    <div class="node-container size-sm" style="top:90%;left:55%;--cv-cat-color:var(--cv-cat-action);" data-name="王牌战士" data-rating="7.1" data-heat="58" data-tags="射击, 英雄, 竞技" data-desc="多角色射击手游。选择各具特色的英雄角色，在不同地图中展开热血枪战，体验畅快的技能射击对决。"><div class="node-core"></div><div class="node-label">王牌战士</div><div class="node-coords">X: +50 Y: +400</div></div>
+
+    <div class="node-container size-sm" style="top:68%;left:88%;--cv-cat-color:var(--cv-cat-action);" data-name="量子特攻" data-rating="6.9" data-heat="51" data-tags="射击, 科幻, 战术" data-desc="科幻题材战术竞技手游。超能战术竞技，攀爬、滑翔、翻滚等动作元素融入射击，带来全新战术体验。"><div class="node-core"></div><div class="node-label">量子特攻</div><div class="node-coords">X: +380 Y: +180</div></div>
+
+    <div class="node-container size-sm" style="top:82%;left:82%;--cv-cat-color:var(--cv-cat-action);" data-name="香肠派对" data-rating="7.8" data-heat="73" data-tags="射击, 生存, 搞笑" data-desc="外形搞怪但内核过硬的荒岛特训吃鸡游戏。百人竞技，搞怪造型，轻松上手却深度十足的战术竞技体验。"><div class="node-core"></div><div class="node-label">香肠派对</div><div class="node-coords">X: +320 Y: +320</div></div>
+
+    <div class="node-container size-sm" style="top:75%;left:50%;--cv-cat-color:var(--cv-cat-action);" data-name="暗区突围" data-rating="7.7" data-heat="69" data-tags="射击, 战术, 硬核" data-desc="腾讯硬核射击手游。高拟真硬核射击，沉浸式暗区战场，搜集物资，成功撤离，体验真实的战场博弈。"><div class="node-core"></div><div class="node-label">暗区突围</div><div class="node-coords">X: 0 Y: +250</div></div>
+
+    <div class="node-container size-sm" style="top:85%;left:90%;--cv-cat-color:var(--cv-cat-action);" data-name="Apex英雄" data-rating="7.8" data-heat="72" data-tags="射击, 英雄, 战术" data-desc="EA战术竞技手游。传奇英雄技能系统，小队战术配合，快节奏高强度竞技，体验不一样的战术竞技。"><div class="node-core"></div><div class="node-label">Apex英雄</div><div class="node-coords">X: +400 Y: +350</div></div>
+
+    <div class="node-container size-sm" style="top:60%;left:82%;--cv-cat-color:var(--cv-cat-action);" data-name="Free Fire" data-rating="7.3" data-heat="61" data-tags="射击, 生存, 快节奏" data-desc="快节奏生存射击手游。50人空降孤岛，10分钟一局，极速竞技，随时随地享受吃鸡快感。"><div class="node-core"></div><div class="node-label">Free Fire</div><div class="node-coords">X: +320 Y: +100</div></div>
+
+    <!-- OPEN WORLD 轨道 - 金色系 -->
+    <div class="node-container size-lg" style="top:20%;left:60%;--cv-cat-color:var(--cv-cat-openworld);" data-name="我的世界" data-rating="9.8" data-heat="92" data-tags="开放世界, 沙盒, 生存" data-desc="探索无限的世界，建造一切——从最简单的房屋到最宏伟的城堡。在创造模式下拥有无限资源，或在生存模式中深入地下世界，制作武器和盔甲来抵御危险的生物。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">我的世界</div><div class="node-coords">X: +100 Y: -300</div></div>
+
+    <div class="node-container size-lg" style="top:15%;left:65%;--cv-cat-color:var(--cv-cat-openworld);" data-name="光·遇" data-rating="8.6" data-heat="88" data-tags="社交, 治愈, 冒险" data-desc="网易代理的社交冒险游戏。在天空王国中与陌生人携手同行，在云端翱翔，感受温暖的灵魂相遇。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">光·遇</div><div class="node-coords">X: +150 Y: -350</div></div>
+
+    <div class="node-container" style="top:8%;left:72%;--cv-cat-color:var(--cv-cat-openworld);" data-name="妄想山海" data-rating="7.2" data-heat="65" data-tags="开放世界, 山海经, 生存" data-desc="腾讯首款山海经开放世界手游。无缝大地图，自由建造，捕捉异兽，在山海经世界中展开无尽可能。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">妄想山海</div><div class="node-coords">X: +220 Y: -420</div></div>
+
+    <div class="node-container size-sm" style="top:5%;left:58%;--cv-cat-color:var(--cv-cat-openworld);" data-name="塞尔达传说" data-rating="9.8" data-heat="96" data-tags="开放世界, 冒险, 任天堂" data-desc="任天堂殿堂级开放世界冒险游戏。在广袤的海拉鲁大陆自由探索，解谜、战斗、发现无限可能。"><div class="node-core"></div><div class="node-label">塞尔达传说</div><div class="node-coords">X: +80 Y: -450</div></div>
+
+    <div class="node-container size-sm" style="top:12%;left:82%;--cv-cat-color:var(--cv-cat-openworld);" data-name="创造与魔法" data-rating="7.0" data-heat="62" data-tags="沙盒, 开放世界, 生存" data-desc="高自由度生存手游。改造环境，自由建造房屋、城池，探险、交友、副本，体验沙盒世界的无限可能。"><div class="node-core"></div><div class="node-label">创造与魔法</div><div class="node-coords">X: +320 Y: -380</div></div>
+
+    <div class="node-container size-sm" style="top:6%;left:52%;--cv-cat-color:var(--cv-cat-openworld);" data-name="泰拉瑞亚" data-rating="9.2" data-heat="84" data-tags="沙盒, 像素, 冒险" data-desc="Re-Logic开发的2D沙盒动作冒险游戏。挖掘、战斗、探索、建造，在这个像素世界中创造属于自己的冒险。"><div class="node-core"></div><div class="node-label">泰拉瑞亚</div><div class="node-coords">X: +20 Y: -440</div></div>
+
+    <div class="node-container size-sm" style="top:20%;left:88%;--cv-cat-color:var(--cv-cat-openworld);" data-name="饥荒" data-rating="8.5" data-heat="77" data-tags="生存, 冒险, 暗黑" data-desc="Klei出品的生存冒险游戏。在诡异荒野中求生，收集资源，建造基地，对抗怪物，揭开世界的秘密。"><div class="node-core"></div><div class="node-label">饥荒</div><div class="node-coords">X: +380 Y: -300</div></div>
+
+    <div class="node-container size-sm" style="top:28%;left:92%;--cv-cat-color:var(--cv-cat-openworld);" data-name="星露谷物语" data-rating="9.1" data-heat="83" data-tags="农场, RPG, 治愈" data-desc="ConcernedApe开发的农场经营RPG。继承爷爷留下的农场，种植作物，饲养动物，与村民建立友谊。"><div class="node-core"></div><div class="node-label">星露谷物语</div><div class="node-coords">X: +420 Y: -220</div></div>
+
+    <div class="node-container size-sm" style="top:45%;left:88%;--cv-cat-color:var(--cv-cat-openworld);" data-name="艾尔登法环" data-rating="9.5" data-heat="94" data-tags="开放世界, 魂系, 动作" data-desc="FromSoftware出品的开放世界动作RPG。在交界地探索神秘世界，挑战强大敌人，成为艾尔登之王。"><div class="node-core"></div><div class="node-label">艾尔登法环</div><div class="node-coords">X: +380 Y: -50</div></div>
+
+    <!-- RHYTHM 轨道 - 青色系 -->
+    <div class="node-container size-lg" style="top:40%;left:92%;--cv-cat-color:var(--cv-cat-rhythm);" data-name="Phigros" data-rating="9.6" data-heat="82" data-tags="音游, 独立, 电音" data-desc="鸽游出品的非定型多判定线下落式音游。创新的谱面设计，动态判定线，带来前所未有的音游体验。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">Phigros</div><div class="node-coords">X: +420 Y: -60</div></div>
+
+    <div class="node-container" style="top:55%;left:95%;--cv-cat-color:var(--cv-cat-rhythm);" data-name="Arcaea" data-rating="9.3" data-heat="79" data-tags="音游, 3D, 剧情" data-desc="lowiro开发的立体下落式音乐游戏。3D立体谱面，优美剧情，在光与对立的世界中体验音乐之旅。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">Arcaea</div><div class="node-coords">X: +450 Y: +50</div></div>
+
+    <div class="node-container" style="top:32%;left:95%;--cv-cat-color:var(--cv-cat-rhythm);" data-name="Cytus II" data-rating="9.0" data-heat="75" data-tags="音游, 剧情, 雷亚" data-desc="雷亚游戏出品的音乐节奏游戏。延续Cytus经典玩法，全新角色系统，在网络世界中揭开剧情谜团。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">Cytus II</div><div class="node-coords">X: +450 Y: -180</div></div>
+
+    <div class="node-container size-sm" style="top:58%;left:90%;--cv-cat-color:var(--cv-cat-rhythm);" data-name="喵斯快跑" data-rating="8.8" data-heat="71" data-tags="音游, 跑酷, 二次元" data-desc="PeroPeroGames开发的音乐跑酷游戏。跟随音乐节奏击败敌人、躲避障碍，与可爱的角色们一起奔跑。"><div class="node-core"></div><div class="node-label">喵斯快跑</div><div class="node-coords">X: +400 Y: +80</div></div>
+
+    <div class="node-container size-sm" style="top:35%;left:95%;--cv-cat-color:var(--cv-cat-rhythm);" data-name="Deemo" data-rating="9.1" data-heat="76" data-tags="音游, 钢琴, 治愈" data-desc="雷亚经典钢琴音乐游戏。在树屋中与神秘女孩相遇，通过弹奏钢琴让树苗成长，揭开感人故事。"><div class="node-core"></div><div class="node-label">Deemo</div><div class="node-coords">X: +450 Y: -150</div></div>
+
+    <div class="node-container size-sm" style="top:50%;left:85%;--cv-cat-color:var(--cv-cat-rhythm);" data-name="BanG Dream!" data-rating="8.4" data-heat="72" data-tags="音游, 乐队, 动漫" data-desc="少女乐团派对。7支独特风格的少女乐队，原创与翻唱曲目，协力演出与竞技模式并存。"><div class="node-core"></div><div class="node-label">BanG Dream!</div><div class="node-coords">X: +350 Y: 0</div></div>
+
+    <div class="node-container size-sm" style="top:28%;left:88%;--cv-cat-color:var(--cv-cat-rhythm);" data-name="pjsk" data-rating="8.6" data-heat="74" data-tags="音游, 初音, 剧情" data-desc="Colorful Stage! feat.初音未来。与虚拟歌手们在「世界」中相遇，体验Vocaloid歌曲与原创剧情的融合。"><div class="node-core"></div><div class="node-label">pjsk</div><div class="node-coords">X: +380 Y: -220</div></div>
+
+    <div class="node-container size-sm" style="top:65%;left:95%;--cv-cat-color:var(--cv-cat-rhythm);" data-name="D4DJ" data-rating="7.8" data-heat="61" data-tags="音游, DJ, 动画" data-desc="Bushiroad出品的DJ主题音乐游戏。6支DJ组合，多样音乐风格，在混合混音中享受音乐盛宴。"><div class="node-core"></div><div class="node-label">D4DJ</div><div class="node-coords">X: +450 Y: +150</div></div>
+
+    <!-- SPORTS 轨道 - 绿色系 -->
+    <div class="node-container size-lg" style="top:72%;left:25%;--cv-cat-color:var(--cv-cat-sports);" data-name="实况足球 2024" data-rating="7.9" data-heat="75" data-tags="体育, 足球, 竞技" data-desc="KONAMI正版授权足球手游。虚幻引擎4打造，主机级画质，实时PVP公平竞技，体验真实足球操控。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">实况足球 2024</div><div class="node-coords">X: -250 Y: +220</div></div>
+
+    <div class="node-container" style="top:85%;left:30%;--cv-cat-color:var(--cv-cat-sports);" data-name="FIFA足球世界" data-rating="7.1" data-heat="69" data-tags="体育, 足球, FIFA" data-desc="EA SPORTS正版授权的FIFA足球手游。超过30个联赛、650支真实球队、17000名真实球员，体验最真实的足球手游。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">FIFA足球</div><div class="node-coords">X: -200 Y: +350</div></div>
+
+    <div class="node-container" style="top:78%;left:18%;--cv-cat-color:var(--cv-cat-sports);" data-name="NBA2K Mobile" data-rating="7.0" data-heat="63" data-tags="体育, 篮球, NBA" data-desc="2K出品的正版NBA手游。收集NBA球星卡牌，组建梦之队，在5v5实时对战中展现篮球技巧。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">NBA2K</div><div class="node-coords">X: -320 Y: +280</div></div>
+
+    <div class="node-container size-sm" style="top:90%;left:38%;--cv-cat-color:var(--cv-cat-sports);" data-name="QQ飞车" data-rating="7.6" data-heat="72" data-tags="竞速, 赛车, 休闲" data-desc="腾讯首款3D赛车竞速手游。原版端游团队打造，操作手感完美还原，竞速、道具、剧情等多种玩法。"><div class="node-core"></div><div class="node-label">QQ飞车</div><div class="node-coords">X: -120 Y: +400</div></div>
+
+    <div class="node-container size-sm" style="top:68%;left:12%;--cv-cat-color:var(--cv-cat-sports);" data-name="狂野飙车9" data-rating="8.0" data-heat="74" data-tags="竞速, 赛车, 街机" data-desc="Gameloft出品的赛车竞速手游。主机级画质，顶级豪车云集，在世界各地的真实赛道中体验极速狂飙。"><div class="node-core"></div><div class="node-label">狂野飙车9</div><div class="node-coords">X: -380 Y: +180</div></div>
+
+    <div class="node-container size-sm" style="top:92%;left:20%;--cv-cat-color:var(--cv-cat-sports);" data-name="跑跑卡丁车" data-rating="7.3" data-heat="65" data-tags="竞速, 赛车, 休闲" data-desc="世纪天成正版授权手游。经典角色、经典赛道回归，操作手感优化，重温童年漂移记忆。"><div class="node-core"></div><div class="node-label">跑跑卡丁车</div><div class="node-coords">X: -300 Y: +420</div></div>
+
+    <!-- HEALING 轨道 - 粉色系 -->
+    <div class="node-container size-lg" style="top:35%;left:5%;--cv-cat-color:var(--cv-cat-healing);" data-name="纪念碑谷" data-rating="9.4" data-heat="86" data-tags="解谜, 艺术, 治愈" data-desc="USTWO出品的视觉解谜游戏。通过探索隐藏小路、发现视力错觉以及击败神秘的乌鸦人来帮助沉默公主艾达走出纪念碑迷阵。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">纪念碑谷</div><div class="node-coords">X: -450 Y: -150</div></div>
+
+    <div class="node-container" style="top:48%;left:2%;--cv-cat-color:var(--cv-cat-healing);" data-name="旅行青蛙" data-rating="8.0" data-heat="71" data-tags="放置, 养成, 治愈" data-desc="Hit-Point出品的中国之旅行青蛙。养一只喜欢旅行的小青蛙，为它准备行囊，等待它寄回明信片和土特产。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">旅行青蛙</div><div class="node-coords">X: -480 Y: -20</div></div>
+
+    <div class="node-container" style="top:55%;left:5%;--cv-cat-color:var(--cv-cat-healing);" data-name="动物餐厅" data-rating="7.8" data-heat="68" data-tags="经营, 放置, 治愈" data-desc="温暖的模拟经营游戏。收养一只流浪猫，经营一家餐厅，学习各种菜谱，与动物们建立羁绊。"><div class="node-ring outer"></div><div class="node-ring inner"></div><div class="node-core"></div><div class="node-label">动物餐厅</div><div class="node-coords">X: -450 Y: +50</div></div>
+
+    <div class="node-container size-sm" style="top:28%;left:2%;--cv-cat-color:var(--cv-cat-healing);" data-name="阿尔托的冒险" data-rating="8.5" data-heat="73" data-tags="滑雪, 跑酷, 唯美" data-desc="Snowman出品的唯美滑雪游戏。在群山之间滑降，跳过悬崖，穿过树林，体验极致的禅意滑雪。"><div class="node-core"></div><div class="node-label">阿尔托冒险</div><div class="node-coords">X: -480 Y: -220</div></div>
+
+    <div class="node-container size-sm" style="top:42%;left:8%;--cv-cat-color:var(--cv-cat-healing);" data-name="风之旅人" data-rating="9.3" data-heat="78" data-tags="冒险, 艺术, 社交" data-desc="thatgamecompany出品的艺术游戏。身着斗篷的旅人在沙漠中前行，偶遇其他玩家，共同探索古老遗迹。"><div class="node-core"></div><div class="node-label">风之旅人</div><div class="node-coords">X: -420 Y: -80</div></div>
+
+    <div class="node-container size-sm" style="top:62%;left:2%;--cv-cat-color:var(--cv-cat-healing);" data-name="花园之间" data-rating="8.2" data-heat="65" data-tags="解谜, 冒险, 友情" data-desc="The Voxel Agents出品的时间解谜游戏。操控时间倒流，探索超现实岛屿，揭开两位好友的友谊故事。"><div class="node-core"></div><div class="node-label">花园之间</div><div class="node-coords">X: -480 Y: +120</div></div>
+
+    <div class="node-container size-sm" style="top:22%;left:5%;--cv-cat-color:var(--cv-cat-healing);" data-name="Gris" data-rating="9.1" data-heat="74" data-tags="平台, 艺术, 治愈" data-desc="Nomada Studio出品的艺术平台游戏。在悲伤中前行，在水彩画般的世界中探索，找回色彩与希望。"><div class="node-core"></div><div class="node-label">Gris</div><div class="node-coords">X: -450 Y: -280</div></div>
+
+    <div class="node-container size-sm" style="top:72%;left:2%;--cv-cat-color:var(--cv-cat-healing);" data-name="Ori" data-rating="9.5" data-heat="81" data-tags="平台, 银河城, 唯美" data-desc="Moon Studios出品的银河恶魔城游戏。操控灵树之子奥里，在绝美森林中冒险，拯救危难中的尼博尔山。"><div class="node-core"></div><div class="node-label">Ori</div><div class="node-coords">X: -480 Y: +220</div></div>
+
+  </div><!-- /map-container -->
+
+  <!-- UI 覆盖层 -->
+  <div class="ui-layer">
+    <!-- 左上：品牌 + 筛选 -->
+    <div class="top-left">
+      <div class="ui-panel branding" style="padding:15px;">
+        <h1>TAPTAP 星系图</h1>
+        <div class="subtitle">可视化阵列 v2.4</div>
+      </div>
+      <div class="ui-panel" style="padding:15px;">
+        <div class="control-group">
+          <div class="control-label">品类</div>
+          <ul class="filter-list" id="cv-filter-list">
+            <li class="filter-item active"><span class="cat-dot" style="color:#fff;background:#fff;display:inline-block;"></span> 全部游戏</li>
+            <li class="filter-item"><span class="cat-dot" style="color:var(--cv-cat-action);background:var(--cv-cat-action);display:inline-block;"></span> 动作 / 射击</li>
+            <li class="filter-item"><span class="cat-dot" style="color:var(--cv-cat-rpg);background:var(--cv-cat-rpg);display:inline-block;"></span> RPG / 抽卡</li>
+            <li class="filter-item"><span class="cat-dot" style="color:var(--cv-cat-openworld);background:var(--cv-cat-openworld);display:inline-block;"></span> 开放世界</li>
+            <li class="filter-item"><span class="cat-dot" style="color:var(--cv-cat-rhythm);background:var(--cv-cat-rhythm);display:inline-block;"></span> 音游</li>
+            <li class="filter-item"><span class="cat-dot" style="color:var(--cv-cat-sports);background:var(--cv-cat-sports);display:inline-block;"></span> 体育 / 模拟</li>
+            <li class="filter-item"><span class="cat-dot" style="color:var(--cv-cat-healing);background:var(--cv-cat-healing);display:inline-block;"></span> 治愈 / 解谜</li>
+          </ul>
+        </div>
+        <div class="sort-row">
+          <button class="sort-btn active">热度</button>
+          <button class="sort-btn">评分</button>
+          <button class="sort-btn">新品</button>
         </div>
       </div>
-      <div class="cv-card-stats">
-        <div class="cv-card-stat">
-          <span class="cv-card-stat-val" id="cvCardScore"></span>
-          <span class="cv-card-stat-lbl">评分</span>
-        </div>
-        <div class="cv-card-stat">
-          <span class="cv-card-stat-val" id="cvCardHot"></span>
-          <span class="cv-card-stat-lbl">热度</span>
+    </div>
+
+    <!-- 右上：视图切换 + 系统状态 -->
+    <div class="top-right">
+      <div class="view-toggle ui-panel" id="cv-view-toggle">
+        <button class="view-btn active" id="cv-btn-orbit">星系全图</button>
+        <button class="view-btn" id="cv-btn-cluster">品类聚合</button>
+      </div>
+    </div>
+
+    <!-- 中右：目标面板 -->
+    <div class="target-panel ui-panel" id="cv-target-readout">
+      <div class="target-header">
+        <div class="target-status">未选择目标</div>
+        <div style="font-size:8px;color:var(--cv-text-dim);">ID: ----</div>
+      </div>
+      <div style="flex-grow:1;display:flex;align-items:center;justify-content:center;color:var(--cv-text-dark);font-size:10px;letter-spacing:2px;">
+        等待选择...
+      </div>
+    </div>
+
+    <!-- 底部：热榜 ticker -->
+    <div class="bottom-board">
+      <div class="board-title">热榜</div>
+      <div class="ticker-container">
+        <div class="ticker-track" id="cv-ticker">
+          <div class="board-item"><span class="board-rank">#01</span><span class="board-name">塞尔达传说</span><span class="board-heat">热度 96</span></div>
+          <div class="board-item"><span class="board-rank">#02</span><span class="board-name">和平精英</span><span class="board-heat">热度 95</span></div>
+          <div class="board-item"><span class="board-rank">#03</span><span class="board-name">艾尔登法环</span><span class="board-heat">热度 94</span></div>
+          <div class="board-item"><span class="board-rank">#04</span><span class="board-name">我的世界</span><span class="board-heat">热度 92</span></div>
+          <div class="board-item"><span class="board-rank">#05</span><span class="board-name">原神</span><span class="board-heat">热度 98</span></div>
+          <div class="board-item"><span class="board-rank">#06</span><span class="board-name">崩坏：星穹铁道</span><span class="board-heat">热度 89</span></div>
+          <div class="board-item"><span class="board-rank">#07</span><span class="board-name">光·遇</span><span class="board-heat">热度 88</span></div>
+          <div class="board-item"><span class="board-rank">#08</span><span class="board-name">Phigros</span><span class="board-heat">热度 82</span></div>
+          <div class="board-item"><span class="board-rank">#09</span><span class="board-name">明日方舟</span><span class="board-heat">热度 87</span></div>
+          <div class="board-item"><span class="board-rank">#10</span><span class="board-name">使命召唤手游</span><span class="board-heat">热度 85</span></div>
+          <div class="board-item"><span class="board-rank">#01</span><span class="board-name">塞尔达传说</span><span class="board-heat">热度 96</span></div>
+          <div class="board-item"><span class="board-rank">#02</span><span class="board-name">和平精英</span><span class="board-heat">热度 95</span></div>
+          <div class="board-item"><span class="board-rank">#03</span><span class="board-name">艾尔登法环</span><span class="board-heat">热度 94</span></div>
+          <div class="board-item"><span class="board-rank">#04</span><span class="board-name">我的世界</span><span class="board-heat">热度 92</span></div>
+          <div class="board-item"><span class="board-rank">#05</span><span class="board-name">原神</span><span class="board-heat">热度 98</span></div>
+          <div class="board-item"><span class="board-rank">#06</span><span class="board-name">崩坏：星穹铁道</span><span class="board-heat">热度 89</span></div>
+          <div class="board-item"><span class="board-rank">#07</span><span class="board-name">光·遇</span><span class="board-heat">热度 88</span></div>
+          <div class="board-item"><span class="board-rank">#08</span><span class="board-name">Phigros</span><span class="board-heat">热度 82</span></div>
+          <div class="board-item"><span class="board-rank">#09</span><span class="board-name">明日方舟</span><span class="board-heat">热度 87</span></div>
+          <div class="board-item"><span class="board-rank">#10</span><span class="board-name">使命召唤手游</span><span class="board-heat">热度 85</span></div>
         </div>
       </div>
-      <div class="cv-card-tags" id="cvCardTags"></div>
-      <div class="cv-card-desc" id="cvCardDesc"></div>
-      <button class="cv-card-btn" id="cvCardBtn">查看详情 →</button>
     </div>
-  </div>
+  </div><!-- /ui-layer -->
 
-  <!-- 底部状态栏 -->
-  <div class="cv-statusbar">
-    <div class="cv-status-dot"></div>
-    <span class="cv-status-text">热门 Top 100 · 实时榜单</span>
-    <span class="cv-status-count" id="cvStatusCount">共 100 款游戏</span>
-  </div>
+  <!-- 跟随鼠标的浮动游戏卡片 -->
+  <div id="cv-float-card"></div>
+
+</div>
 
 </div>
 <div class="header-outer">
@@ -2077,6 +2377,14 @@
 // ════════════════════════════════════════════════════════════
 //  方案切换
 // ════════════════════════════════════════════════════════════
+// 若 URL 含 scheme=2 参数，优先激活方案2（从详情页返回时使用）
+(function() {
+  const urlParams = new URLSearchParams(location.search);
+  if (urlParams.get('scheme') === '2') {
+    localStorage.setItem('taptap_scheme', '2');
+  }
+})();
+
 function switchScheme(n) {
   localStorage.setItem('taptap_scheme', n);
   applyScheme(n);
@@ -2101,545 +2409,317 @@ function applyScheme(n) {
     cosmos.classList.remove('active');
   }
 }
+// ── 页面加载时从 localStorage 恢复上次选择的方案 ──────────────
 (function() {
   const s = localStorage.getItem('taptap_scheme') || '1';
   applyScheme(+s);
 })();
 
 // ════════════════════════════════════════════════════════════
-//  热门游戏星图 — Top 100 + 漂浮动画
+// 方案2 — 星系图谱交互 JS（作用域限定 IIFE）
 // ════════════════════════════════════════════════════════════
 (function() {
 
-const CAT_COLORS = {
-  action:'#e5784a', rhythm:'#9d84f5', casual:'#3dba8b',
-  open:'#4fa8d4',   rpg:'#d47fa0',   strategy:'#f0c040',
-  sport:'#60c4a8',  sim:'#c084fc'
-};
-// 各分类文字深色（用于行星和太阳标签）
-const CAT_TEXT_COLORS = {
-  action:'#732303', rhythm:'#3d2870', casual:'#145038',
-  open:'#1a4a6e',   rpg:'#6b2040',   strategy:'#7a5c00',
-  sport:'#1e5c4a',  sim:'#5a2080'
-};
-const CAT_LABELS = {
-  action:'射击·竞技', rhythm:'音乐·节奏', casual:'治愈·休闲',
-  open:'开放世界',   rpg:'角色扮演',   strategy:'策略·战棋',
-  sport:'体育竞技',  sim:'模拟经营'
-};
+  const nodes = document.querySelectorAll('#cosmos-view .node-container');
+  const readoutPanel = document.getElementById('cv-target-readout');
+  const mapContainer = document.getElementById('cv-map-container');
+  const clusterSvg = document.getElementById('cv-cluster-svg');
 
-const ALL_GAMES = [
-  // 动作 ──────────────────────────────────────────────────────
-  {id:'delta', name:'三角洲行动',  abbr:'三角', cat:'action',   score:8.5,hs:98,hot:true, tags:['FPS','战术'],   desc:'高度还原军事战术，战场沉浸感极强。'},
-  {id:'cod',   name:'使命召唤手游',abbr:'COD',  cat:'action',   score:8.1,hs:82,hot:false,tags:['FPS','竞技'],   desc:'移动端FPS标杆，快节奏战斗设计。'},
-  {id:'pubg',  name:'PUBG Mobile',abbr:'PB',   cat:'action',   score:7.9,hs:75,hot:false,tags:['大逃杀','生存'],desc:'移动端大逃杀开创者，策略枪法并重。'},
-  {id:'apex',  name:'Apex英雄移动',abbr:'Ax',  cat:'action',   score:7.6,hs:63,hot:false,tags:['英雄','竞技'],  desc:'英雄技能与大逃杀的完美融合。'},
-  {id:'ark',   name:'明日方舟',   abbr:'方舟',  cat:'action',   score:9.0,hs:85,hot:true, tags:['塔防','策略'],  desc:'深度策略养成，剧情和世界观极为出色。'},
-  {id:'cf',    name:'穿越火线手游',abbr:'CF',  cat:'action',   score:7.8,hs:68,hot:false,tags:['FPS','经典'],   desc:'国民级FPS，情怀与竞技并存。'},
-  {id:'bs',    name:'荒野乱斗',   abbr:'BS',   cat:'action',   score:8.3,hs:78,hot:true, tags:['对战','休闲'],  desc:'快节奏多人对战，随时随地开战。'},
-  {id:'cr',    name:'皇室战争',   abbr:'CR',   cat:'action',   score:8.6,hs:80,hot:false,tags:['策略','对战'],  desc:'Supercell经典之作，实时策略卡牌对战。'},
-  {id:'wf',    name:'战双帕弥什', abbr:'战双',  cat:'action',   score:8.4,hs:72,hot:true, tags:['ARPG','剧情'],  desc:'末世机甲动作游戏，剧情震撼人心。'},
-  {id:'pgr',   name:'鸣潮',       abbr:'鸣潮',  cat:'action',   score:8.7,hs:88,hot:true, tags:['开放','动作'],  desc:'库洛新作，高品质开放世界动作游戏。'},
-  {id:'zzr',   name:'崩坏3',      abbr:'崩3',  cat:'action',   score:9.1,hs:86,hot:true, tags:['动作','剧情'],  desc:'米哈游神作，动作与剧情完美结合。'},
-  {id:'mg',    name:'暗区突围',   abbr:'暗区',  cat:'action',   score:7.8,hs:65,hot:false,tags:['FPS','生存'],   desc:'硬核暗区生存，装备争夺极限体验。'},
-  {id:'spd',   name:'无畏契约手游',abbr:'VAL', cat:'action',   score:8.2,hs:76,hot:true, tags:['战术','FPS'],   desc:'Riot出品战术射击游戏，精准对抗。'},
-  {id:'ml',    name:'血战长空',   abbr:'长空',  cat:'action',   score:7.7,hs:58,hot:false,tags:['飞行','射击'],  desc:'二战空战题材，全真空中格斗。'},
-  {id:'sfs',   name:'影之刃零',   abbr:'影刃',  cat:'action',   score:8.0,hs:70,hot:false,tags:['武侠','动作'],  desc:'武侠动作游戏，影子机制玩法创新。'},
-  // 音游 ──────────────────────────────────────────────────────
-  {id:'phigros',name:'Phigros',   abbr:'Φ',   cat:'rhythm',   score:9.6,hs:92,hot:true, tags:['高难度','精品'], desc:'国产独立音游巅峰，旋转判定线独一无二。'},
-  {id:'arcaea', name:'Arcaea',    abbr:'Ar',  cat:'rhythm',   score:9.4,hs:88,hot:true, tags:['高难度','剧情'], desc:'光之国度音游，美术风格独树一帜。'},
-  {id:'cytus',  name:'Cytus II',  abbr:'Cy',  cat:'rhythm',   score:9.2,hs:80,hot:false,tags:['剧情','高品质'],desc:'音乐与故事交织，沉浸式音游代表作。'},
-  {id:'bang',   name:'BanG Dream!',abbr:'BG', cat:'rhythm',   score:8.8,hs:76,hot:false,tags:['乐队','收集'],  desc:'乐队主题音游，故事线感人。'},
-  {id:'muse',   name:'LoveLive!音游',abbr:'LL',cat:'rhythm',  score:8.6,hs:72,hot:false,tags:['偶像','收集'],  desc:'LL系列官方音游，粉丝必玩。'},
-  {id:'pjsk',   name:'世界计划',  abbr:'世界', cat:'rhythm',   score:9.0,hs:85,hot:true, tags:['偶像','高难度'],desc:'世界计划系列，偶像音游新巅峰。'},
-  {id:'rotaeno',name:'Rotaeno',   abbr:'Ro',  cat:'rhythm',   score:9.1,hs:82,hot:true, tags:['旋转','创新'],  desc:'旋转操作独创玩法，画面精美动人。'},
-  {id:'rizline',name:'Rizline',   abbr:'Rl',  cat:'rhythm',   score:8.6,hs:71,hot:false,tags:['极速','跑酷'],  desc:'超速轨道音游，肾上腺素飙升。'},
-  {id:'dym',    name:'Dynamix',   abbr:'Dy',  cat:'rhythm',   score:8.7,hs:75,hot:false,tags:['双轨','精品'],  desc:'双向判定线设计，节奏感极强。'},
-  {id:'osu',    name:'osu!stream',abbr:'osu', cat:'rhythm',   score:8.3,hs:68,hot:false,tags:['经典','圆圈'],  desc:'PC端神作移植，经典圆圈音游。'},
-  {id:'prism',  name:'Project DIVA',abbr:'PD',cat:'rhythm',   score:8.9,hs:79,hot:false,tags:['初音','经典'],  desc:'初音未来官方音游，二次元经典。'},
-  {id:'tk',     name:'太鼓达人',  abbr:'太鼓', cat:'rhythm',   score:8.5,hs:74,hot:false,tags:['鼓机','经典'],  desc:'太鼓达人正版移植，节奏鼓击欢乐游。'},
-  // 治愈 ──────────────────────────────────────────────────────
-  {id:'sky',    name:'光·遇 Sky', abbr:'Sky', cat:'casual',   score:7.8,hs:61,hot:false,tags:['治愈','社交'],  desc:'无声互动，光与影的艺术游戏。'},
-  {id:'egg',    name:'蛋仔派对',  abbr:'蛋仔', cat:'casual',   score:8.0,hs:82,hot:true, tags:['聚会','欢乐'],  desc:'全民欢乐派对游戏，和朋友一起开心。'},
-  {id:'town',   name:'动森口袋营地',abbr:'动森',cat:'casual',  score:8.8,hs:78,hot:true, tags:['治愈','经营'],  desc:'治愈系慢节奏生活模拟，减压神器。'},
-  {id:'garden', name:'我的花园',  abbr:'花园', cat:'casual',   score:8.5,hs:65,hot:false,tags:['治愈','设计'],  desc:'种花种草，布置专属花园，放松心情。'},
-  {id:'stardew',name:'星露谷物语',abbr:'星露', cat:'casual',   score:9.3,hs:85,hot:true, tags:['农场','治愈'],  desc:'独立农场游戏神作，回归乡村宁静。'},
-  {id:'merge',  name:'合合合！',  abbr:'合合', cat:'casual',   score:8.2,hs:58,hot:false,tags:['合并','轻度'],  desc:'上瘾的合并消消乐，随时随地轻松玩。'},
-  {id:'cats',   name:'猫咪后院',  abbr:'猫咪', cat:'casual',   score:8.0,hs:55,hot:false,tags:['收集','猫'],    desc:'在院子里吸引各种猫咪，治愈日常。'},
-  {id:'pomus',  name:'宝可梦睡眠',abbr:'睡眠', cat:'casual',   score:8.3,hs:72,hot:true, tags:['IP','睡眠'],    desc:'以睡眠为主题的宝可梦收集体验。'},
-  {id:'tndr',   name:'树洞旅行者',abbr:'树洞', cat:'casual',   score:8.4,hs:63,hot:false,tags:['治愈','文字'],  desc:'文字冒险与治愈系叙事，感人至深。'},
-  {id:'neko',   name:'喵星人大战',abbr:'喵星', cat:'casual',   score:7.7,hs:50,hot:false,tags:['卡牌','猫'],    desc:'以猫咪为主题的轻松卡牌对战。'},
-  {id:'cake',   name:'甜点工坊',  abbr:'甜点', cat:'casual',   score:7.9,hs:54,hot:false,tags:['烘培','治愈'],  desc:'制作精美甜点，享受烹饪治愈时光。'},
-  // 开放世界 ──────────────────────────────────────────────────
-  {id:'mc',     name:'我的世界',  abbr:'MC',   cat:'open',     score:9.1,hs:95,hot:true, tags:['沙盒','创造'],  desc:'无限可能的沙盒世界，建造探索圣地。'},
-  {id:'terra',  name:'泰拉瑞亚',  abbr:'泰拉', cat:'open',     score:8.9,hs:80,hot:false,tags:['沙盒','Boss'],  desc:'2D沙盒冒险神作，内容极其丰富。'},
-  {id:'gta',    name:'GTA侠盗猎车手',abbr:'GTA',cat:'open',   score:8.7,hs:88,hot:false,tags:['自由','犯罪'],  desc:'开放世界标杆，自由度无与伦比。'},
-  {id:'dream',  name:'梦境护卫队',abbr:'梦境', cat:'open',     score:8.3,hs:62,hot:false,tags:['梦境','探索'],  desc:'独特梦境世界观，兼具动作与探索。'},
-  {id:'nms',    name:'无人深空',  abbr:'NMS',  cat:'open',     score:8.5,hs:75,hot:false,tags:['太空','探索'],  desc:'宇宙级探索，无数星球等你发现。'},
-  {id:'subnau', name:'深海迷航',  abbr:'深海', cat:'open',     score:9.0,hs:82,hot:false,tags:['生存','探索'],  desc:'深海世界探索与生存，震撼又恐怖。'},
-  {id:'ark2',   name:'方舟生存进化',abbr:'ARK',cat:'open',    score:8.3,hs:72,hot:false,tags:['恐龙','生存'],  desc:'驯服恐龙的史前生存探索之旅。'},
-  {id:'v',      name:'英灵神殿',  abbr:'Val',  cat:'open',     score:8.8,hs:78,hot:true, tags:['北欧','生存'],  desc:'北欧神话世界生存建造，口碑绝佳。'},
-  {id:'forest', name:'迷失森林',  abbr:'林',   cat:'open',     score:8.6,hs:74,hot:false,tags:['生存','恐怖'],  desc:'坠机后的森林生存与探索，惊险刺激。'},
-  {id:'sb',     name:'星界边境',  abbr:'SB',   cat:'open',     score:8.5,hs:71,hot:false,tags:['太空','建造'],  desc:'像素风宇宙探索建造，内容无限丰富。'},
-  {id:'raft',   name:'筏上求生',  abbr:'Raft', cat:'open',     score:8.4,hs:70,hot:false,tags:['生存','建造'],  desc:'漂浮在海洋上的生存建造挑战。'},
-  {id:'sons',   name:'儿子岛',    abbr:'儿子', cat:'open',     score:8.2,hs:66,hot:false,tags:['生存','恐怖'],  desc:'儿子系列续作，森林中的极限生存。'},
-  // RPG ──────────────────────────────────────────────────────
-  {id:'hsr',    name:'崩坏:星穹铁道',abbr:'星铁',cat:'rpg',   score:8.6,hs:90,hot:true, tags:['回合制','剧情'],desc:'米哈游回合制新作，剧情口碑极佳。'},
-  {id:'zzz',    name:'绝区零',    abbr:'ZZZ',  cat:'rpg',      score:8.4,hs:86,hot:true, tags:['动作','都市'],  desc:'都市废土世界观，爽快动作战斗体验。'},
-  {id:'genshin',name:'原神',      abbr:'原',   cat:'rpg',      score:8.2,hs:88,hot:false,tags:['开放','收集'],  desc:'国产开放世界RPG标杆，持续更新5年。'},
-  {id:'fgo',    name:'Fate/GO',   abbr:'FGO',  cat:'rpg',      score:8.5,hs:70,hot:false,tags:['卡牌','剧情'],  desc:'TYPE-MOON官方手游，剧情深度卓越。'},
-  {id:'ni',     name:'尼尔:自动人形',abbr:'尼尔',cat:'rpg',   score:9.0,hs:72,hot:false,tags:['科幻','剧情'],  desc:'哲学深度与爽快战斗并存的神作。'},
-  {id:'pok',    name:'宝可梦GO',  abbr:'PGO',  cat:'rpg',      score:8.0,hs:75,hot:false,tags:['AR','位置'],    desc:'AR现实联动，随时随地抓宝可梦。'},
-  {id:'bdo',    name:'黑色沙漠移动',abbr:'BDO',cat:'rpg',     score:7.9,hs:55,hot:false,tags:['MMORPG','画质'],desc:'顶级画质移动端MMORPG，战斗酣畅。'},
-  {id:'tales',  name:'时空中的绘旅人',abbr:'绘旅',cat:'rpg',  score:8.7,hs:76,hot:true, tags:['剧情','角色'],  desc:'精致剧情RPG，角色羁绊感人至深。'},
-  {id:'ni3',    name:'女神异闻录夜幕',abbr:'P夜',cat:'rpg',   score:8.9,hs:80,hot:true, tags:['回合制','青春'],desc:'P系列最新作，青春校园与神秘战斗。'},
-  {id:'octo',   name:'歧路旅人大陆',abbr:'OT', cat:'rpg',     score:8.6,hs:73,hot:false,tags:['复古','HD-2D'], desc:'复古像素与HD-2D画风完美融合。'},
-  {id:'pascal', name:'帕斯卡契约',abbr:'帕斯', cat:'rpg',     score:8.8,hs:77,hot:false,tags:['动作RPG','剧情'],desc:'国产魂系动作RPG，媲美主机品质。'},
-  {id:'ff7',    name:'最终幻想VII重制',abbr:'FF7',cat:'rpg',  score:9.1,hs:85,hot:true, tags:['经典','重制'],  desc:'FF7超高品质重制，情怀与创新并存。'},
-  {id:'tloz',   name:'王国之泪',  abbr:'王泪', cat:'rpg',      score:9.5,hs:95,hot:true, tags:['塞尔达','神作'],desc:'开放世界天花板，年度神作无悬念。'},
-  // 策略 ──────────────────────────────────────────────────────
-  {id:'coc',    name:'部落冲突',  abbr:'CoC',  cat:'strategy', score:8.4,hs:78,hot:false,tags:['建造','对战'],  desc:'Supercell经典策略，全球顶级对战。'},
-  {id:'rise',   name:'万国觉醒',  abbr:'ROK',  cat:'strategy', score:8.0,hs:68,hot:false,tags:['SLG','多人'],   desc:'大型多人战略，文明建设争夺霸权。'},
-  {id:'loa4',   name:'剑与远征',  abbr:'剑远', cat:'strategy', score:8.3,hs:72,hot:false,tags:['放置','策略'],  desc:'放置类RPG，挂机养成无压力。'},
-  {id:'ws',     name:'白夜极光',  abbr:'白夜', cat:'strategy', score:8.6,hs:75,hot:true, tags:['消除','养成'],  desc:'消除+策略混合，独特战斗系统。'},
-  {id:'mhw',    name:'怪物猎人Now',abbr:'MHN', cat:'strategy', score:8.2,hs:70,hot:true, tags:['位置','猎人'],  desc:'基于现实位置的怪物猎人新体验。'},
-  {id:'clsh',   name:'皇室战争2', abbr:'CR2',  cat:'strategy', score:8.1,hs:65,hot:false,tags:['卡牌','对战'],  desc:'皇室战争系列新作，实时对战进化版。'},
-  {id:'ff',     name:'最终幻想战略版',abbr:'FFT',cat:'strategy',score:8.5,hs:70,hot:false,tags:['战棋','RPG'], desc:'FF战略版，战棋玩法经典之作。'},
-  {id:'evon',   name:'王国纪元',  abbr:'王国', cat:'strategy', score:7.8,hs:60,hot:false,tags:['SLG','战争'],   desc:'中世纪战争策略，组建联盟争天下。'},
-  {id:'gof',    name:'银河战场',  abbr:'银河', cat:'strategy', score:7.9,hs:62,hot:false,tags:['太空','RTS'],   desc:'太空实时战略，星际霸权争夺。'},
-  // 体育 ──────────────────────────────────────────────────────
-  {id:'fifa',   name:'FIFA足球世界',abbr:'FIFA',cat:'sport',   score:8.2,hs:75,hot:false,tags:['足球','经典'],  desc:'EA官方足球游戏，球星卡收集对战。'},
-  {id:'nba',    name:'NBA 2K Mobile',abbr:'NBA',cat:'sport',   score:8.0,hs:70,hot:false,tags:['篮球','竞技'],  desc:'NBA官方授权，篮球对战超拟真。'},
-  {id:'racing', name:'真实赛车3',  abbr:'RR3',  cat:'sport',   score:8.5,hs:78,hot:false,tags:['赛车','画质'],  desc:'顶级画质赛车游戏，多款豪车竞速。'},
-  {id:'pes',    name:'实况足球移动',abbr:'PES', cat:'sport',   score:7.9,hs:66,hot:false,tags:['足球','实况'],  desc:'科乐美出品足球游戏，真实操控感。'},
-  {id:'skyrace',name:'天空赛车',   abbr:'天空', cat:'sport',   score:7.8,hs:58,hot:false,tags:['飞行','竞速'],  desc:'天空飞行竞速，俯瞰大地的快感。'},
-  // 模拟 ──────────────────────────────────────────────────────
-  {id:'city',   name:'城市:天际线移动',abbr:'CS',cat:'sim',   score:8.4,hs:72,hot:true, tags:['城建','模拟'],  desc:'城市建设模拟游戏的移动端精品。'},
-  {id:'hotel',  name:'酒店物语',   abbr:'酒店', cat:'sim',     score:8.1,hs:64,hot:false,tags:['经营','模拟'],  desc:'经营自己的酒店帝国，管理大师体验。'},
-  {id:'twitch', name:'直播物语',   abbr:'直播', cat:'sim',     score:8.3,hs:68,hot:false,tags:['主播','经营'],  desc:'模拟成为顶级主播的经营养成游戏。'},
-  {id:'diner',  name:'餐厅物语',   abbr:'餐厅', cat:'sim',     score:8.2,hs:65,hot:false,tags:['经营','美食'],  desc:'经营梦想餐厅，美食料理的快乐游戏。'},
-  {id:'idle',   name:'放置奇兵',   abbr:'奇兵', cat:'sim',     score:7.9,hs:56,hot:false,tags:['放置','养成'],  desc:'轻松放置养成，挂机也能轻松游戏。'},
-  {id:'merge2', name:'合并星系',   abbr:'星系', cat:'sim',     score:8.0,hs:60,hot:false,tags:['合并','宇宙'],  desc:'合并元素建造宇宙，宁静益智体验。'},
-  {id:'hsp',    name:'医院物语',   abbr:'医院', cat:'sim',     score:8.0,hs:61,hot:false,tags:['经营','医疗'],  desc:'经营一家繁忙医院，治病救人的体验。'},
-];
+  // ── 节点悬停：显示目标面板 ──────────────────────────────────
+  nodes.forEach(node => {
+    if (!node.dataset.name) return;
 
-// ── 状态 ──────────────────────────────────────────────────
-let cvState = { cat:'all', sort:'hot', view:'map', selected:null };
-let cvCanvas = null, cvCtx = null;
-let cvAnimFrame = null, cvInitialized = false, cvTime = 0;
-let cvDragging = false, cvLastMX = 0, cvLastMY = 0;
-let cvHovered = null, cvNodePositions = [];
+    node.addEventListener('click', () => {
+      const ripple = document.createElement('div');
+      ripple.className = 'node-ripple';
+      ripple.style.cssText = 'left:50%;top:50%;transform:translate(-50%,-50%);';
+      node.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 1000);
 
-// ── 漂浮参数 ──────────────────────────────────────────────
-function assignFloat(positions) {
-  positions.forEach(p => {
-    p.floatAmpX  = 1.5 + Math.random() * 2.5;
-    p.floatAmpY  = 1.5 + Math.random() * 3;
-    p.floatFreqX = 0.35 + Math.random() * 0.35;
-    p.floatFreqY = 0.28 + Math.random() * 0.45;
-    p.floatPhX   = Math.random() * Math.PI * 2;
-    p.floatPhY   = Math.random() * Math.PI * 2;
-    p.baseX = p.x; p.baseY = p.y;
-  });
-}
+      node.classList.add('clicked');
+      setTimeout(() => node.classList.remove('clicked'), 600);
 
-function cvGetFiltered() {
-  let list = cvState.cat === 'all' ? ALL_GAMES : ALL_GAMES.filter(g => g.cat === cvState.cat);
-  if (cvState.sort === 'score') list = [...list].sort((a,b) => b.score - a.score);
-  else if (cvState.sort === 'new') list = [...list].sort((a,b) => a.hs - b.hs);
-  else list = [...list].sort((a,b) => b.hs - a.hs);
-  return list;
-}
+      // 同分类节点联动脉冲
+      const thisColor = node.style.getPropertyValue('--cv-cat-color');
+      Array.from(nodes).filter(n =>
+        n.style.getPropertyValue('--cv-cat-color') === thisColor && n !== node
+      ).forEach((n, i) => {
+        setTimeout(() => {
+          n.style.transform = 'translate(-50%, -50%) scale(1.2)';
+          setTimeout(() => { n.style.transform = ''; }, 300);
+        }, i * 50);
+      });
 
-// ── CSS 太阳系动画（DOM版） ──────────────────────────────────────────────────
-
-// 星空背景（一次性绘制）
-function cvDrawStars() {
-  const sc = document.getElementById('cvStarCanvas');
-  if (!sc) return;
-  sc.width  = sc.offsetWidth  || window.innerWidth;
-  sc.height = sc.offsetHeight || window.innerHeight;
-  const ctx = sc.getContext('2d');
-  ctx.clearRect(0, 0, sc.width, sc.height);
-
-  // 星云光晕（多层渐变背景）
-  const nebulae = [
-    { x: sc.width*0.15, y: sc.height*0.2,  r: sc.width*0.28, col:'rgba(80,60,140,0.09)' },
-    { x: sc.width*0.75, y: sc.height*0.65, r: sc.width*0.22, col:'rgba(40,80,120,0.07)' },
-    { x: sc.width*0.5,  y: sc.height*0.45, r: sc.width*0.35, col:'rgba(60,30,100,0.06)' },
-    { x: sc.width*0.88, y: sc.height*0.18, r: sc.width*0.18, col:'rgba(100,60,160,0.08)' },
-    { x: sc.width*0.1,  y: sc.height*0.8,  r: sc.width*0.20, col:'rgba(30,70,100,0.07)' },
-  ];
-  nebulae.forEach(n => {
-    const grad = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
-    grad.addColorStop(0, n.col);
-    grad.addColorStop(1, 'transparent');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, sc.width, sc.height);
-  });
-
-  // 微小星星（大量，均匀分布）
-  for (let i = 0; i < 600; i++) {
-    const x = Math.random() * sc.width;
-    const y = Math.random() * sc.height;
-    const r = Math.random() * 0.8 + 0.1;
-    const a = Math.random() * 0.45 + 0.08;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
-    ctx.fill();
-  }
-
-  // 中等星星
-  for (let i = 0; i < 180; i++) {
-    const x = Math.random() * sc.width;
-    const y = Math.random() * sc.height;
-    const r = Math.random() * 1.2 + 0.6;
-    const a = Math.random() * 0.55 + 0.18;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
-    ctx.fill();
-  }
-
-  // 亮星（少量，带光晕）
-  for (let i = 0; i < 35; i++) {
-    const x = Math.random() * sc.width;
-    const y = Math.random() * sc.height;
-    const r = Math.random() * 1.5 + 1.2;
-    const a = Math.random() * 0.3 + 0.65;
-    // 光晕
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, r * 5);
-    glow.addColorStop(0, `rgba(255,255,255,${(a*0.35).toFixed(2)})`);
-    glow.addColorStop(1, 'transparent');
-    ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(x, y, r * 5, 0, Math.PI * 2);
-    ctx.fill();
-    // 核心
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
-    ctx.fill();
-  }
-
-  // 偶发彩色星（冷蓝/暖黄）
-  for (let i = 0; i < 30; i++) {
-    const x = Math.random() * sc.width;
-    const y = Math.random() * sc.height;
-    const r = Math.random() * 1.0 + 0.4;
-    const isBlue = Math.random() > 0.5;
-    const col = isBlue ? `rgba(160,200,255,0.5)` : `rgba(255,230,160,0.45)`;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = col;
-    ctx.fill();
-  }
-}
-
-// 将 hex 颜色变暗（factor: 0~1，越小越暗）
-function cvDarkenColor(hex, factor) {
-  const h = hex.replace('#','');
-  const r = parseInt(h.slice(0,2),16);
-  const g = parseInt(h.slice(2,4),16);
-  const b = parseInt(h.slice(4,6),16);
-  const dr = Math.round(r * factor);
-  const dg = Math.round(g * factor);
-  const db = Math.round(b * factor);
-  return `rgb(${dr},${dg},${db})`;
-}
-
-// 构建 CSS 太阳系 DOM
-function cvBuildOrbit(games) {
-  const container = document.getElementById('cvOrbitContainer');
-  if (!container) return;
-  container.innerHTML = '';
-
-  const W = container.offsetWidth  || window.innerWidth;
-  const H = container.offsetHeight || window.innerHeight;
-
-  const groups = {};
-  games.forEach(g => { if (!groups[g.cat]) groups[g.cat]=[]; groups[g.cat].push(g); });
-  const catKeys = Object.keys(groups);
-
-  const clusterR = catKeys.length === 1 ? 0 : Math.min(W, H) * 0.42;
-  const cx = W / 2, cy = H / 2;
-
-  catKeys.forEach((cat, ci) => {
-    const sunAngle = (ci / catKeys.length) * Math.PI * 2 - Math.PI / 2;
-    const scx = cx + clusterR * Math.cos(sunAngle);
-    const scy = cy + clusterR * Math.sin(sunAngle);
-    const col   = CAT_COLORS[cat]  || '#888';
-    const label = CAT_LABELS[cat]  || cat;
-    const members = groups[cat];
-
-    const sysdiv = document.createElement('div');
-    sysdiv.className = 'cv-system';
-    sysdiv.style.cssText = `left:${scx}px;top:${scy}px;width:0;height:0;`;
-    sysdiv.dataset.cat = cat;
-
-    const layers = [];
-    members.forEach((g, mi) => {
-      const li = Math.floor(mi / 4);
-      if (!layers[li]) layers[li] = [];
-      layers[li].push(g);
+      // 点击节点跳转详情页（带 from=scheme2 参数，保留方案上下文）
+      setTimeout(() => { window.location.href = 'detail.html?from=scheme2'; }, 300);
     });
 
-    const orbitsDrawn = new Set();
-    layers.forEach((lm, li) => {
-      lm.forEach((g, mi) => {
-        const baseR = 80 + li * 58;
-        const orb = baseR + (mi % 2) * 18;
-        if (!orbitsDrawn.has(orb)) {
-          orbitsDrawn.add(orb);
-          const ring = document.createElement('div');
-          ring.className = 'cv-orbit-ring';
-          const d = orb * 2;
-          ring.style.cssText = `width:${d}px;height:${d}px;margin-left:${-orb}px;margin-top:${-orb}px;border-color:${col}14;`;
-          sysdiv.appendChild(ring);
+    node.addEventListener('mouseenter', () => {
+      const data = node.dataset;
+      const color = node.style.getPropertyValue('--cv-cat-color') || '#fff';
+      const idStr = Math.floor(Math.random() * 9000 + 1000);
+      const tagsHtml = (data.tags || '').split(',').map(t =>
+        `<span class="tag">${t.trim()}</span>`
+      ).join('');
+
+      readoutPanel.classList.add('active');
+      readoutPanel.style.borderColor = color;
+      readoutPanel.innerHTML = `
+        <div class="target-header">
+          <div class="target-status" style="color:${color}">目标已锁定</div>
+          <div style="font-size:8px;color:var(--cv-text-dim);">ID: ${idStr}</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+          <div>
+            <div style="font-size:8px;color:var(--cv-text-dim);">实体名称</div>
+            <div class="game-title" style="color:${color};text-shadow:0 0 10px ${color}40;">${data.name}</div>
+          </div>
+          <div class="game-rating-box">
+            <div class="rating-label">评分</div>
+            <div class="rating-val">${data.rating}</div>
+          </div>
+        </div>
+        <div class="tags-container">${tagsHtml}</div>
+        <div class="metric-row">
+          <span style="color:var(--cv-text-dim);">热度指数</span>
+          <div class="heat-bar-container">
+            <div class="heat-bar-fill" style="width:${data.heat}%;background:${color};"></div>
+          </div>
+          <span style="color:#fff;">${data.heat}</span>
+        </div>
+        <div style="border-top:1px dashed var(--cv-line-light);margin:15px 0;padding-top:15px;">
+          <div style="font-size:8px;color:var(--cv-text-dim);margin-bottom:8px;">数据日志 // 描述</div>
+          <div class="game-desc">${data.desc || ''}</div>
+        </div>
+        <button class="action-btn" id="cv-detail-btn" style="border-color:${color};color:${color};"
+          onclick="window.location.href='detail.html'">查看详情 -></button>
+      `;
+
+      const btn = document.getElementById('cv-detail-btn');
+      if (btn) {
+        btn.addEventListener('mouseenter', () => { btn.style.background = color; btn.style.color = '#000'; });
+        btn.addEventListener('mouseleave', () => { btn.style.background = 'transparent'; btn.style.color = color; });
+      }
+    });
+
+    node.addEventListener('mouseleave', () => {
+      readoutPanel.classList.remove('active');
+      readoutPanel.style.borderColor = '';
+      readoutPanel.innerHTML = `
+        <div class="target-header">
+          <div class="target-status">未选择目标</div>
+          <div style="font-size:8px;color:var(--cv-text-dim);">ID: ----</div>
+        </div>
+        <div style="flex-grow:1;display:flex;align-items:center;justify-content:center;color:var(--cv-text-dark);font-size:10px;letter-spacing:2px;">
+          等待选择...
+        </div>
+      `;
+    });
+  });
+
+  // ── 跑马灯 board-item：浮动卡片跟随鼠标 + click 跳转 detail.html ──
+  const floatCard = document.getElementById('cv-float-card');
+  let floatMoveHandler = null;
+
+  document.querySelectorAll('#cosmos-view .board-item').forEach(item => {
+    const name = item.querySelector('.board-name')?.textContent?.trim();
+
+    item.addEventListener('mouseenter', (e) => {
+      if (!name || !floatCard) return;
+      const matchNode = Array.from(nodes).find(n => n.dataset.name === name);
+      if (!matchNode || !matchNode.dataset.name) return;
+
+      const data = matchNode.dataset;
+      const color = matchNode.style.getPropertyValue('--cv-cat-color') || '#fff';
+      const tagsHtml = (data.tags || '').split(',').map(t =>
+        `<span class="fc-tag">${t.trim()}</span>`
+      ).join('');
+
+      floatCard.style.borderColor = color;
+      floatCard.innerHTML = `
+        <div class="fc-status" style="color:${color};">▸ 目标锁定</div>
+        <div class="fc-title" style="color:${color};text-shadow:0 0 8px ${color}60;">${data.name}</div>
+        <div class="fc-tags">${tagsHtml}</div>
+        <div class="fc-meta">
+          <span>热度 ${data.heat}</span>
+          <span class="fc-rating">${data.rating}</span>
+        </div>
+        <div class="fc-desc">${(data.desc || '').substring(0, 80)}...</div>
+      `;
+
+      // 定位到鼠标附近
+      const offset = 16;
+      floatCard.style.left = (e.clientX + offset) + 'px';
+      floatCard.style.top  = (e.clientY + offset) + 'px';
+      floatCard.classList.add('visible');
+
+      // 跟随鼠标移动
+      floatMoveHandler = (ev) => {
+        let x = ev.clientX + offset;
+        let y = ev.clientY + offset;
+        // 防止超出右边界
+        if (x + 280 > window.innerWidth) x = ev.clientX - 280 - offset;
+        // 防止超出下边界
+        if (y + floatCard.offsetHeight > window.innerHeight) y = ev.clientY - floatCard.offsetHeight - offset;
+        floatCard.style.left = x + 'px';
+        floatCard.style.top  = y + 'px';
+      };
+      document.addEventListener('mousemove', floatMoveHandler);
+    });
+
+    item.addEventListener('mouseleave', () => {
+      if (floatCard) floatCard.classList.remove('visible');
+      if (floatMoveHandler) {
+        document.removeEventListener('mousemove', floatMoveHandler);
+        floatMoveHandler = null;
+      }
+    });
+
+    item.addEventListener('click', () => {
+      window.location.href = 'detail.html?from=scheme2';
+    });
+  });
+
+  // ── 地图拖拽平移 ──────────────────────────────────────────────
+  let isDragging = false, startX, startY, baseX = 0, baseY = 0;
+
+  mapContainer.addEventListener('mousedown', e => {
+    if (e.target.closest('.node-container') || e.target.closest('.ui-layer')) return;
+    isDragging = true;
+    startX = e.clientX - baseX;
+    startY = e.clientY - baseY;
+    mapContainer.style.cursor = 'move';
+  });
+  document.addEventListener('mouseup', () => {
+    isDragging = false;
+    if (mapContainer) mapContainer.style.cursor = 'crosshair';
+  });
+  document.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    baseX = e.clientX - startX;
+    baseY = e.clientY - startY;
+    mapContainer.style.transform = `translate(${baseX}px, ${baseY}px)`;
+  });
+
+  // ── 筛选按钮 ───────────────────────────────────────────────────
+  const filterColors = ['', 'var(--cv-cat-action)', 'var(--cv-cat-rpg)', 'var(--cv-cat-openworld)', 'var(--cv-cat-rhythm)', 'var(--cv-cat-sports)', 'var(--cv-cat-healing)'];
+  document.querySelectorAll('#cv-filter-list .filter-item').forEach((item, idx) => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('#cv-filter-list .filter-item').forEach(i => i.classList.remove('active'));
+      item.classList.add('active');
+      const targetColor = filterColors[idx] || '';
+      nodes.forEach(node => {
+        if (!node.dataset.name) return; // skip center
+        if (!targetColor) {
+          node.style.opacity = '1'; node.style.pointerEvents = 'auto';
+        } else {
+          const c = node.style.getPropertyValue('--cv-cat-color');
+          const match = c === targetColor;
+          node.style.opacity = match ? '1' : '0.1';
+          node.style.pointerEvents = match ? 'auto' : 'none';
         }
       });
     });
-
-    // 太阳
-    const sunR = 14 + (members.length / 4) * 3;
-    const sun = document.createElement('div');
-    sun.className = 'cv-sun';
-    sun.textContent = label;
-    sun.dataset.cat = cat;
-    const sunTextCol = CAT_TEXT_COLORS[cat] || cvDarkenColor(col, 0.38);
-    sun.style.cssText = `
-      width:${sunR*2}px; height:${sunR*2}px;
-      font-size:${Math.max(8, sunR*0.55)}px;
-      background: radial-gradient(circle at 35% 35%, #fff 0%, ${col} 45%, rgba(0,0,0,.28) 100%);
-      box-shadow: 0 0 ${sunR*1.5}px ${col}99;
-      color: ${sunTextCol};
-      --cv-glow: ${col}88;
-    `;
-    sun.addEventListener('click', () => {
-      const tabs = document.querySelectorAll('#cvCatTabs .cv-cat-tab');
-      tabs.forEach(t => t.classList.toggle('active', t.dataset.cat === cat));
-      cvState.cat = cat;
-      cvBuildOrbit(cvGetFiltered());
-    });
-    sysdiv.appendChild(sun);
-
-    // 行星
-    layers.forEach((lm, li) => {
-      const periodS = 24 + li * 12 + ci * 1.5;
-      lm.forEach((g, mi) => {
-        const orb = (80 + li * 58) + (mi % 2) * 18;
-        const total = lm.length;
-        const startDeg = ((360 / total) * mi + ci * 53 + li * 17) % 360;
-        const delayS = -(Math.random() * periodS).toFixed(2);
-        // 行星固定尺寸 18-24px，不依赖热度
-        const pr = 18 + (mi % 2) * 3;  // 交替 18/21px，保持紧凑
-        const durS = (periodS + (Math.random()*4-2)).toFixed(1);
-
-        const arm = document.createElement('div');
-        arm.className = 'cv-arm';
-        arm.style.cssText = `width:${orb}px;--cv-dur:${durS}s;--cv-delay:${delayS}s;--cv-start:${startDeg}deg;`;
-
-        const planet = document.createElement('div');
-        planet.className = 'cv-planet' + (cvState.selected===g.id?' selected':'');
-        planet.textContent = g.abbr.length > 3 ? g.abbr.slice(0,3) : g.abbr;
-        planet.dataset.id  = g.id;
-        planet.dataset.cat = g.cat;
-        const planetTextCol = CAT_TEXT_COLORS[g.cat] || cvDarkenColor(col, 0.45);
-        planet.style.cssText = `
-          width:${pr*2}px; height:${pr*2}px;
-          font-size:${Math.max(9, pr*0.68)}px;
-          background: radial-gradient(circle at 33% 28%, ${col}ff 0%, ${col}ee 35%, ${col}cc 65%, ${col}88 100%);
-          box-shadow:
-            inset -3px -3px ${pr*0.6}px rgba(0,0,0,0.45),
-            inset 2px 2px ${pr*0.4}px rgba(255,255,255,0.25),
-            0 0 ${pr*0.9}px ${col}99,
-            0 0 ${pr*2}px ${col}55,
-            0 0 ${pr*3.5}px ${col}28;
-          color: ${planetTextCol};
-          font-weight: 700;
-          filter: brightness(1.1);
-          --cv-glow: ${col}60;
-          --cv-dur:${durS}s;
-          --cv-delay:${delayS}s;
-          --cv-start:${startDeg}deg;
-        `;
-        planet.addEventListener('click', e => { e.stopPropagation(); cvSelectGame(g.id); });
-        planet.addEventListener('mouseenter', e => { cvHovered = g; cvShowCard(g, e.clientX, e.clientY); });
-        planet.addEventListener('mouseleave', () => { cvHovered = null; });
-
-        arm.appendChild(planet);
-        sysdiv.appendChild(arm);
-      });
-    });
-
-    container.appendChild(sysdiv);
   });
-}
 
-function cvGetFiltered() {
-  let list = cvState.cat === 'all' ? ALL_GAMES : ALL_GAMES.filter(g => g.cat === cvState.cat);
-  if (cvState.sort === 'score') list = [...list].sort((a,b) => b.score - a.score);
-  else if (cvState.sort === 'new') list = [...list].sort((a,b) => a.hs - b.hs);
-  else list = [...list].sort((a,b) => b.hs - a.hs);
-  return list;
-}
-
-// ── 视图切换 ──────────────────────────────────────────────
-window.cvSetView = function(v) {
-  cvState.view = v;
-  document.getElementById('cvBtnMap').classList.toggle('active', v==='map');
-  document.getElementById('cvBtnList').classList.toggle('active', v==='list');
-  const orbitEl  = document.getElementById('cvOrbitContainer');
-  const listView = document.getElementById('cvListView');
-  if (v === 'map') {
-    if (orbitEl) orbitEl.style.display = 'block';
-    listView.classList.remove('active');
-  } else {
-    if (orbitEl) orbitEl.style.display = 'none';
-    listView.classList.add('active');
-    cvRenderList();
-  }
-};
-
-function cvRenderList() {
-  const games = cvGetFiltered();
-  const listEl = document.getElementById('cvListView');
-  let html = '<div class="cv-list-grid">';
-  games.forEach((g, i) => {
-    const col = CAT_COLORS[g.cat] || '#888';
-    const rank = i<3 ? ['🥇','🥈','🥉'][i] : '#'+(i+1);
-    html += '<div class="cv-list-item'+(cvState.selected===g.id?' selected':'')+
-      '" onclick="cvSelectGame(\''+g.id+'\')">'+
-      '<div class="cv-list-rank'+(i<3?' cv-list-top3':'')+'">' + rank + '</div>'+
-      '<div class="cv-list-abbr" style="background:'+col+'22;color:'+col+'">'+g.abbr+'</div>'+
-      '<div class="cv-list-name">'+g.name+'</div>'+
-      '<div class="cv-list-genre">'+g.cat+'</div>'+
-      '<div class="cv-list-footer">'+
-      '<span class="cv-list-score">'+g.score.toFixed(1)+'</span>'+
-      (g.hot?'<span class="cv-list-hot">🔥</span>':'')+
-      '</div></div>';
-  });
-  html += '</div>';
-  listEl.innerHTML = html;
-  const el = document.getElementById('cvStatusCount');
-  if (el) el.textContent = '共 '+games.length+' 款游戏';
-}
-
-window.cvSelectGame = function(id) {
-  const g = ALL_GAMES.find(x => x.id===id); if (!g) return;
-  location.href = g.detail || 'detail.html';
-};
-
-function cvRefreshPositions() {
-  cvBuildOrbit(cvGetFiltered());
-  const el = document.getElementById('cvStatusCount');
-  if (el) el.textContent = '共 '+cvGetFiltered().length+' 款游戏';
-}
-
-// ── 初始化 ─────────────────────────────────────────────────
-function cvInitCanvas() {
-  cvDrawStars();
-  window.addEventListener('resize', () => {
-    cvDrawStars();
-    cvBuildOrbit(cvGetFiltered());
-  });
-  cvBuildOrbit(cvGetFiltered());
-  const el = document.getElementById('cvStatusCount');
-  if (el) el.textContent = '共 '+cvGetFiltered().length+' 款游戏';
-}
-
-// ── 卡片 ─────────────────────────────────────────────────
-function cvShowCard(g, sx, sy) {
-  const card = document.getElementById('cvCard'); if (!card) return;
-  const col = CAT_COLORS[g.cat]||'#888';
-  document.getElementById('cvCardEmoji').textContent = g.abbr;
-  document.getElementById('cvCardEmoji').style.background = col+'18';
-  document.getElementById('cvCardEmoji').style.color = col;
-  document.getElementById('cvCardEmoji').style.fontWeight = '800';
-  document.getElementById('cvCardEmoji').style.fontSize = '11px';
-  document.getElementById('cvCardName').textContent = g.name;
-  document.getElementById('cvCardGenre').textContent = g.cat;
-  document.getElementById('cvCardScore').textContent = g.score.toFixed(1);
-  document.getElementById('cvCardScore').style.color = col;
-  document.getElementById('cvCardHot').textContent = g.hs;
-  document.getElementById('cvCardHot').style.color = col;
-  document.getElementById('cvCardTags').innerHTML = g.tags.map(t=>'<span class="cv-card-tag">'+t+'</span>').join('');
-  document.getElementById('cvCardDesc').textContent = g.desc;
-  document.getElementById('cvCardBtn').onclick = () => location.href = (g.detail||'detail.html');
-  if (sx!==null) {
-    const mr = document.getElementById('cvMain').getBoundingClientRect();
-    const cardW=240, cardH=230;
-    card.style.left = Math.min(sx+14, mr.width-cardW-8)+'px';
-    card.style.top  = Math.max(8, Math.min(sy-10, mr.height-cardH-8))+'px';
-    card.style.right='auto';
-  } else {
-    card.style.left='auto'; card.style.right='20px'; card.style.top='20px';
-  }
-  card.classList.add('show');
-}
-function cvHideCard() { const c=document.getElementById('cvCard'); if(c) c.classList.remove('show'); }
-
-// ── 事件 ─────────────────────────────────────────────────
-function cvOnWheel(e) {
-  e.preventDefault();
-  const f = e.deltaY<0 ? 1.08 : 0.92;
-  const W=cvCanvas.offsetWidth, H=cvCanvas.offsetHeight, cx2=W/2, cy2=H/2;
-  cvNodePositions.forEach(p => {
-    const nx = cx2+(p.baseX-cx2)*f, ny = cy2+(p.baseY-cy2)*f;
-    p.baseX=nx; p.baseY=ny; p.x=nx; p.y=ny;
-    p.r = Math.max(6, Math.min(32, p.r*f));
-  });
-}
-function cvOnMouseDown(e) { cvDragging=true; cvLastMX=e.clientX; cvLastMY=e.clientY; cvCanvas.classList.add('grabbing'); }
-function cvOnMouseMove(e) {
-  if (cvDragging) {
-    const dx=e.clientX-cvLastMX, dy=e.clientY-cvLastMY;
-    cvNodePositions.forEach(p => { p.baseX+=dx; p.baseY+=dy; });
-    cvLastMX=e.clientX; cvLastMY=e.clientY;
-  }
-  const rect=cvCanvas.getBoundingClientRect();
-  const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
-  let found=null;
-  for (const p of cvNodePositions) { if (Math.hypot(sx-p.x,sy-p.y)<p.r+8) { found=p.game; break; } }
-  cvHovered=found;
-  cvCanvas.style.cursor=found?'pointer':(cvDragging?'grabbing':'grab');
-  if (found) { cvShowCard(found,sx,sy); } else if (!cvState.selected) { cvHideCard(); }
-}
-function cvOnClick(e) {
-  const rect=cvCanvas.getBoundingClientRect();
-  const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
-  let found=null;
-  for (const p of cvNodePositions) { if (Math.hypot(sx-p.x,sy-p.y)<p.r+8) { found=p.game; break; } }
-  if (found) { cvState.selected=found.id; cvShowCard(found,sx,sy); }
-  else { cvState.selected=null; cvHideCard(); }
-}
-
-// ── 筛选/排序 ─────────────────────────────────────────────
-function cvBindFilters() {
-  document.querySelectorAll('#cvCatTabs .cv-cat-tab').forEach(btn => {
+  // ── 排序按钮（仅UI反馈）────────────────────────────────────────
+  document.querySelectorAll('#cosmos-view .sort-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('#cvCatTabs .cv-cat-tab').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active'); cvState.cat=btn.dataset.cat;
-      cvState.selected=null; cvHideCard(); cvBuildOrbit(cvGetFiltered());
-      if (cvState.view==='list') cvRenderList();
+      document.querySelectorAll('#cosmos-view .sort-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
     });
   });
-  document.querySelectorAll('#cvSortTabs .cv-sort-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#cvSortTabs .cv-sort-tab').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active'); cvState.sort=btn.dataset.sort;
-      cvState.selected=null; cvHideCard(); cvBuildOrbit(cvGetFiltered());
-      if (cvState.view==='list') cvRenderList();
-    });
-  });
-}
 
-// ── 入口 ─────────────────────────────────────────────────
-window.cosmosInit = function() {
-  if (cvInitialized) {
-    if (cvAnimFrame) cancelAnimationFrame(cvAnimFrame);
-    cvResizeCanvas(); cvLoop(); return;
+  // ── 视图切换：轨道 / 聚类 ────────────────────────────────────
+  const orbitBtn = document.getElementById('cv-btn-orbit');
+  const clusterBtn = document.getElementById('cv-btn-cluster');
+
+  // 记录各节点原始位置
+  const originalPos = new Map();
+  nodes.forEach(node => {
+    originalPos.set(node, { top: node.style.top, left: node.style.left });
+  });
+
+  const clusterCenters = {
+    'var(--cv-cat-rpg)':       { x: 28, y: 28 },
+    'var(--cv-cat-action)':    { x: 72, y: 72 },
+    'var(--cv-cat-openworld)': { x: 65, y: 15 },
+    'var(--cv-cat-rhythm)':    { x: 88, y: 48 },
+    'var(--cv-cat-sports)':    { x: 25, y: 72 },
+    'var(--cv-cat-healing)':   { x: 5,  y: 48 },
+  };
+
+  if (clusterBtn) clusterBtn.addEventListener('click', () => {
+    orbitBtn.classList.remove('active'); clusterBtn.classList.add('active');
+    const cosmosEl = document.getElementById('cosmos-view');
+    cosmosEl.classList.add('cluster-view');
+    if (clusterSvg) clusterSvg.style.display = 'block';
+
+    const catCounters = {};
+    nodes.forEach((node, i) => {
+      if (!node.dataset.name) return;
+      const color = node.style.getPropertyValue('--cv-cat-color');
+      const center = clusterCenters[color];
+      if (!center) return;
+      catCounters[color] = (catCounters[color] || 0) + 1;
+      const idx = catCounters[color];
+      const angle = idx * 30 * Math.PI / 180;
+      const radius = 6 + (idx % 3) * 5;
+      const newX = center.x + Math.cos(angle) * radius;
+      const newY = center.y + Math.sin(angle) * radius;
+      node.style.transition = 'all 1s cubic-bezier(0.4, 0, 0.2, 1)';
+      node.style.left = newX + '%';
+      node.style.top = newY + '%';
+      node.style.setProperty('--cluster-index', idx % 6);
+    });
+  });
+
+  if (orbitBtn) orbitBtn.addEventListener('click', () => {
+    clusterBtn.classList.remove('active'); orbitBtn.classList.add('active');
+    const cosmosEl = document.getElementById('cosmos-view');
+    cosmosEl.classList.remove('cluster-view');
+    if (clusterSvg) clusterSvg.style.display = 'none';
+
+    nodes.forEach(node => {
+      const orig = originalPos.get(node);
+      if (!orig) return;
+      node.style.transition = 'all 1s cubic-bezier(0.4, 0, 0.2, 1)';
+      node.style.top = orig.top;
+      node.style.left = orig.left;
+    });
+  });
+
+  // ── 粒子生成 ──────────────────────────────────────────────────
+  const particlesEl = document.getElementById('cv-particles');
+  if (particlesEl) {
+    for (let i = 0; i < 30; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDelay = Math.random() * 8 + 's';
+      p.style.animationDuration = (6 + Math.random() * 4) + 's';
+      particlesEl.appendChild(p);
+    }
   }
-  cvInitialized = true;
-  cvBindFilters();
-  cvInitCanvas();
-};
+
+  // ── 时钟 ──────────────────────────────────────────────────────
+  const clockEl = document.getElementById('cv-clock');
+  if (clockEl) {
+    setInterval(() => {
+      const now = new Date();
+      clockEl.textContent = now.toTimeString().slice(0, 8);
+    }, 1000);
+  }
+
+  // ── 节点总数 ──────────────────────────────────────────────────
+  const totalEl = document.getElementById('cv-node-total');
+  if (totalEl) {
+    const count = document.querySelectorAll('#cosmos-view .node-container[data-name]').length;
+    totalEl.textContent = count;
+  }
+
+  // ── 暴露给 switchScheme 调用 ─────────────────────────────────
+  window.cosmosInit = function() {};
 
 })(); // end IIFE
 

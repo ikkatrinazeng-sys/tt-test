@@ -674,6 +674,19 @@
 
 <script src="shared.js"></script>
 <script>
+// ── 从方案2跳转过来时，logo 和返回链接指向方案2首页 ──
+(function() {
+  const params = new URLSearchParams(location.search);
+  if (params.get('from') === 'scheme2') {
+    const backUrl = 'index.html?scheme=2';
+    const logo = document.querySelector('.logo');
+    if (logo) logo.href = backUrl;
+    const backBtn = document.querySelector('.sub-nav-back');
+    if (backBtn) backBtn.href = backUrl;
+  }
+})();
+</script>
+<script>
 // ══════════════════════════════════════════════
 //  方案切换
 // ══════════════════════════════════════════════
